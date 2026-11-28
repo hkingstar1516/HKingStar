@@ -1,0 +1,45 @@
+---
+import { STATUS, type Status } from '../data/profile';
+
+interface Props {
+  status: Status;
+}
+const { status } = Astro.props;
+const s = STATUS[status];
+---
+
+<span class={`badge badge-${s.tone}`} title={s.meaning}>
+  <span class="dot" aria-hidden="true"></span>{s.label}
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    font: 500 12px/1.6 var(--font-mono);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .badge-ok {
+    color: var(--ok);
+    background: var(--ok-soft);
+  }
+  .badge-accent {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .badge-warn {
+    color: var(--warn);
+    background: var(--warn-soft);
+  }
+</style>

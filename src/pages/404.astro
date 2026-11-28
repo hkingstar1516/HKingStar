@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/url';
+---
+
+<Base title="Page not found" description="This page does not exist.">
+  <section class="section grid-bg nf">
+    <div class="container">
+      <p class="eyebrow">404</p>
+      <h1>Request held — no route matched.</h1>
+      <p class="muted">The page you asked for doesn’t exist or has moved. Try search (⌘K / Ctrl+K) or start from one of these:</p>
+      <div class="ctas">
+        <a href={withBase('/')} class="btn btn-primary">Home</a>
+        <a href={withBase('/work')} class="btn">Work</a>
+        <a href={withBase('/contact')} class="btn">Contact</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 60vh;
+    display: grid;
+    align-items: center;
+  }
+  .nf .container {
+    display: grid;
+    gap: 16px;
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    max-width: 20ch;
+  }
+  .ctas {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+</style>

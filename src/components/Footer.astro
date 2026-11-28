@@ -1,0 +1,113 @@
+---
+import Icon from './Icon.astro';
+import { nav, site } from '../data/profile';
+import { withBase } from '../lib/url';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer no-print">
+  <div class="container inner">
+    <div class="who">
+      <p class="name">{site.name}</p>
+      <p class="muted">{site.title} · {site.location}</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="links">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={withBase(item.href)}>{item.label}</a>
+            </li>
+          ))
+        }
+        <li><a href={withBase('/resume')}>Resume</a></li>
+        <li><a href={withBase('/rss.xml')}>RSS</a></li>
+      </ul>
+    </nav>
+    <ul class="social">
+      <li>
+        <a href={`mailto:${site.email}`} aria-label="Email"><Icon name="mail" /></a>
+      </li>
+      <li>
+        <a href={site.linkedin} aria-label="LinkedIn" rel="me noopener" target="_blank"><Icon name="linkedin" /></a>
+      </li>
+      <li>
+        <a href={site.github} aria-label="GitHub" rel="me noopener" target="_blank"><Icon name="github" /></a>
+      </li>
+    </ul>
+  </div>
+  <div class="container legal">
+    <p class="mono">© {year} {site.name}. Built with Astro, deployed on GitHub Pages.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 48px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .inner {
+    display: grid;
+    gap: 24px;
+    padding-block: 36px 20px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 760px) {
+    .inner {
+      grid-template-columns: 1.2fr 2fr auto;
+      align-items: center;
+    }
+  }
+  .name {
+    font-weight: 600;
+  }
+  .who .muted {
+    font-size: 14px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    list-style: none;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14.5px;
+  }
+  .links a:hover {
+    color: var(--text);
+  }
+  .social {
+    display: flex;
+    gap: 6px;
+    list-style: none;
+  }
+  .social a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition:
+      color 0.15s var(--ease),
+      border-color 0.15s var(--ease);
+  }
+  .social a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .legal {
+    padding-block: 14px 24px;
+    font-size: 12.5px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+</style>

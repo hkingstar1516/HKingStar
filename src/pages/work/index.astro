@@ -1,0 +1,209 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import { CATEGORIES, STATUS, type Status } from '../../data/profile';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const built = projects.filter((p) => p.data.status !== 'design');
+const design = projects.filter((p) => p.data.status === 'design');
+const used = new Set(projects.flatMap((p) => [p.data.category, ...p.data.tags]));
+const filters = CATEGORIES.filter((c) => used.has(c));
+const statuses = Object.keys(STATUS) as Status[];
+---
+
+<Base title="Work" description="Case studies in agentic AI, LLM evaluation, AI security, climate and geo AI, bio AI and simulation platforms.">
+  <PageHeader
+    eyebrow="Work"
+    title="Case studies"
+    lede="Agentic systems, evaluation pipelines and sovereign AI platforms. Every project shows its real status — what is shipped and measured, and what is architecture."
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="toolbar no-print" role="group" aria-label="Filter projects by category">
+        <button type="button" class="filter" aria-pressed="true" data-filter="all">All <span class="count mono">{projects.length}</span></button>
+        {
+          filters.map((f) => (
+            <button type="button" class="filter" aria-pressed="false" data-filter={f}>
+              {f}
+            </button>
+          ))
+        }
+      </div>
+      <p class="visually-hidden" aria-live="polite" id="filter-status"></p>
+
+      <div class="group" data-group>
+        <h2 class="group-h">Built &amp; shipped</h2>
+        <div class="cards">
+          {built.map((p, i) => <ProjectCard project={p} index={i} />)}
+        </div>
+      </div>
+
+      <div class="group" data-group>
+        <h2 class="group-h">Platform architecture</h2>
+        <p class="group-note muted">Large platforms I designed end to end — architecture, components, AI layer and safety boundaries. Not yet built.</p>
+        <div class="cards">
+          {design.map((p, i) => <ProjectCard project={p} index={i} />)}
+        </div>
+      </div>
+
+      <p class="empty muted" hidden>No projects in this category.</p>
+
+      <aside class="legend" aria-labelledby="legend-h">
+        <h2 id="legend-h" class="legend-h mono">Status legend</h2>
+        <dl>
+          {
+            statuses.map((s) => (
+              <div>
+                <dt>
+                  <StatusBadge status={s} />
+                </dt>
+                <dd>{STATUS[s].meaning}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'));
+  const empty = document.querySelector<HTMLElement>('.empty');
+  const status = document.getElementById('filter-status');
+
+  function apply(filter: string) {
+    let shown = 0;
+    groups.forEach((g) => {
+      let inGroup = 0;
+      g.querySelectorAll<HTMLElement>('[data-filters]').forEach((card) => {
+        const match = filter === 'all' || (card.dataset.filters ?? '').split('|').includes(filter);
+        card.hidden = !match;
+        if (match) {
+          inGroup++;
+          card.classList.add('is-visible');
+        }
+      });
+      g.hidden = inGroup === 0;
+      shown += inGroup;
+    });
+    if (empty) empty.hidden = shown > 0;
+    if (status) status.textContent = `${shown} project${shown === 1 ? '' : 's'} shown`;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+  }
+
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const f = b.dataset.filter ?? 'all';
+      apply(f);
+      const url = new URL(window.location.href);
+      if (f === 'all') url.searchParams.delete('category');
+      else url.searchParams.set('category', f);
+      history.replaceState(null, '', url);
+    }),
+  );
+
+  const initial = new URL(window.location.href).searchParams.get('category');
+  if (initial && buttons.some((b) => b.dataset.filter === initial)) apply(initial);
+</script>
+
+<style>
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 36px;
+  }
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--muted);
+    font: 500 14.5px var(--font-sans);
+    cursor: pointer;
+    transition:
+      color 0.15s var(--ease),
+      border-color 0.15s var(--ease),
+      background-color 0.15s var(--ease);
+  }
+  .filter:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .filter[aria-pressed='true'] {
+    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .count {
+    font-size: 12px;
+  }
+  .group + .group {
+    margin-top: 56px;
+  }
+  .group-h {
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .group-note {
+    margin-bottom: 18px;
+    max-width: 70ch;
+  }
+  .group-h + .cards {
+    margin-top: 18px;
+  }
+  .cards {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+  .cards :global([hidden]) {
+    display: none;
+  }
+  .legend {
+    margin-top: 64px;
+    padding: 22px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+  }
+  .legend-h {
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  dl {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  dd {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  @media (max-width: 560px) {
+    dl div {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+</style>

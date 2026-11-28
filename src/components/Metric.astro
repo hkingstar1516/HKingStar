@@ -1,0 +1,40 @@
+---
+interface Props {
+  value: string;
+  label: string;
+  note?: string;
+}
+const { value, label, note } = Astro.props;
+---
+
+<div class="metric">
+  <p class="value">{value}</p>
+  <p class="label">{label}</p>
+  {note && <p class="note">{note}</p>}
+</div>
+
+<style>
+  .metric {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .value {
+    font: 600 clamp(24px, 3vw, 30px) / 1.1 var(--font-mono);
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .label {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .note {
+    font: 500 12px/1.5 var(--font-mono);
+    color: var(--muted);
+  }
+</style>

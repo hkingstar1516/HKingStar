@@ -1,0 +1,30 @@
+{
+  "name": "keyur-hirpara-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolio of Keyur Hirpara, Senior Generative AI Engineer",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "denylist": "node scripts/denylist-check.mjs",
+    "test": "playwright test",
+    "og": "node scripts/generate-og.mjs",
+    "resume:pdf": "node scripts/build-resume-pdf.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "4.0.19",
+    "@astrojs/sitemap": "3.7.6",
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "astro": "5.18.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "typescript": "5.9.3"
+  }
+}

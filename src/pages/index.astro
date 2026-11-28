@@ -1,0 +1,469 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Icon from '../components/Icon.astro';
+import { site, proof, capabilities, experience, homeStack } from '../data/profile';
+import { withBase } from '../lib/url';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured);
+const research = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order).slice(0, 2);
+const job = experience[0];
+---
+
+<Base>
+  <!-- Hero -->
+  <section class="hero grid-bg">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">{site.title} · {site.tagline}</p>
+        <h1>I build agentic AI systems that hold up in production.</h1>
+        <p class="lede">
+          I’m {site.name}. For 4+ years I’ve designed multi-agent systems, agentic memory and LLM evaluation for
+          automotive, healthcare and telecom clients at Capgemini — and built sovereign AI platforms that run fully
+          on-prem, on a single GPU.
+        </p>
+        <div class="ctas">
+          <a href={withBase('/work')} class="btn btn-primary">View work <Icon name="arrow-right" /></a>
+          <a href={withBase('/resume')} class="btn">Resume <Icon name="file-text" /></a>
+        </div>
+        <p class="availability mono"><span class="pulse" aria-hidden="true"></span>{site.availability} · {site.location}</p>
+      </div>
+
+      <figure class="trace" aria-labelledby="trace-cap">
+        <div class="trace-bar" aria-hidden="true"><span></span><span></span><span></span><b class="mono">agent-mesh · verdict</b></div>
+        <ol class="trace-body mono">
+          <li><span class="k">request</span><span class="v">GET /api/orders?id=1' OR '1'='1</span></li>
+          <li><span class="k">edge</span><span class="v">held — verify before serve</span></li>
+          <li><span class="k">agents</span><span class="v">web-app → api → threat-intel</span></li>
+          <li><span class="k">evidence</span><span class="v">sqli tautology · decoded · corroborated</span></li>
+          <li><span class="k">guard</span><span class="v ok">grounded indicator ✓</span></li>
+          <li><span class="k">verdict</span><span class="v bad">BLOCK · incident MITRE-tagged</span></li>
+        </ol>
+        <figcaption id="trace-cap" class="mono">Illustrative trace of the air-gapped agentic firewall.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Proof -->
+  <section aria-labelledby="proof-h" class="proof-wrap">
+    <h2 id="proof-h" class="visually-hidden">Highlights</h2>
+    <ul class="container proof">
+      {
+        proof.map((p, i) => (
+          <li data-reveal style={`--i:${i}`}>
+            <span class="pv mono">{p.value}</span>
+            <span class="pl">{p.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Featured work -->
+  <section class="section" aria-labelledby="work-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Selected work</p>
+        <h2 id="work-h">Systems with measured results</h2>
+        <p>Each case study covers the problem, the architecture, the trade-offs and the numbers — with its real build status.</p>
+      </div>
+      <div class="cards">
+        {featured.map((p, i) => <ProjectCard project={p} index={i} />)}
+      </div>
+      <p class="all-link">
+        <a href={withBase('/work')}>All {projects.length} projects <Icon name="arrow-right" size={16} /></a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Capabilities -->
+  <section class="section" aria-labelledby="cap-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">What I build</p>
+        <h2 id="cap-h">From agent design to air-gapped deployment</h2>
+      </div>
+      <ul class="caps">
+        {
+          capabilities.map((c, i) => (
+            <li class="cap" data-reveal style={`--i:${i}`}>
+              <span class="cap-icon">
+                <Icon name={c.icon} size={22} />
+              </span>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Experience + research -->
+  <section class="section" aria-labelledby="exp-h">
+    <div class="container split">
+      <div>
+        <div class="section-head">
+          <p class="eyebrow">Experience</p>
+          <h2 id="exp-h">{job.company}</h2>
+          <p>{job.role} · {job.start} – {job.end}</p>
+        </div>
+        <ul class="highlights">
+          {
+            job.highlights.slice(0, 3).map((h) => (
+              <li>
+                <a href={withBase(`/work/${h.slug}`)}>{h.text}</a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="all-link"><a href={withBase('/experience')}>Full experience & awards <Icon name="arrow-right" size={16} /></a></p>
+      </div>
+      <div>
+        <div class="section-head">
+          <p class="eyebrow">Research</p>
+          <h2>Published and exploratory work</h2>
+        </div>
+        <ul class="research">
+          {
+            research.map((r) => (
+              <li>
+                <p class="mono r-meta">{r.data.kind}{r.data.venue ? ` · ${r.data.venue}` : ''}</p>
+                <p class="r-title">{r.data.title}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="all-link"><a href={withBase('/research')}>All research <Icon name="arrow-right" size={16} /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stack -->
+  <section class="section" aria-labelledby="stack-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Stack</p>
+        <h2 id="stack-h">Tools I use in production</h2>
+      </div>
+      <ul class="chips stack">
+        {homeStack.map((s) => <li class="chip">{s}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Contact CTA -->
+  <section class="section" aria-labelledby="cta-h">
+    <div class="container">
+      <div class="cta grid-bg">
+        <h2 id="cta-h">Building something with agents, RAG or local LLMs?</h2>
+        <p class="muted">I’m happy to talk about senior roles and serious problems.</p>
+        <div class="ctas">
+          <a href={`mailto:${site.email}`} class="btn btn-primary"><Icon name="mail" /> Email me</a>
+          <a href={site.linkedin} class="btn" rel="noopener" target="_blank"><Icon name="linkedin" /> LinkedIn</a>
+          <a href={site.github} class="btn" rel="noopener" target="_blank"><Icon name="github" /> GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-grid {
+    display: grid;
+    gap: 40px;
+    padding-block: 72px 64px;
+    align-items: center;
+  }
+  @media (min-width: 980px) {
+    .hero-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      padding-block: 104px 96px;
+    }
+  }
+  .hero-copy {
+    display: grid;
+    gap: 20px;
+  }
+  h1 {
+    font-size: clamp(36px, 6vw, 60px);
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    max-width: 17ch;
+  }
+  .lede {
+    font-size: clamp(17px, 2vw, 19px);
+    color: var(--muted);
+    max-width: 58ch;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 0 var(--ok);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse {
+      animation: pulse 2.4s ease-out infinite;
+    }
+  }
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  /* Trace card */
+  .trace {
+    margin: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .trace-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .trace-bar span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .trace-bar b {
+    margin-left: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .trace-body {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    padding: 18px;
+    font-size: 13px;
+  }
+  .trace-body li {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 12px;
+  }
+  .k {
+    color: var(--muted);
+  }
+  .v {
+    overflow-wrap: anywhere;
+  }
+  .ok {
+    color: var(--ok);
+  }
+  .bad {
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .trace figcaption {
+    padding: 10px 18px 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+    border-top: 1px dashed var(--border);
+  }
+
+  /* Proof strip */
+  .proof-wrap {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .proof {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
+  .proof li {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    padding: 24px 18px;
+    border-left: 1px solid var(--border);
+  }
+  .proof li:first-child {
+    border-left: 0;
+  }
+  @media (max-width: 640px) {
+    .proof li {
+      border-left: 0;
+      border-top: 1px solid var(--border);
+      padding-inline: 0;
+    }
+    .proof li:first-child {
+      border-top: 0;
+    }
+  }
+  .pv {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .pl {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* Cards */
+  /* Four featured cards: 2 × 2 on desktop, one column on phones — no orphan card. */
+  .cards {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  }
+  .all-link {
+    margin-top: 24px;
+  }
+  .all-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 500;
+  }
+
+  /* Capabilities */
+  .caps {
+    list-style: none;
+    display: grid;
+    gap: 1px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .cap {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 26px;
+    background: var(--card);
+  }
+  .cap-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .cap h3 {
+    font-size: 18px;
+  }
+  .cap p {
+    color: var(--muted);
+    font-size: 15.5px;
+  }
+
+  /* Experience / research split */
+  .split {
+    display: grid;
+    gap: 48px;
+  }
+  @media (min-width: 900px) {
+    .split {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+  .highlights {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+  .highlights li {
+    padding-left: 18px;
+    position: relative;
+  }
+  .highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 8px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .highlights a {
+    color: var(--text);
+    text-decoration-color: var(--border-strong);
+  }
+  .highlights a:hover {
+    text-decoration-color: var(--accent);
+  }
+  .research {
+    list-style: none;
+    display: grid;
+    gap: 14px;
+  }
+  .research li {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .r-meta {
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .r-title {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .stack .chip {
+    font-size: 13.5px;
+    padding: 6px 12px;
+  }
+
+  .cta {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding: clamp(28px, 5vw, 56px);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    background-color: var(--card);
+  }
+  .cta h2 {
+    font-size: clamp(24px, 3.4vw, 34px);
+    max-width: 24ch;
+  }
+</style>

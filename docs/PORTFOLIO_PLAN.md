@@ -1,6 +1,8 @@
 # Keyur Hirpara — Portfolio Build & Launch Plan
 
-> Status: **Plan v1 — awaiting go-ahead on the decisions in §11**
+> Status: **Phases 1–5 built on branch `claude/lucid-faraday-w9t3s8`** — all recommended defaults in §11 accepted.
+> Implementation note: shipped with hand-written token CSS and vanilla TypeScript instead of Tailwind and React islands (smaller JS, no config), and `.md` content instead of MDX (frontmatter carries all structure).
+> Remaining: enable Pages + merge to `main` (Phase 6 launch), assets in §10, Phase 7 growth items.
 > Repo: `hkingstar1516/HKingStar` · Branch: `claude/lucid-faraday-w9t3s8`
 
 ---
