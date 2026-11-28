@@ -35,12 +35,13 @@ npm run denylist   # fails if a term from CONTENT_DENYLIST appears in src/, dist
 | Design tokens and rules | `src/styles/global.css`, `design-system/MASTER.md` |
 | Plan and roadmap | `docs/PORTFOLIO_PLAN.md` |
 
-After changing project titles or the resume page, regenerate the assets:
+After changing project titles, regenerate the social card:
 
 ```bash
-npm run og                                             # public/og/*.png social cards
-npm run build && npm run resume:pdf && npm run build   # public/resume.pdf
+npm run og   # public/og/*.png social cards
 ```
+
+The résumé is Keyur's own PDF at `public/resume.pdf`; replace that file to update it.
 
 ## Deploy
 

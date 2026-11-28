@@ -4,7 +4,7 @@ export const site = {
   tagline: 'Agentic AI & LLM Systems',
   location: 'Bengaluru, India',
   email: 'keyurhirpara66@gmail.com',
-  linkedin: 'https://www.linkedin.com/in/keyur-hirpara',
+  linkedin: 'https://www.linkedin.com/in/keyur-hirpara-37852519b/',
   github: 'https://github.com/keyurhirpara',
   description:
     'Senior Generative AI Engineer building production agentic AI: multi-agent systems, agentic memory, LLM evaluation and sovereign, on-prem deployment.',

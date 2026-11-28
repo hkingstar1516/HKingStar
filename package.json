@@ -11,8 +11,7 @@
     "check": "astro check",
     "denylist": "node scripts/denylist-check.mjs",
     "test": "playwright test",
-    "og": "node scripts/generate-og.mjs",
-    "resume:pdf": "node scripts/build-resume-pdf.mjs"
+    "og": "node scripts/generate-og.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "4.0.19",
