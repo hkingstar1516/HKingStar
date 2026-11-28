@@ -320,6 +320,17 @@ button {
   }
 }
 
+/* ---------- Page transitions (cross-document View Transitions) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.28s;
+  }
+}
+
 /* ---------- Smooth scroll (Lenis) ---------- */
 html.lenis,
 html.lenis body {

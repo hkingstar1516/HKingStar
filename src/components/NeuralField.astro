@@ -1,0 +1,113 @@
+---
+// Decorative neural-network field behind the home hero: layered neurons with
+// signals propagating left to right. Purely illustrative (aria-hidden); runs
+// only while visible, pauses in background tabs, static under reduced motion.
+---
+
+<canvas class="neural-field" aria-hidden="true"></canvas>
+
+<style>
+  .neural-field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.2) 40%, #000 75%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.2) 40%, #000 75%);
+  }
+</style>
+
+<script>
+  import { rng } from '../scripts/explorer/util';
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas.neural-field');
+  if (canvas) {
+    const ctx = canvas.getContext('2d')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    type N = { x: number; y: number; act: number; out: number[] };
+    let nodes: N[][] = [];
+    let pulses: { a: [number, number]; b: [number, number]; t: number; v: number }[] = [];
+    let col = { line: '', node: '', accent: '' };
+    let running = false;
+    let raf = 0;
+    let last = 0;
+    const readCols = () => {
+      const cs = getComputedStyle(document.documentElement);
+      col = { line: cs.getPropertyValue('--border-strong').trim(), node: cs.getPropertyValue('--text-3').trim(), accent: cs.getPropertyValue('--accent').trim() };
+    };
+    function layout() {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      const w = canvas!.clientWidth, h = canvas!.clientHeight;
+      canvas!.width = w * dpr;
+      canvas!.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const r = rng(4);
+      const L = w > 900 ? 9 : 5;
+      nodes = Array.from({ length: L }, (_, l) => {
+        const n = 4 + Math.floor(r() * 5);
+        return Array.from({ length: n }, (_, i) => ({ x: 24 + (l * (w - 48)) / (L - 1), y: h * 0.12 + ((i + 0.5) * h * 0.76) / n + (r() - 0.5) * 18, act: 0, out: [] as number[] }));
+      });
+      nodes.forEach((layer, l) => layer.forEach((nd) => { if (l < nodes.length - 1) { const nx = nodes[l + 1]; nd.out = Array.from(new Set([0, 1, 2].map(() => Math.floor(r() * nx.length)))); } }));
+    }
+    function fire(l: number, i: number) {
+      const nd = nodes[l][i];
+      nd.act = 1;
+      if (l >= nodes.length - 1) return;
+      nd.out.forEach((j) => { if (Math.random() < 0.65) pulses.push({ a: [l, i], b: [l + 1, j], t: 0, v: 0.9 + Math.random() * 0.6 }); });
+    }
+    function draw(dt: number) {
+      const w = canvas!.clientWidth, h = canvas!.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = col.line;
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath();
+      nodes.forEach((layer, l) => layer.forEach((nd) => nd.out.forEach((j) => { if (l < nodes.length - 1) { const b = nodes[l + 1][j]; ctx.moveTo(nd.x, nd.y); ctx.lineTo(b.x, b.y); } })));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      pulses = pulses.filter((p) => {
+        p.t += dt * p.v;
+        const A = nodes[p.a[0]][p.a[1]], B = nodes[p.b[0]][p.b[1]];
+        if (p.t >= 1) { fire(p.b[0], p.b[1]); return false; }
+        const x = A.x + (B.x - A.x) * p.t, y = A.y + (B.y - A.y) * p.t;
+        ctx.strokeStyle = col.accent;
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(A.x + (B.x - A.x) * Math.max(0, p.t - 0.12), A.y + (B.y - A.y) * Math.max(0, p.t - 0.12));
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        return true;
+      });
+      if (pulses.length > 70) pulses.splice(0, pulses.length - 70);
+      nodes.forEach((layer) => layer.forEach((nd) => {
+        nd.act = Math.max(0, nd.act - dt * 0.9);
+        ctx.beginPath();
+        ctx.arc(nd.x, nd.y, 2.4 + nd.act * 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = nd.act > 0.05 ? col.accent : col.node;
+        ctx.globalAlpha = 0.45 + nd.act * 0.55;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }));
+    }
+    let spawn = 0;
+    const frame = (t: number) => {
+      const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+      last = t;
+      spawn -= dt;
+      if (spawn <= 0) { fire(0, Math.floor(Math.random() * nodes[0].length)); spawn = 0.55; }
+      draw(dt);
+      if (running) raf = requestAnimationFrame(frame);
+    };
+    const start = () => { if (running || reduce) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); };
+    const stop = () => { running = false; cancelAnimationFrame(raf); };
+    readCols();
+    layout();
+    if (reduce) { [0, 1, 2].forEach((k) => fire(0, k)); draw(0.3); }
+    new ResizeObserver(() => { layout(); if (!running) draw(0); }).observe(canvas);
+    new MutationObserver(() => { readCols(); if (!running) draw(0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop()))).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  }
+</script>

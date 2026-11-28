@@ -232,14 +232,15 @@ export const design: Record<string, Design> = {
   'bioai-multi-agent-bioinformatics': {
     agents: {
       caption:
-        'Hierarchical + swarm hybrid: a supervisor owns the plan graph; inside each step the domain team hands off peer-to-peer. Built: the 8-agent disease-ID swarm over MCP. Planned: CONDUCTOR, CURATOR, RUNNER, CODER.',
+        'Hierarchical + swarm hybrid: a supervisor owns the plan graph; inside each step the domain team hands off peer-to-peer. Built: the 8-agent disease-ID swarm over MCP; the first POC ran an orchestrator over three agents — Research, Analysis and Personalization. Planned: CONDUCTOR, CURATOR, RUNNER, CODER, KEEPER and 28 domain agents.',
       orchestrator: { name: 'CONDUCTOR (planned)', role: 'Turns a request into a plan graph, picks domain teams, estimates credits and time, re-plans on failure' },
       groups: [
         { name: 'Intake', role: 'Validate, detect personal data, check scope', members: ['GATEKEEPER'] },
         { name: 'Disease-ID swarm', role: 'Variant verdict, structure, evidence', members: ['VERDICT', 'FOLD', 'WEAVE', 'COMPASS'] },
         { name: 'Evidence', role: 'Literature, evidence tables, citation checks', members: ['SCHOLAR'] },
         { name: 'Report & audit', role: 'Every number vs provenance, every claim vs citation', members: ['SCRIBE', 'AUDITOR'] },
-        { name: 'Platform (planned)', role: 'Data QC, pipelines, sandboxed code', members: ['CURATOR', 'RUNNER', 'CODER'] },
+        { name: 'Platform (planned)', role: 'Data QC, pipelines, sandboxed code, memory', members: ['CURATOR', 'RUNNER', 'CODER', 'KEEPER'] },
+        { name: 'First POC (built)', role: 'Orchestrator over three agents with episodic, semantic and procedural memory', members: ['Research — literature mining & evidence', 'Analysis — variants, risk, ESM-2', 'Personalization — recommendations'] },
       ],
     },
     walkthrough: {
@@ -371,12 +372,12 @@ export const design: Record<string, Design> = {
   'a-mem-vehicle-climate-agents': {
     agents: {
       caption: 'Four LLM agents coordinate one cabin action, reasoning over shared A-MEM memory; Python orchestration over a Rust (Tokio) embedded layer.',
-      orchestrator: { name: 'Orchestrator', role: 'Coordinates the agents and routes between a local and a cloud LLM' },
+      orchestrator: { name: 'Orchestrator + verification hook', role: 'Coordinates the agents, routes between a local and a cloud LLM, and sends any action outside 18–32 °C back to its agent with the reason' },
       groups: [
         { name: 'Memory agent', role: 'Recalls linked context', members: ['Health profile', 'Comfort preferences', 'Weather & time patterns'] },
-        { name: 'Blower agent', role: 'Fan speed', members: [] },
-        { name: 'Ventilation agent', role: 'Vents and airflow', members: [] },
-        { name: 'Window agent', role: 'Window position', members: [] },
+        { name: 'Blower agent', role: 'Sets fan speed for the agreed cabin action', members: [] },
+        { name: 'Ventilation agent', role: 'Sets vents and airflow direction', members: [] },
+        { name: 'Window agent', role: 'Sets window position', members: [] },
       ],
     },
     pipelines: [
@@ -406,6 +407,17 @@ export const design: Record<string, Design> = {
   },
 
   'medical-device-log-rca': {
+    agents: {
+      caption: 'Five LangGraph agents in a stateful chain — each passes its findings to the next. Qwen 3 (8B) fine-tuned on device documentation and FDA MAUDE.',
+      orchestrator: { name: 'LangGraph stateful chain', role: 'Carries the growing case context from agent to agent' },
+      groups: [
+        { name: 'Log Parser', role: 'Normalizes XML, JSON and binary device logs', members: [] },
+        { name: 'Issue Detection', role: 'Isolates abnormal events in 10,000+ lines', members: [] },
+        { name: 'Error Analysis', role: 'Matches error signatures to past incidents (hybrid RAG + re-ranking)', members: [] },
+        { name: 'Root Cause Identification', role: 'Bayesian reasoning over the chained context to pinpoint the fault and its fix', members: [] },
+        { name: 'Compliance', role: 'Writes the report per FDA 21 CFR Part 820 and ISO 13485', members: [] },
+      ],
+    },
     pipelines: [
       {
         title: 'Hybrid retrieval over past incidents',
@@ -435,10 +447,10 @@ export const design: Record<string, Design> = {
       caption: 'A four-stage LangGraph loop; each stage is a node and failures loop back.',
       orchestrator: { name: 'LangGraph loop', role: 'Repeats until tests compile, pass and reach coverage' },
       groups: [
-        { name: 'Analyzer', role: 'Tree-sitter parse', members: [] },
-        { name: 'Generator', role: 'LLM writes tests', members: [] },
-        { name: 'Validator', role: 'Compile and run', members: [] },
-        { name: 'Optimizer', role: 'Fix failures, raise coverage', members: [] },
+        { name: 'Analyzer', role: 'Parses source code with Tree-sitter — signatures, types, branches', members: [] },
+        { name: 'Generator', role: 'Writes unit tests with the LLM, grounded in the parse', members: [] },
+        { name: 'Validator', role: 'Compiles and runs the tests', members: [] },
+        { name: 'Optimizer', role: 'Feeds failures and RAG fixes (Stack Overflow, GitHub, docs) back to the LLM; raises coverage', members: [] },
       ],
     },
     pipelines: [

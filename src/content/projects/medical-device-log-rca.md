@@ -38,15 +38,15 @@ built:
 flow:
   caption: A stateful chain — each agent passes its findings to the next.
   steps:
-    - step: Parse
+    - step: Log Parser
       detail: Normalise XML, JSON and binary logs
-    - step: Detect
+    - step: Issue Detection
       detail: Isolate abnormal events
-    - step: Match
+    - step: Error Analysis
       detail: Error signatures against past incidents
-    - step: Reason
+    - step: Root Cause Identification
       detail: Bayesian root cause over the chained context
-    - step: Report
+    - step: Compliance
       detail: FDA 21 CFR 820 / ISO 13485 write-up
 decisions:
   - title: A stateful chain instead of one big prompt

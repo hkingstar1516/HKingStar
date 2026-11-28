@@ -9,6 +9,7 @@ import CaseStudy from '../components/CaseStudy.astro';
 import Metric from '../components/Metric.astro';
 import Icon from '../components/Icon.astro';
 import ResultsCharts from '../components/ResultsCharts.astro';
+import NeuralField from '../components/NeuralField.astro';
 import { heroArt, renderArt } from '../lib/art.mjs';
 import { site, proof, capabilities, experience, awards, certifications, education, skills, CATEGORIES } from '../data/profile';
 import { withBase } from '../lib/url';
@@ -38,6 +39,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
 <Base>
   <!-- ============ HERO ============ -->
   <section class="hero" id="top" aria-labelledby="hero-h">
+    <NeuralField />
     <div class="container hero-grid">
       <div class="intro">
         <p class="eyebrow" data-intro><span class="live" aria-hidden="true"></span>{site.title} · Capgemini · Bengaluru</p>
@@ -49,7 +51,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
         <div class="ctas" data-intro>
           <a href="#projects" class="btn btn-primary">View work</a>
           <a href={resumePdf} class="btn" download>Résumé (PDF)</a>
-          <a href="#contact" class="btn btn-ghost">Contact <Icon name="arrow-right" size={16} /></a>
+          <a href={withBase('/explorer/')} class="btn btn-ghost">AI Explorer <Icon name="arrow-right" size={16} /></a>
         </div>
         <p class="facts label" data-intro>
           <span>{projects.length} systems</span><span>{measured} measured or published</span><span>RASSE 2025 paper</span>
@@ -379,7 +381,13 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
 <style>
   /* ---------- Hero ---------- */
   .hero {
+    position: relative;
+    overflow: hidden;
     padding-block: clamp(48px, 8vw, 96px);
+  }
+  .hero-grid {
+    position: relative;
+    z-index: 1;
   }
   .hero-grid {
     display: grid;

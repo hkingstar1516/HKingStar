@@ -17,6 +17,7 @@ export const nav = [
   { href: '/#skills', id: 'skills', label: 'Skills' },
   { href: '/#research', id: 'research', label: 'Research' },
   { href: '/#contact', id: 'contact', label: 'Contact' },
+  { href: '/explorer/', id: 'explorer', label: 'AI Explorer' },
 ] as const;
 
 export const proof = [

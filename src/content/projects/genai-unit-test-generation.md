@@ -34,12 +34,12 @@ built:
 flow:
   caption: The loop repeats until tests compile, pass and reach coverage.
   steps:
-    - step: Analyse
+    - step: Analyzer
       detail: Tree-sitter parse — signatures, types, branches
-    - step: Generate
+    - step: Generator
       detail: LLM writes tests grounded in the parse
-    - step: Validate
+    - step: Validator
       detail: Compile and run
-    - step: Optimise
+    - step: Optimizer
       detail: Failures + retrieved fixes go back to the LLM
 ---

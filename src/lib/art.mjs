@@ -252,21 +252,21 @@ export const art = {
   },
 
   'medical-device-log-rca': {
-    title: 'Medical device log RCA: device logs flow through a five-agent stateful chain into an FDA-compliant report',
+    title: 'Medical device log RCA: device logs flow through five agents — Log Parser, Issue Detection, Error Analysis, Root Cause Identification, Compliance — into an FDA-compliant report',
     edges: [
-      { d: 'M156 43 H184', flow: true },
-      { d: 'M240 58 V72', flow: true },
-      { d: 'M240 102 V116', flow: true },
-      { d: 'M240 146 V160', flow: true },
-      { d: 'M240 190 V204', flow: true },
-      { d: 'M296 219 H310 V101 H324', flow: true },
+      { d: 'M156 43 H172', flow: true },
+      { d: 'M244 58 V72', flow: true },
+      { d: 'M244 102 V116', flow: true },
+      { d: 'M244 146 V160', flow: true },
+      { d: 'M244 190 V204', flow: true },
+      { d: 'M316 219 H324 V101 H332', flow: true },
     ],
     nodes: [
-      { x: 184, y: 28, w: 112, h: 30, t: 'Parse', kind: 'pill' },
-      { x: 184, y: 72, w: 112, h: 30, t: 'Detect', kind: 'pill' },
-      { x: 184, y: 116, w: 112, h: 30, t: 'Match', kind: 'pill' },
-      { x: 184, y: 160, w: 112, h: 30, t: 'Reason', kind: 'pill', tone: 'accent' },
-      { x: 184, y: 204, w: 112, h: 30, t: 'Report', kind: 'pill' },
+      { x: 172, y: 28, w: 144, h: 30, t: 'Log Parser', kind: 'pill' },
+      { x: 172, y: 72, w: 144, h: 30, t: 'Issue Detection', kind: 'pill' },
+      { x: 172, y: 116, w: 144, h: 30, t: 'Error Analysis', kind: 'pill' },
+      { x: 172, y: 160, w: 144, h: 30, t: 'Root Cause Identification', kind: 'pill', tone: 'accent', size: 9.5 },
+      { x: 172, y: 204, w: 144, h: 30, t: 'Compliance', kind: 'pill' },
     ],
     under: (k) => {
       let o = `<rect x="16" y="24" width="140" height="222" rx="6" ${k.both('raised', 'border-strong')}/>`;
@@ -278,16 +278,16 @@ export const art = {
       });
       o += '</g>';
       o += k.text(26, 236, '10,000+ lines / case', { size: 8.5, mono: true, upper: true, role: 'text-3' });
-      o += `<rect x="324" y="24" width="140" height="154" rx="6" ${k.both('raised', 'border-strong')}/>`;
-      o += k.text(336, 42, 'rca report', { size: 8.5, mono: true, upper: true, role: 'text-3' });
-      [100, 84, 108, 70, 96, 60].forEach((w, i) => {
-        o += `<rect x="336" y="${54 + i * 13}" width="${w}" height="5" rx="2" ${k.fill('data-muted')}/>`;
+      o += `<rect x="332" y="24" width="132" height="154" rx="6" ${k.both('raised', 'border-strong')}/>`;
+      o += k.text(344, 42, 'rca report', { size: 8.5, mono: true, upper: true, role: 'text-3' });
+      [96, 80, 104, 66, 92, 58].forEach((w, i) => {
+        o += `<rect x="344" y="${54 + i * 13}" width="${w}" height="5" rx="2" ${k.fill('data-muted')}/>`;
       });
-      o += `<path d="M338 148 l7 7 l13 -14" ${k.stroke('ok', 2, 'stroke-linecap:round;stroke-linejoin:round')}/>`;
-      o += k.text(366, 157, '21 CFR 820', { size: 9, mono: true, role: 'text-2' });
+      o += `<path d="M346 148 l7 7 l13 -14" ${k.stroke('ok', 2, 'stroke-linecap:round;stroke-linejoin:round')}/>`;
+      o += k.text(372, 157, '21 CFR 820', { size: 9, mono: true, role: 'text-2' });
       return o;
     },
-    stats: [{ x: 324, y: 214, v: '3–4 d → 10 min', l: 'fault diagnosis', size: 17 }],
+    stats: [{ x: 332, y: 214, v: '3–4 d → 10 min', l: 'fault diagnosis', size: 16 }],
   },
 
   'gsa-sip-climate-geo-intelligence': {
@@ -397,25 +397,25 @@ export const art = {
   },
 
   'agentic-hrms': {
-    title: 'Agentic HRMS: an HR request goes to a coordinator that routes seven specialist agents, with memory and HR approval',
+    title: 'Agentic HRMS: a coordinator routes Recruitment, Resume Parser, Candidate Matcher, Interview Scheduler, Onboarding, Performance and HR Chatbot agents over shared A-MEM memory, with HR approval',
     edges: [
       { d: 'M100 125 H184', flow: true, label: { t: 'request', at: [142, 118, 'middle'] } },
       { d: 'M184 147 H100', flow: true, begin: 1.4, label: { t: 'approve', at: [142, 162, 'middle'] } },
       { d: 'M296 135 H380', dash: true, arrow: false },
-      { d: 'M212 111 L140 54', arrow: false, flow: true },
-      { d: 'M232 111 L224 54', arrow: false },
-      { d: 'M248 111 L308 54', arrow: false, flow: true, begin: 1 },
-      { d: 'M268 111 L392 54', arrow: false },
-      { d: 'M222 159 L182 216', arrow: false },
-      { d: 'M240 159 L266 216', arrow: false, flow: true, begin: 0.6 },
-      { d: 'M262 159 L350 216', arrow: false },
+      { d: 'M200 111 L69 54', arrow: false, flow: true },
+      { d: 'M228 111 L183 54', arrow: false },
+      { d: 'M252 111 L297 54', arrow: false, flow: true, begin: 1 },
+      { d: 'M280 111 L411 54', arrow: false },
+      { d: 'M212 159 L126 216', arrow: false },
+      { d: 'M240 159 L240 216', arrow: false, flow: true, begin: 0.6 },
+      { d: 'M268 159 L354 216', arrow: false },
     ],
     nodes: [
-      { x: 16, y: 111, w: 84, h: 48, t: 'HR', s: 'in the loop' },
-      { x: 184, y: 111, w: 112, h: 48, t: 'Coordinator', s: 'plans · routes', tone: 'accent' },
-      { x: 380, y: 111, w: 84, h: 48, t: 'Memory', s: 'policy RAG', kind: 'db' },
-      ...['Recruit', 'Parse', 'Match', 'Schedule'].map((t, i) => ({ x: 104 + i * 84, y: 28, w: 72, h: 26, t, kind: 'pill', size: 10.5 })),
-      ...['Onboard', 'Perform', 'HR chat'].map((t, i) => ({ x: 146 + i * 84, y: 216, w: 72, h: 26, t, kind: 'pill', size: 10.5 })),
+      { x: 16, y: 111, w: 84, h: 48, t: 'HR', s: 'approves' },
+      { x: 184, y: 111, w: 112, h: 48, t: 'Coordinator', s: 'LangGraph', tone: 'accent' },
+      { x: 380, y: 111, w: 84, h: 48, t: 'A-MEM', s: 'policy RAG', kind: 'db' },
+      ...['Recruitment', 'Resume Parser', 'Candidate Matcher', 'Interview Scheduler'].map((t, i) => ({ x: 16 + i * 114, y: 28, w: 106, h: 26, t, kind: 'pill', size: 10 })),
+      ...['Onboarding', 'Performance', 'HR Chatbot'].map((t, i) => ({ x: 73 + i * 114, y: 216, w: 106, h: 26, t, kind: 'pill', size: 10 })),
     ],
   },
 
@@ -463,7 +463,7 @@ export const art = {
   },
 
   'genai-unit-test-generation': {
-    title: 'GenAI unit testing loop: analyse, generate, validate and optimise until tests compile and pass',
+    title: 'GenAI unit testing loop: Analyzer, Generator, Validator and Optimizer agents repeat until tests compile and pass',
     under: (k) => {
       let o = `<rect x="16" y="24" width="120" height="222" rx="6" ${k.both('raised', 'border-strong')}/>`;
       o += k.text(26, 42, 'source → AST', { size: 8.5, mono: true, upper: true, role: 'text-3' });
@@ -485,10 +485,10 @@ export const art = {
       return o;
     },
     nodes: [
-      { x: 252, y: 28, w: 96, h: 36, t: 'Analyse' },
-      { x: 360, y: 117, w: 96, h: 36, t: 'Generate', tone: 'accent' },
-      { x: 252, y: 206, w: 96, h: 36, t: 'Validate', s: 'compile · run' },
-      { x: 148, y: 117, w: 96, h: 36, t: 'Optimise', s: 'fix · retry' },
+      { x: 252, y: 28, w: 96, h: 36, t: 'Analyzer' },
+      { x: 360, y: 117, w: 96, h: 36, t: 'Generator', tone: 'accent' },
+      { x: 252, y: 206, w: 96, h: 36, t: 'Validator', s: 'compile · run' },
+      { x: 148, y: 117, w: 96, h: 36, t: 'Optimizer', s: 'fix · RAG' },
     ],
     over: (k) =>
       k.text(300, 130, 'until pass', { size: 8.5, mono: true, upper: true, role: 'text-3', anchor: 'middle' }) +

@@ -15,7 +15,7 @@ async function setTheme(page: Page, theme: 'dark' | 'light') {
 }
 
 for (const theme of ['dark', 'light'] as const) {
-  for (const route of ['', 'resume/']) {
+  for (const route of ['', 'resume/', 'explorer/']) {
     test(`${theme} /${route} renders and passes axe`, async ({ page }) => {
       await setTheme(page, theme);
       // Reduced motion skips reveal/typing, so axe measures final colours and text.
@@ -64,7 +64,7 @@ test('deep link opens a case study', async ({ page }) => {
 
 test('every internal link and the resume PDF resolve', async ({ page, request }) => {
   const seen = new Set<string>();
-  for (const route of ['', 'resume/']) {
+  for (const route of ['', 'resume/', 'explorer/']) {
     await page.goto(route);
     const hrefs = await page.$$eval('a[href]', (as) => as.map((a) => (a as HTMLAnchorElement).href));
     for (const href of hrefs) {
@@ -147,3 +147,32 @@ for (const theme of ['dark', 'light'] as const) {
     }
   });
 }
+
+test('explorer demos execute for real', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('explorer/');
+  // Neural network: training lowers the loss.
+  const nn = page.locator('#nn');
+  await nn.getByRole('button', { name: '1 epoch' }).click();
+  const loss1 = Number(await nn.locator('.nn-info div:nth-child(2) dd').innerText());
+  for (let i = 0; i < 30; i++) await nn.getByRole('button', { name: '1 epoch' }).click();
+  const loss2 = Number(await nn.locator('.nn-info div:nth-child(2) dd').innerText());
+  expect(loss2).toBeLessThan(loss1);
+  // Transformer: causal mask hides the future (upper triangle).
+  await page.locator('#transformer').scrollIntoViewIfNeeded();
+  await expect(page.locator('.tf-heat rect.cell').first()).toBeVisible();
+  await expect(page.locator('.tf-heat title', { hasText: 'masked (future)' }).first()).toBeAttached();
+  // RAG: the query runs through every stage and returns cited results.
+  await page.locator('#rag').scrollIntoViewIfNeeded();
+  await page.locator('.rag-q').fill('false positives on one GPU');
+  await page.getByRole('button', { name: 'Run query' }).click();
+  await expect(page.locator('.rag-results li').first()).toContainText('ARGUS', { timeout: 15000 });
+  await expect(page.locator('.rag-node.st-done')).toHaveCount(8);
+  // Agents: grounded answer from the right project.
+  await page.locator('#agents').scrollIntoViewIfNeeded();
+  await page.locator('.ag-q').fill('Which project cut diagnosis time, and by how much?');
+  await page.getByRole('button', { name: 'Run agents' }).click();
+  await expect(page.locator('.ag-answer')).toContainText('3–4 days', { timeout: 20000 });
+  // Live events monitor received real events.
+  expect(Number(await page.locator('[data-k="events"]').first().innerText())).toBeGreaterThan(5);
+});
