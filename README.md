@@ -2,7 +2,7 @@
 
 Personal portfolio of Keyur Hirpara, Senior Generative AI Engineer (agentic AI & LLM systems).
 
-Live: https://hkingstar1516.github.io/HKingStar/ (once GitHub Pages is enabled — see below)
+Live: https://hkingstar1516.github.io/HKingStar/portfolio/
 
 Built with Astro 5, plain token-based CSS and a few lines of vanilla TypeScript. No UI framework is shipped to the browser.
 
@@ -10,7 +10,7 @@ Built with Astro 5, plain token-based CSS and a few lines of vanilla TypeScript.
 
 ```bash
 npm ci
-npm run dev        # http://localhost:4321/HKingStar/
+npm run dev        # http://localhost:4321/HKingStar/portfolio/
 npm run build      # static site in dist/
 npm run preview    # serve dist/
 ```
@@ -44,12 +44,9 @@ npm run build && npm run resume:pdf && npm run build   # public/resume.pdf
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds, type-checks, runs the denylist check and deploys `dist/` to GitHub Pages on every push to `main`. `.github/workflows/ci.yml` runs the full test suite on pull requests and other branches.
+`.github/workflows/deploy.yml` type-checks, builds, runs the denylist check and copies `dist/` into the `portfolio/` folder of the `gh-pages` branch on every push to `main` (or on manual dispatch). GitHub Pages already serves `gh-pages`, so the site updates about a minute later. Other files on `gh-pages` are left untouched. `.github/workflows/ci.yml` runs the full test suite on pull requests and other branches.
 
-One-time setup in the repository settings:
-
-1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-2. **Settings → Secrets and variables → Actions → New repository secret:** `CONTENT_DENYLIST`.
+Optional: add a repository secret `CONTENT_DENYLIST` (Settings → Secrets and variables → Actions) so deploys fail if a listed term appears on the site.
 
 ### Custom domain (later)
 

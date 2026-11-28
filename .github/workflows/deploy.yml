@@ -1,4 +1,9 @@
-name: Deploy to GitHub Pages
+name: Deploy portfolio
+
+# Publishes the built site into the portfolio/ folder of the gh-pages branch.
+# GitHub Pages already serves gh-pages for this repo, and other content on that
+# branch (for example the root index.html) is left untouched.
+# Live at https://hkingstar1516.github.io/HKingStar/portfolio/
 
 on:
   push:
@@ -6,16 +11,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -31,31 +34,29 @@ jobs:
       - name: Type-check
         run: npm run check
 
-      # For a custom domain later: set repository variables SITE_URL=https://your.domain
-      # and BASE_PATH=/ (and add the domain under Settings -> Pages).
+      # For a custom domain later: set repository variables SITE_URL and BASE_PATH (e.g. "/").
       - name: Build
         run: npm run build
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-          BASE_PATH: ${{ vars.BASE_PATH }}
+          BASE_PATH: ${{ vars.BASE_PATH || '/HKingStar/portfolio' }}
 
       - name: Denylist check
         run: npm run denylist
         env:
           CONTENT_DENYLIST: ${{ secrets.CONTENT_DENYLIST }}
 
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Publish dist/ to gh-pages/portfolio/
+        run: |
+          git fetch origin gh-pages
+          git worktree add --detach ../site origin/gh-pages
+          rm -rf ../site/portfolio
+          mkdir -p ../site/portfolio
+          cp -R dist/. ../site/portfolio/
+          cd ../site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A portfolio
+          if git diff --cached --quiet; then echo "No changes to publish."; exit 0; fi
+          git commit -m "Deploy portfolio ${GITHUB_SHA::7}"
+          git push origin HEAD:gh-pages

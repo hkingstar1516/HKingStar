@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const base = (process.env.BASE_PATH || '/HKingStar').replace(/\/$/, '');
+const base = (process.env.BASE_PATH || '/HKingStar/portfolio').replace(/\/$/, '');
 const port = 4321;
 
 export default defineConfig({

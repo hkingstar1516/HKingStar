@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 
 const port = 4329;
-const base = (process.env.BASE_PATH || '/HKingStar').replace(/\/$/, '');
+const base = (process.env.BASE_PATH || '/HKingStar/portfolio').replace(/\/$/, '');
 const url = `http://localhost:${port}${base}/resume/`;
 
 const server = spawn('npx', ['astro', 'preview', '--port', String(port)], { stdio: 'ignore' });
