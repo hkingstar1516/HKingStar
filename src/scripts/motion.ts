@@ -6,10 +6,35 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
+import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Smooth scrolling (Lenis), synced with ScrollTrigger ---------- */
+let lenis: Lenis | null = null;
+if (!reduce) {
+  lenis = new Lenis({ anchors: { offset: -84 }, lerp: 0.1 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis?.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+  // Pause page scrolling while any dialog is open.
+  document.querySelectorAll('dialog').forEach((dlg) =>
+    new MutationObserver(() => {
+      if (document.querySelector('dialog[open]')) lenis?.stop();
+      else lenis?.start();
+    }).observe(dlg, { attributes: true, attributeFilter: ['open'] }),
+  );
+}
+
+/* ---------- Intro: nav drops in, hero elements rise in sequence ---------- */
+if (!reduce) {
+  gsap.from('.site-header .bar', { y: -40, opacity: 0, duration: 0.9, ease: 'power3.out' });
+  gsap.from('.hero [data-intro]', { y: 26, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07, delay: 0.25 });
+  gsap.from('.hero .avatar', { scale: 0.6, rotate: -20, duration: 1.1, ease: 'back.out(1.6)', delay: 0.1 });
+}
 
 /* ---------- Cursor spotlight on cards (works with reduced motion: no movement) ---------- */
 let spotRaf = 0;
@@ -207,6 +232,6 @@ if (!reduce) {
     const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
     gsap.to(hero.querySelector('.aurora'), { yPercent: 25, ease: 'none', scrollTrigger: st });
     gsap.to(hero.querySelector('canvas.neural'), { yPercent: 18, ease: 'none', scrollTrigger: st });
-    gsap.to(hero.querySelector('.graph-card'), { yPercent: -8, ease: 'none', scrollTrigger: st });
+    gsap.to(hero.querySelector('.hero-inner'), { yPercent: -6, opacity: 0.35, ease: 'none', scrollTrigger: st });
   }
 }

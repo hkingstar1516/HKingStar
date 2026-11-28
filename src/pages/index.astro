@@ -9,6 +9,7 @@ import NeuralCanvas from '../components/NeuralCanvas.astro';
 import AgentGraph from '../components/AgentGraph.astro';
 import ResultsCharts from '../components/ResultsCharts.astro';
 import StackOrbit from '../components/StackOrbit.astro';
+import AskPanel from '../components/AskPanel.astro';
 import {
   site,
   proof,
@@ -35,37 +36,158 @@ const research = (await getCollection('research')).sort((a, b) => a.data.order -
 const job = experience[0];
 const resumePdf = withBase('/resume.pdf');
 
+// Knowledge base for "Ask about Keyur": the page's own content, searched in the browser.
+const syn: Record<string, string> = {
+  'argus-agentic-cyber-defence': 'security cyber firewall waf soc attack attacks defence defense injection air-gapped airgapped',
+  'gsa-sip-climate-geo-intelligence': 'climate flood wildfire geo geospatial hazard digital twin globe esg earth weather disaster',
+  'bioai-multi-agent-bioinformatics': 'bio biology genomics genetics dna protein health gene variant bioinformatics drug',
+  'agentic-hrms': 'hr hiring recruitment recruiting resume screening human resources',
+  'mop-agent-llm-evaluation': 'testing evaluation eval evals promptfoo ci cd gitlab pipeline telecom judge regression',
+  'a-mem-vehicle-climate-agents': 'car vehicle automotive climate cabin memory qualcomm rust embedded',
+  'medical-device-log-rca': 'medical device surgical log logs root cause fda healthcare rasse diagnosis',
+  'persona-prediction-dynamic-qos': 'network bandwidth qos lstm persona traffic',
+  'genai-unit-test-generation': 'unit test tests code generation debugging compile compiler',
+  'vita-medical-simulation-platform': 'medical simulation vr ar nursing training healthcare unreal patient',
+  'praxis-industrial-ai-xr': 'industrial maintenance repair xr ar inspection factory unity technician',
+  'motus-vehicle-operator-simulation': 'vehicle simulator simulation training driving flight drone unreal operator',
+};
+const kb = [
+  {
+    id: 'about',
+    title: 'About Keyur',
+    keys: 'about me who background summary profile introduce yourself bio intro',
+    text: `${site.name} is a ${site.title} at Capgemini Engineering in ${site.location} with 4+ years in Generative AI. He builds multi-agent systems, agentic memory and advanced RAG with LangGraph, LangChain and MCP, fine-tunes open-weight models, and takes LLM applications to production with evaluation in CI/CD, guardrails and vLLM serving. He published at RASSE 2025.`,
+    actions: [{ label: 'Read About', href: '#about' }],
+  },
+  {
+    id: 'experience',
+    title: 'Experience',
+    keys: 'experience capgemini job role career company employer years',
+    text: `${job.role} at ${job.company}, ${job.location}, ${job.start} – ${job.end}. Client engagements: ${job.highlights.map((h) => h.name).join(', ')}. He also leads an internal agentic-AI R&D team and its internship programme.`,
+    actions: [{ label: 'See experience', href: '#experience' }],
+  },
+  {
+    id: 'projects',
+    title: 'Projects',
+    keys: 'projects project built portfolio case studies all list work',
+    text: `Built and shipped: ${built.map((p) => p.data.codename ?? p.data.title).join(', ')}. Platform architecture: ${design.map((p) => p.data.codename ?? p.data.title).join(', ')}.`,
+    actions: [{ label: 'See all projects', href: '#projects' }],
+  },
+  ...projects.map((p) => ({
+    id: p.id,
+    title: p.data.codename ? `${p.data.codename} — ${p.data.title}` : p.data.title,
+    keys: [p.data.codename ?? '', p.data.category, ...p.data.tags, ...p.data.stack, syn[p.id] ?? ''].join(' '),
+    text: `${p.data.summary} ${p.data.metrics
+      .slice(0, 2)
+      .map((m) => `${m.value} ${m.label}${m.note ? ` (${m.note})` : ''}`)
+      .join(' · ')}`.trim(),
+    actions: [{ label: 'Open case study', cs: p.id }],
+  })),
+  {
+    id: 'results',
+    title: 'Measured results',
+    keys: 'results numbers metrics impact performance measured achievements outcomes',
+    text: 'ARGUS: 91.0% recall over 3,551 blind attacks and 0.00% false positives over 638,682 legitimate requests on one NVIDIA A2. MOP Agent: tests 83 → 672, CI memory 3.7 GB → ~650 MB, full run ~45 → ~6 min per shard. Medical Device Log RCA: diagnosis 3–4 days → ~10 min. GSA-SIP: flood simulation in under 5 min, what-if updates in under 2 s.',
+    actions: [{ label: 'See the charts', href: '#results' }],
+  },
+  {
+    id: 'skills',
+    title: 'Skills & stack',
+    keys: 'skills stack tools tech technologies languages frameworks python langgraph models',
+    text: skills.map((g) => `${g.group}: ${g.items.slice(0, 5).join(', ')}`).join('. ') + '.',
+    actions: [{ label: 'See skills', href: '#skills' }],
+  },
+  {
+    id: 'research',
+    title: 'Research',
+    keys: 'research paper publication published rasse surgical robotics',
+    text: `Peer-reviewed paper at RASSE 2025: “${research[0]?.data.title ?? ''}”. R&D: LLMs built from scratch, multimodal web generation, and agent framework benchmarks.`,
+    actions: [{ label: 'See research', href: '#research' }],
+  },
+  {
+    id: 'education',
+    title: 'Education & certifications',
+    keys: 'education degree university college certification certifications certificate gtu',
+    text: `${education.degree}, ${education.school} (${education.period}, ${education.grade}). Certifications: ${certifications.join(', ')}.`,
+    actions: [{ label: 'Read About', href: '#about' }],
+  },
+  {
+    id: 'awards',
+    title: 'Awards',
+    keys: 'awards award gem wow recognition rank challenge',
+    text: awards.map((a) => `${a.title}: ${a.detail}`).join('. ') + '.',
+    actions: [{ label: 'See experience', href: '#experience' }],
+  },
+  {
+    id: 'contact',
+    title: 'Contact',
+    keys: 'contact email mail reach hire hiring linkedin github resume cv',
+    text: `Email ${site.email}, or find him on LinkedIn and GitHub. The resume is available as a PDF.`,
+    actions: [
+      { label: 'Email', href: `mailto:${site.email}` },
+      { label: 'LinkedIn', href: site.linkedin },
+      { label: 'Resume PDF', href: resumePdf },
+    ],
+  },
+];
+const tiles = [
+  { id: 'about', label: 'Me', q: 'Who is Keyur?', icon: 'bot', tone: 'var(--accent)' },
+  { id: 'projects', label: 'Projects', q: 'What projects has he built?', icon: 'layers', tone: 'var(--accent-3)' },
+  { id: 'results', label: 'Results', q: 'What results has he measured?', icon: 'check', tone: 'var(--ok)' },
+  { id: 'skills', label: 'Skills', q: 'Which tools does he use?', icon: 'cpu', tone: 'var(--series-1)' },
+  { id: 'contact', label: 'Contact', q: 'How can I contact him?', icon: 'mail', tone: 'var(--warn)' },
+];
+
 ---
 
 <Base>
   <!-- ============ HERO ============ -->
-  <section class="hero grid-bg" id="top">
+  <section class="hero" id="top">
     <div class="aurora" aria-hidden="true"></div>
-    <NeuralCanvas />
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">{site.title} · {site.tagline}</p>
-        <h1 data-split>I design and build <span class="grad">agentic AI systems.</span></h1>
-        <p class="lede">
-          {site.name} — 4+ years building multi-agent systems, agentic memory, advanced RAG and LLM evaluation for automotive,
-          healthcare and telecom clients at Capgemini Engineering, plus sovereign AI platforms that run fully on-prem.
-        </p>
-        <div class="ctas">
-          <a href="#projects" class="btn btn-primary" data-magnetic>View projects <Icon name="arrow-right" /></a>
-          <a href={resumePdf} class="btn" download data-magnetic><Icon name="download" /> Resume PDF</a>
-          <a href="#contact" class="btn" data-magnetic>Contact</a>
-        </div>
-        <p class="where mono"><Icon name="pin" size={14} /> {site.location} · Capgemini Engineering</p>
+    <NeuralCanvas density={0.8} />
+    <div class="container hero-inner">
+      <div class="avatar" data-intro aria-hidden="true">
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="ring r3"></span>
+        <span class="core mono">KH</span>
       </div>
+      <p class="hello" data-intro>Hi, I’m {site.name} · {site.title}</p>
+      <h1 data-split>I design and build <span class="grad">agentic AI systems.</span></h1>
+      <p class="lede" data-intro>
+        4+ years building multi-agent systems, agentic memory, advanced RAG and LLM evaluation for automotive, healthcare and
+        telecom clients at Capgemini Engineering — plus sovereign AI platforms that run fully on-prem.
+      </p>
 
-      <figure class="graph-card glass" aria-labelledby="graph-cap">
-        <div class="trace-bar" aria-hidden="true">
-          <span></span><span></span><span></span><b class="mono">agentic-system.architecture</b>
-        </div>
-        <div class="graph-body"><AgentGraph /></div>
-        <figcaption id="graph-cap" class="mono">How I structure agentic systems — the same building blocks run through the projects below.</figcaption>
-      </figure>
+      <form class="ask-bar" data-ask-form role="search" data-intro>
+        <Icon name="search" size={20} />
+        <label for="hero-ask" class="visually-hidden">Ask about Keyur</label>
+        <input id="hero-ask" type="text" placeholder="Ask about my projects, results, skills…" autocomplete="off" />
+        <button type="submit" class="ask-go" aria-label="Ask"><Icon name="arrow-right" size={20} /></button>
+      </form>
+      <ul class="tiles" aria-label="Quick questions">
+        {
+          tiles.map((t, i) => (
+            <li data-intro style={`--i:${i}`}>
+              <button type="button" class="tile" data-ask-id={t.id} data-ask-label={t.q} aria-haspopup="dialog">
+                <span class="tile-ic" style={`color:${t.tone}`}>
+                  <Icon name={t.icon} size={22} />
+                </span>
+                <span>{t.label}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="ask-note mono" data-intro>Answers come from this page, searched in your browser — no LLM call.</p>
+
+      <div class="ctas" data-intro>
+        <a href="#projects" class="btn btn-primary" data-magnetic>View projects <Icon name="arrow-right" /></a>
+        <a href={resumePdf} class="btn" download data-magnetic><Icon name="download" /> Resume PDF</a>
+        <a href="#contact" class="btn" data-magnetic>Contact</a>
+      </div>
     </div>
+    <a href="#about" class="scroll-cue" aria-label="Scroll to About"><span></span></a>
   </section>
 
   <!-- ============ PROOF STRIP ============ -->
@@ -106,16 +228,20 @@ const resumePdf = withBase('/resume.pdf');
             robotics at RASSE 2025.
           </p>
         </div>
-      </div>
-      <aside class="facts spotlight" aria-label="Quick facts">
-        <dl>
+        <dl class="facts-inline">
           <div><dt>Based in</dt><dd>{site.location}</dd></div>
-          <div><dt>Current role</dt><dd>{job.role}, {job.company}</dd></div>
-          <div><dt>Experience</dt><dd>4+ years in Generative AI</dd></div>
-          <div><dt>Education</dt><dd>{education.degree}<br /><span class="muted">{education.school} · {education.grade}</span></dd></div>
-          <div><dt>Certifications</dt><dd>{certifications.join(' · ')}</dd></div>
+          <div><dt>Experience</dt><dd>4+ years in GenAI</dd></div>
+          <div><dt>Education</dt><dd>B.E. IT · {education.grade}</dd></div>
+          <div><dt>Certified</dt><dd>{certifications.join(' · ')}</dd></div>
         </dl>
-      </aside>
+      </div>
+      <figure class="graph-card" aria-labelledby="graph-cap">
+        <div class="trace-bar" aria-hidden="true">
+          <span></span><span></span><span></span><b class="mono">agentic-system.architecture</b>
+        </div>
+        <div class="graph-body"><AgentGraph /></div>
+        <figcaption id="graph-cap" class="mono">How I structure agentic systems — the same building blocks run through the projects below.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -349,6 +475,9 @@ const resumePdf = withBase('/resume.pdf');
     </div>
   </section>
 
+  <AskPanel />
+  <script type="application/json" id="kb" set:html={JSON.stringify(kb)} />
+
   <!-- ============ CASE STUDY DIALOGS ============ -->
   {
     projects.map((p) => (
@@ -359,13 +488,17 @@ const resumePdf = withBase('/resume.pdf');
             <Icon name="x" size={20} />
           </button>
         </div>
-        <div class="cs-body" tabindex="0" role="region" aria-label={`${p.data.title} — case study`}>
+        <div class="cs-body" tabindex="0" role="region" data-lenis-prevent aria-label={`${p.data.title} — case study`}>
           <CaseStudy project={p} />
         </div>
       </dialog>
     ))
   }
 </Base>
+
+<script>
+  import '../scripts/assistant';
+</script>
 
 <script>
   /* ---- Project filter ---- */
@@ -418,6 +551,7 @@ const resumePdf = withBase('/resume.pdf');
       opener?.focus();
     });
   });
+  document.addEventListener('open-cs', (e) => openCs((e as CustomEvent<string>).detail));
   const m = location.hash.match(/^#project-(.+)$/);
   if (m) openCs(m[1]);
 
@@ -436,53 +570,275 @@ const resumePdf = withBase('/resume.pdf');
 </script>
 
 <style>
-  /* ---------- Hero ---------- */
+  /* ---------- Hero (centred, glass) ---------- */
   .hero {
     position: relative;
     overflow: hidden;
-    border-bottom: 1px solid var(--border);
   }
-  .hero-grid {
+  .hero-inner {
     position: relative;
     z-index: 1;
     display: grid;
-    gap: 40px;
-    padding-block: 72px 64px;
-    align-items: center;
+    justify-items: center;
+    text-align: center;
+    gap: 22px;
+    padding-block: 56px 96px;
+    min-height: calc(100dvh - 72px);
+    align-content: center;
   }
-  @media (min-width: 1000px) {
-    .hero-grid {
-      grid-template-columns: 1.1fr 0.9fr;
-      padding-block: 112px 104px;
-      min-height: calc(100dvh - 65px);
+  .avatar {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 6px;
+  }
+  .avatar .ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .avatar .r2 {
+    inset: -16px;
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--accent-3) 55%, transparent);
+  }
+  .avatar .r3 {
+    inset: -34px;
+    border-color: color-mix(in srgb, var(--ok) 25%, transparent);
+  }
+  .avatar .core {
+    width: 104px;
+    height: 104px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 30px;
+    font-weight: 600;
+    color: #fff;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.35), transparent 40%),
+      conic-gradient(from 210deg, var(--accent), var(--accent-3), var(--series-1), var(--accent));
+    box-shadow:
+      0 0 60px -6px color-mix(in srgb, var(--accent) 70%, transparent),
+      inset 0 0 22px rgba(255, 255, 255, 0.25);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .avatar .r2 {
+      animation: av-spin 18s linear infinite;
+    }
+    .avatar .r3 {
+      animation: av-pulse 3.6s ease-in-out infinite;
+    }
+    .avatar .core {
+      animation: av-float 6s ease-in-out infinite;
     }
   }
-  .hero-copy {
-    display: grid;
-    gap: 22px;
+  @keyframes av-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes av-pulse {
+    50% {
+      transform: scale(1.06);
+      opacity: 0.4;
+    }
+  }
+  @keyframes av-float {
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  .hello {
+    font-size: clamp(16px, 2vw, 20px);
+    font-weight: 600;
+    color: var(--muted);
   }
   h1 {
-    font-size: clamp(38px, 6.4vw, 68px);
-    letter-spacing: -0.04em;
+    font-size: clamp(40px, 7vw, 80px);
+    letter-spacing: -0.045em;
     line-height: 1.02;
-    max-width: 14ch;
+    max-width: 15ch;
   }
   .lede {
-    font-size: clamp(17px, 2vw, 19px);
+    font-size: clamp(16px, 1.9vw, 19px);
     color: var(--muted);
-    max-width: 58ch;
+    max-width: 60ch;
+  }
+  .ask-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(640px, 100%);
+    margin-top: 8px;
+    padding: 6px 6px 6px 20px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 20px 50px -24px rgba(0, 0, 0, 0.6);
+    color: var(--muted);
+    transition:
+      border-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
+  }
+  .ask-bar:focus-within {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 4px var(--accent-soft),
+      0 20px 50px -24px rgba(0, 0, 0, 0.6);
+  }
+  .ask-bar input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: 400 17px var(--font-sans);
+  }
+  .ask-bar input:focus {
+    outline: none;
+  }
+  .ask-go {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    cursor: pointer;
+    transition: transform 0.18s var(--ease);
+  }
+  .ask-go:hover {
+    transform: scale(1.07) rotate(-8deg);
+  }
+  .ask-go:active {
+    transform: scale(0.94);
+  }
+  .tiles {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    width: min(640px, 100%);
+  }
+  @media (max-width: 560px) {
+    .tiles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .tile {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 16px 8px 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    background: var(--glass-bg);
+    color: var(--text);
+    font: 600 14px var(--font-sans);
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 var(--glass-hi);
+    transition:
+      transform 0.22s var(--ease),
+      border-color 0.22s var(--ease),
+      box-shadow 0.22s var(--ease);
+  }
+  .tile:hover {
+    transform: translateY(-4px) scale(1.03);
+    border-color: color-mix(in srgb, var(--accent) 50%, var(--glass-border));
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 16px 36px -18px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .tile:active {
+    transform: scale(0.97);
+  }
+  .tile-ic {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .ask-note {
+    font-size: 11.5px;
+    color: var(--muted);
   }
   .ctas {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 10px;
+    margin-top: 4px;
   }
-  .where {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    z-index: 1;
+    display: grid;
+    place-items: start center;
+    width: 26px;
+    height: 42px;
+    margin-left: -13px;
+    padding-top: 8px;
+    border: 1.5px solid var(--glass-border);
+    border-radius: 14px;
+  }
+  .scroll-cue span {
+    width: 4px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-cue span {
+      animation: cue 1.8s ease-in-out infinite;
+    }
+  }
+  @keyframes cue {
+    0% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    70% {
+      transform: translateY(14px);
+      opacity: 0;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  .facts-inline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px 24px;
+    margin: 28px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--glass-border);
+  }
+  .facts-inline dt {
+    font: 500 12px/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .facts-inline dd {
+    margin: 0;
+    font-size: 15px;
   }
 
   /* ---------- Hero graph ---------- */
@@ -1016,11 +1372,15 @@ const resumePdf = withBase('/resume.pdf');
     max-height: none;
     margin: auto;
     padding: 0;
-    border: 1px solid var(--border-strong);
-    border-radius: 16px;
-    background: var(--bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
     color: var(--text);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 40px 100px -20px rgba(0, 0, 0, 0.6);
     overflow: hidden;
   }
   .cs-dialog[open] {
@@ -1051,7 +1411,7 @@ const resumePdf = withBase('/resume.pdf');
     border-bottom: 1px solid var(--border);
     font-size: 12.5px;
     color: var(--muted);
-    background: var(--surface);
+    background: transparent;
   }
   .close-btn {
     display: grid;

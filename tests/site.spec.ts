@@ -98,3 +98,34 @@ test('theme toggle switches and persists', async ({ page }) => {
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`${theme} ask panel answers from page content and passes axe`, async ({ page }) => {
+    await setTheme(page, theme);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('');
+    await page.locator('.tile', { hasText: 'Projects' }).click();
+    const dlg = page.getByRole('dialog', { name: 'Ask about Keyur' });
+    await expect(dlg).toBeVisible();
+    await expect(dlg.locator('.msg.bot h3').last()).toHaveText('Projects');
+
+    await dlg.getByLabel('Your question').fill('climate flood simulation');
+    await dlg.getByRole('button', { name: 'Send question' }).click();
+    await expect(dlg.locator('.msg.bot h3').last()).toContainText('GSA-SIP');
+
+    const results = await new AxeBuilder({ page }).include('#ask').withTags(TAGS).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+
+    // An answer's action opens the matching case study.
+    await dlg.getByRole('button', { name: 'Open case study' }).last().click();
+    await expect(page.getByRole('dialog', { name: /GSA-SIP/ })).toBeVisible();
+  });
+}
+
+test('hero ask bar opens the panel with an answer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('');
+  await page.locator('#hero-ask').fill('how can I contact him');
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await expect(page.locator('#ask .msg.bot h3').last()).toHaveText('Contact');
+});

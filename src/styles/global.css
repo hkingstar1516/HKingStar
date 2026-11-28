@@ -1,10 +1,15 @@
 /* ---------- Tokens ---------- */
 :root {
   --bg: #0b1120;
-  --surface: #0f1729;
-  --card: #141d31;
-  --card-hover: #18233b;
-  --border: rgba(255, 255, 255, 0.09);
+  --surface: rgba(15, 23, 41, 0.5);
+  --card: rgba(22, 32, 56, 0.5);
+  --card-hover: rgba(30, 42, 72, 0.62);
+  --glass-bg: rgba(22, 32, 56, 0.48);
+  --glass-strong: rgba(12, 19, 35, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-hi: rgba(255, 255, 255, 0.08);
+  --glass-blur: 18px;
+  --border: rgba(255, 255, 255, 0.11);
   --border-strong: rgba(255, 255, 255, 0.16);
   --text: #f8fafc;
   --muted: #94a3b8;
@@ -18,7 +23,7 @@
   --warn: #fbbf24;
   --warn-soft: rgba(251, 191, 36, 0.12);
   --grid: rgba(148, 163, 184, 0.06);
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 36px -14px rgba(0, 0, 0, 0.6);
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -33,9 +38,13 @@
 
 :root[data-theme='light'] {
   --bg: #fafafa;
-  --surface: #f4f4f5;
-  --card: #ffffff;
-  --card-hover: #f8fafc;
+  --surface: rgba(255, 255, 255, 0.45);
+  --card: rgba(255, 255, 255, 0.62);
+  --card-hover: rgba(255, 255, 255, 0.8);
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(250, 250, 252, 0.86);
+  --glass-border: rgba(9, 9, 11, 0.09);
+  --glass-hi: rgba(255, 255, 255, 0.9);
   --border: #e4e4e7;
   --border-strong: #d4d4d8;
   --text: #09090b;
@@ -50,7 +59,7 @@
   --warn: #92400e;
   --warn-soft: rgba(146, 64, 14, 0.08);
   --grid: rgba(9, 9, 11, 0.045);
-  --shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 6px 18px rgba(9, 9, 11, 0.05);
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 32px -16px rgba(9, 9, 11, 0.18);
   color-scheme: light;
 }
 
@@ -513,4 +522,70 @@ main,
 .site-footer {
   position: relative;
   z-index: 1;
+}
+
+/* ---------- Glass surfaces ----------
+   Every card-like surface is frosted glass over the ambient background.
+   :where() keeps specificity at zero so component styles still win. */
+:where(
+    .card,
+    .chart,
+    .cap,
+    .r-item,
+    .facts,
+    .cta,
+    .metric,
+    .decision,
+    .callout,
+    .panel,
+    .legend,
+    .awards li,
+    .graph-card,
+    .proof-wrap,
+    .site-footer,
+    .tile,
+    .filter,
+    .chip,
+    .btn:not(.btn-primary),
+    .banner
+  ) {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+}
+:where(.card, .chart, .cap, .r-item, .facts, .metric, .decision, .callout, .panel, .awards li) {
+  border-color: var(--glass-border) !important;
+}
+.btn:not(.btn-primary) {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+}
+.btn {
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    transform 0.18s var(--ease),
+    box-shadow 0.18s var(--ease);
+}
+.btn-primary {
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+@media (max-width: 640px) {
+  :root {
+    --glass-blur: 12px;
+  }
+}
+
+/* ---------- Lenis smooth scroll ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }

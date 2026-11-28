@@ -35,6 +35,7 @@ const year = new Date().getFullYear();
       </li>
     </ul>
   </div>
+  <p class="watermark" aria-hidden="true">{site.name}</p>
   <div class="container legal">
     <p class="mono">© {year} {site.name}. Built with Astro, deployed on GitHub Pages.</p>
   </div>
@@ -102,6 +103,26 @@ const year = new Date().getFullYear();
   .social a:hover {
     color: var(--accent);
     border-color: var(--accent);
+  }
+  .watermark {
+    margin: 8px 0 -0.18em;
+    text-align: center;
+    font-size: clamp(56px, 13.5vw, 210px);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--text) 18%, transparent), transparent 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    user-select: none;
+  }
+  @media (max-width: 640px) {
+    .watermark {
+      display: none;
+    }
   }
   .legal {
     padding-block: 14px 24px;
