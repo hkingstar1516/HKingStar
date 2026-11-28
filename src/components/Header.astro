@@ -8,7 +8,7 @@ import { withBase } from '../lib/url';
   <div class="container bar">
     <a href={`${withBase('/')}#top`} class="brand">
       <span class="mark mono" aria-hidden="true">KH</span>
-      <span class="brand-name">{site.name}</span><span class="visually-hidden"> — top of page</span>
+      <span class="brand-name">{site.name}</span><span class="brand-role">Senior GenAI Engineer</span><span class="visually-hidden"> — top of page</span>
     </a>
 
     <nav aria-label="Sections" class="nav" id="primary-nav">
@@ -33,7 +33,7 @@ import { withBase } from '../lib/url';
         <Icon name="sun" class="i-sun" />
         <Icon name="moon" class="i-moon" />
       </button>
-      <a href={withBase('/resume.pdf')} class="btn btn-resume" download><Icon name="download" size={16} /> Resume</a>
+      <a href={withBase('/resume.pdf')} class="btn btn-resume" download>Résumé</a>
       <button
         type="button"
         class="icon-btn menu-btn"
@@ -118,93 +118,59 @@ import { withBase } from '../lib/url';
 </script>
 
 <style>
-  /* Floating glass pill navigation */
   .site-header {
     position: sticky;
     top: 0;
-    z-index: 40;
-    padding-top: 12px;
-    pointer-events: none;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    border-bottom: 1px solid var(--border);
   }
   .bar {
     display: flex;
     align-items: center;
-    gap: 16px;
-    min-height: 60px;
-    padding: 6px 8px 6px 10px;
-    border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    background: var(--glass-strong);
-    -webkit-backdrop-filter: blur(22px) saturate(170%);
-    backdrop-filter: blur(22px) saturate(170%);
-    box-shadow:
-      inset 0 1px 0 var(--glass-hi),
-      0 14px 40px -18px rgba(0, 0, 0, 0.55);
-    pointer-events: auto;
-    max-width: calc(var(--container) + 24px);
-  }
-  .progress {
-    position: fixed;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 2px;
-    z-index: 60;
-    background: linear-gradient(90deg, var(--accent), var(--accent-3), var(--ok));
-    transform: scaleX(0);
-    transform-origin: 0 50%;
+    justify-content: space-between;
+    gap: 24px;
+    height: 64px;
   }
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    color: var(--text);
     text-decoration: none;
-    font-weight: 600;
-    min-height: 44px;
+    font-size: 14px;
+    white-space: nowrap;
   }
   .mark {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    border: 1px solid var(--accent);
-    color: var(--accent);
-    font-size: 12.5px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--text);
+    color: var(--inverse);
+    font-size: 10.5px;
     font-weight: 600;
-    background: var(--accent-soft);
   }
-  .nav {
-    margin-left: auto;
+  .brand-name {
+    font-weight: 600;
+  }
+  .brand-role {
+    color: var(--text-3);
   }
   .nav ul {
     display: flex;
-    gap: 2px;
+    gap: 28px;
     list-style: none;
   }
   .nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 13px;
-    border-radius: 999px;
-    color: var(--muted);
+    color: var(--text-2);
+    font-size: 14px;
     text-decoration: none;
-    font-size: 14.5px;
-    font-weight: 500;
-    transition:
-      color 0.15s var(--ease),
-      background-color 0.2s var(--ease);
+    transition: color 0.15s var(--ease);
   }
-  .nav a:hover {
-    color: var(--text);
-    background: var(--glass-bg);
-  }
+  .nav a:hover,
   .nav a[aria-current='true'] {
     color: var(--text);
-    background: var(--accent-soft);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
   }
   .nav-resume {
     display: none;
@@ -212,93 +178,94 @@ import { withBase } from '../lib/url';
   .actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
   .icon-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    height: 44px;
-    padding: 0 10px;
-    border: 1px solid transparent;
-    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     background: transparent;
-    color: var(--muted);
+    color: var(--text-2);
     cursor: pointer;
-    transition:
-      color 0.15s var(--ease),
-      border-color 0.15s var(--ease);
   }
   .icon-btn:hover {
     color: var(--text);
-    border-color: var(--border);
-  }
-  /* Icons render inside the child Icon component, so these selectors must be global. */
-  :global(:root[data-theme='light'] .i-sun),
-  :global(:root:not([data-theme='light']) .i-moon),
-  :global(.site-header .i-close) {
-    display: none;
+    background: var(--raised);
   }
   .btn-resume {
-    min-height: 38px;
-    padding: 8px 16px;
-    font-size: 14px;
+    min-height: 36px;
+  }
+  :global(:root[data-theme='light']) :global(.i-sun),
+  :global(:root:not([data-theme='light'])) :global(.i-moon) {
+    display: none;
   }
   .menu-btn {
     display: none;
   }
-
-  @media (max-width: 960px) {
-    .bar {
-      gap: 8px;
+  :global(.i-close) {
+    display: none;
+  }
+  .menu-open :global(.i-close) {
+    display: block;
+  }
+  .menu-open :global(.i-menu) {
+    display: none;
+  }
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  @media (max-width: 1040px) {
+    .brand-role {
+      display: none;
     }
+    .nav ul {
+      gap: 20px;
+    }
+  }
+  @media (max-width: 860px) {
     .menu-btn {
-      display: inline-flex;
+      display: grid;
     }
     .btn-resume {
       display: none;
     }
-    .actions {
-      margin-left: auto;
-    }
     .nav {
-      display: none;
       position: absolute;
-      top: 84px;
-      left: var(--gutter);
-      right: var(--gutter);
-      margin: 0;
-      padding: 10px;
-      border: 1px solid var(--glass-border);
-      border-radius: 22px;
-      background: var(--glass-strong);
-      -webkit-backdrop-filter: blur(22px) saturate(170%);
-      backdrop-filter: blur(22px) saturate(170%);
-      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
-      pointer-events: auto;
+      top: 64px;
+      left: 0;
+      right: 0;
+      display: none;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .menu-open .nav {
+      display: block;
     }
     .nav ul {
       flex-direction: column;
+      gap: 0;
+      width: min(100% - 2 * var(--gutter), var(--container));
+      margin: 0 auto;
+      padding: 8px 0 16px;
     }
-    .nav a {
-      width: 100%;
-      font-size: 17px;
-    }
-    .nav a[aria-current='true'] {
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+    .nav li a {
+      display: block;
+      padding: 12px 0;
+      font-size: 16px;
+      border-bottom: 1px solid var(--border);
     }
     .nav-resume {
-      display: block;
-    }
-    :global(.site-header.menu-open) .nav {
-      display: block;
-    }
-    :global(.site-header.menu-open .i-menu) {
-      display: none;
-    }
-    :global(.site-header.menu-open .i-close) {
-      display: block;
+      display: list-item;
     }
   }
 </style>

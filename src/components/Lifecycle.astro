@@ -1,0 +1,255 @@
+---
+// Request lifecycle (Figma "Case study · How a request flows"): a swimlane with
+// one lane per actor, plus a step player. The player auto-advances while the
+// diagram is on screen (not under reduced motion); clicking a step or Pause
+// stops it. Without JavaScript every step is listed in full.
+import { renderArt, swimlane } from '../lib/art.mjs';
+import type { Design } from '../data/design';
+
+interface Props {
+  w: NonNullable<Design['walkthrough']>;
+  uid: string;
+  failure?: string;
+}
+const { w, uid, failure } = Astro.props;
+const svg = renderArt(swimlane(w), { uid });
+const example = w.example.replace(/^Example scenario:\s*/i, '');
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<div class="lc" data-lifecycle>
+  <p class="example"><span class="tag label">Example</span><span>{example}</span></p>
+  <div class="lane" tabindex="0" role="region" aria-label={`${w.title} — diagram, scrolls sideways on small screens`} data-lenis-prevent>
+    <Fragment set:html={svg} />
+  </div>
+  <div class="player no-print">
+    <button type="button" class="btn play" data-play aria-pressed="false">
+      <span class="when-off">Play steps</span><span class="when-on">Pause</span>
+    </button>
+    <ol class="steps" aria-label="Steps">
+      {
+        w.steps.map((s, i) => (
+          <li>
+            <button type="button" class="stp mono" data-go={i} aria-label={`${pad(i)} ${s.actor} — ${s.action}`} aria-current={i === 0 ? 'step' : undefined}>
+              {pad(i)}
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <ol class="details" aria-live="polite">
+    {
+      w.steps.map((s, i) => (
+        <li class={`d${i === 0 ? ' on' : ''}`} data-detail={i}>
+          <p class="dh">
+            <span class="mono idx">{pad(i)}</span>
+            <span class="label">{s.actor}</span>
+            <strong>{s.action}</strong>
+          </p>
+          <p class="dt">{s.detail}</p>
+        </li>
+      ))
+    }
+  </ol>
+  {
+    failure && (
+      <div class="fail">
+        <span class="label">If it fails</span>
+        <p>{failure}</p>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .lc {
+    display: grid;
+    gap: 16px;
+  }
+  .example {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 12px 16px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    font-size: 14px;
+  }
+  .tag {
+    flex: none;
+    color: var(--accent);
+  }
+  .lane {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .lane :global(.art) {
+    min-width: 900px;
+  }
+  .lane :global(.sl-step rect) {
+    transition:
+      fill 0.25s,
+      stroke 0.25s;
+  }
+  .lane :global(.sl-step.done rect) {
+    stroke: var(--accent) !important;
+  }
+  .lane :global(.sl-step.on rect) {
+    fill: var(--accent-subtle) !important;
+    stroke: var(--accent) !important;
+    stroke-width: 1.5 !important;
+  }
+  .player {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  :global(.js) .player {
+    display: flex;
+  }
+  .play .when-on,
+  .play[aria-pressed='true'] .when-off {
+    display: none;
+  }
+  .play[aria-pressed='true'] .when-on {
+    display: inline;
+  }
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+  }
+  .stp {
+    min-width: 40px;
+    min-height: 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-3);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .stp:hover {
+    color: var(--text);
+  }
+  .stp.done {
+    color: var(--text);
+  }
+  .stp[aria-current='step'] {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+    color: var(--text);
+  }
+  .details {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .d {
+    padding: 20px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  :global(.js) .d:not(.on) {
+    display: none;
+  }
+  .dh {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-bottom: 6px;
+  }
+  .idx {
+    font-size: 12.5px;
+    color: var(--accent);
+  }
+  .dh strong {
+    font-weight: 500;
+    font-size: 17px;
+  }
+  .dt {
+    color: var(--text-2);
+  }
+  .fail {
+    display: grid;
+    gap: 6px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--ok);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .fail .label {
+    color: var(--ok);
+  }
+  .fail p {
+    font-size: 14.5px;
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-lifecycle]').forEach((root) => {
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-go]'));
+    const details = Array.from(root.querySelectorAll<HTMLElement>('[data-detail]'));
+    const nodes = Array.from(root.querySelectorAll<SVGGElement>('.sl-step'));
+    const play = root.querySelector<HTMLButtonElement>('[data-play]');
+    let cur = 0;
+    let timer = 0;
+    const show = (i: number) => {
+      cur = (i + chips.length) % chips.length;
+      chips.forEach((c, k) => {
+        if (k === cur) c.setAttribute('aria-current', 'step');
+        else c.removeAttribute('aria-current');
+        c.classList.toggle('done', k < cur);
+      });
+      details.forEach((d, k) => d.classList.toggle('on', k === cur));
+      nodes.forEach((n, k) => {
+        n.classList.toggle('on', k === cur);
+        n.classList.toggle('done', k < cur);
+      });
+    };
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = 0;
+      play?.setAttribute('aria-pressed', 'false');
+    };
+    const start = () => {
+      if (timer) return;
+      play?.setAttribute('aria-pressed', 'true');
+      timer = window.setInterval(() => show(cur + 1), 2200);
+    };
+    chips.forEach((c, k) =>
+      c.addEventListener('click', () => {
+        stop();
+        show(k);
+      }),
+    );
+    play?.addEventListener('click', () => (timer ? stop() : start()));
+    show(0);
+    if (!reduce && 'IntersectionObserver' in window) {
+      let userStopped = false;
+      play?.addEventListener('click', () => (userStopped = !timer));
+      chips.forEach((c) => c.addEventListener('click', () => (userStopped = true)));
+      new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (e.isIntersecting && !userStopped) start();
+            else if (!e.isIntersecting && timer) {
+              window.clearInterval(timer);
+              timer = 0;
+              play?.setAttribute('aria-pressed', 'false');
+            }
+          }),
+        { threshold: 0.4 },
+      ).observe(root);
+    }
+  });
+</script>

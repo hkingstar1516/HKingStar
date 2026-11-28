@@ -3,22 +3,20 @@
 // workflow, pipelines, data, tools and models. Without JS every panel shows.
 import { design } from '../data/design';
 import AgentMap from './AgentMap.astro';
-import Walkthrough from './Walkthrough.astro';
 import Pipeline from './Pipeline.astro';
 import InfoCards from './InfoCards.astro';
 
 interface Props {
   slug: string;
+  index?: string;
 }
-const { slug } = Astro.props;
+const { slug, index } = Astro.props;
 const d = design[slug];
 const uid = `sd-${slug}`;
 const tabs = d
   ? [
       d.agents && { key: 'agents', label: 'Agents' },
-      d.walkthrough && { key: 'workflow', label: 'Workflow' },
       d.pipelines?.length && { key: 'pipelines', label: d.pipelines.length > 1 ? 'Pipelines' : 'Pipeline' },
-      d.data && { key: 'data', label: 'Data' },
       d.tools && { key: 'tools', label: 'Tools' },
       d.models && { key: 'models', label: 'Models' },
     ].filter((t): t is { key: string; label: string } => !!t)
@@ -29,8 +27,8 @@ const tabs = d
   d && tabs.length > 0 && (
     <section class="sd" data-tabs>
       <div class="sd-head">
-        <h3 class="h">System design</h3>
-        <p class="sub mono">From the project design documents</p>
+        <p class="eyebrow">{index && <span class="idx">{index}</span>}Inside the system</p>
+        <p class="sub">Agents, pipelines, tools and models — from the project design documents</p>
       </div>
       <div class="tablist" role="tablist" aria-label="System design views">
         {tabs.map((t, i) => (
@@ -50,13 +48,12 @@ const tabs = d
       {tabs.map((t, i) => (
         <div
           role="tabpanel"
-          class={`panel${i === 0 ? ' active' : ''}`}
+          class={`tp${i === 0 ? ' active' : ''}`}
           id={`${uid}-panel-${t.key}`}
           aria-labelledby={`${uid}-tab-${t.key}`}
           tabindex="0"
         >
           {t.key === 'agents' && d.agents && <AgentMap agents={d.agents} />}
-          {t.key === 'workflow' && d.walkthrough && <Walkthrough w={d.walkthrough} />}
           {t.key === 'pipelines' && d.pipelines && (
             <div class="stack">
               {d.pipelines.map((p) => (
@@ -64,7 +61,6 @@ const tabs = d
               ))}
             </div>
           )}
-          {t.key === 'data' && d.data && <InfoCards kind="data" caption={d.data.caption} items={d.data.items} />}
           {t.key === 'tools' && d.tools && <InfoCards kind="tools" caption={d.tools.caption} items={d.tools.items} />}
           {t.key === 'models' && d.models && <InfoCards kind="models" caption={d.models.caption} items={d.models.items} />}
         </div>
@@ -79,17 +75,17 @@ const tabs = d
     gap: 16px;
   }
   .sd-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 14px;
+    display: grid;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
   }
   .h {
     font-size: clamp(19px, 2.4vw, 24px);
   }
   .sub {
-    font-size: 12px;
-    color: var(--muted);
+    font-size: 15px;
+    color: var(--text-2);
   }
   .tablist {
     display: flex;
@@ -99,20 +95,18 @@ const tabs = d
     max-width: 100%;
     overflow-x: auto;
     border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    border-radius: 8px;
+    background: transparent;
   }
   .tab {
     flex: none;
     min-height: 40px;
     padding: 0 16px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 6px;
     background: transparent;
     color: var(--muted);
-    font: 600 14px var(--font-sans);
+    font: 500 14px var(--font-sans);
     cursor: pointer;
     transition:
       color 0.18s var(--ease),
@@ -122,21 +116,20 @@ const tabs = d
     color: var(--text);
   }
   .tab[aria-selected='true'] {
-    color: var(--bg);
-    background: var(--accent);
-    box-shadow: 0 6px 18px -8px var(--accent);
+    color: var(--text);
+    background: var(--raised);
   }
-  .panel {
+  .tp {
     padding-top: 6px;
   }
-  .panel:focus-visible {
+  .tp:focus-visible {
     outline-offset: 4px;
   }
-  :global(.js) .panel:not(.active) {
+  :global(.js) .tp:not(.active) {
     display: none;
   }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .panel.active {
+    :global(.js) .tp.active {
       animation: panel-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
   }

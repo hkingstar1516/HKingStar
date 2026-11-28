@@ -16,7 +16,7 @@ const icon = kind === 'tools' ? 'layers' : 'cpu';
   <ul class="grid">
     {
       items.map((it, i) => (
-        <li class="card-i spotlight" style={`--i:${i}`}>
+        <li class="card-i" style={`--i:${i}`}>
           <span class="glyph" aria-hidden="true">
             {kind === 'data' ? (
               <svg viewBox="0 0 40 40" class="db">
@@ -61,8 +61,6 @@ const icon = kind === 'tools' ? 'layers' : 'cpu';
     border: 1px solid var(--glass-border);
     border-radius: 16px;
     background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
   }
   .glyph {
     display: grid;

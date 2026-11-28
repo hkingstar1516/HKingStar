@@ -1,0 +1,101 @@
+---
+// Data architecture (Figma "Case study · Data architecture"): the system on
+// the left, one row per store with its database type, what it holds and why
+// that type fits. Stores, technologies and contents come from the project's
+// design documents; the "why" is the general property of that database type.
+import { renderArt, dataMap, dbKind } from '../lib/art.mjs';
+import type { Design } from '../data/design';
+
+interface Props {
+  data: NonNullable<Design['data']>;
+  hub: string;
+  uid: string;
+}
+const { data, hub, uid } = Astro.props;
+const svg = renderArt(dataMap(data, hub), { uid });
+---
+
+<figure class="dm">
+  <div class="wide panel"><Fragment set:html={svg} /></div>
+  <ul class="list">
+    {
+      data.items.map((it) => {
+        const k = dbKind(it.tech);
+        return (
+          <li class="row">
+            <span class="cyl" aria-hidden="true" />
+            <span class="txt">
+              <span class="nm">
+                {it.name} <span class="mono tech">{it.tech}</span>
+              </span>
+              <span class="note">{it.note}</span>
+              {k && (
+                <span class="label">
+                  {k.kind} · {k.why}
+                </span>
+              )}
+            </span>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <figcaption class="label">{data.caption}</figcaption>
+</figure>
+
+<style>
+  .dm {
+    display: grid;
+    gap: 12px;
+  }
+  .wide {
+    overflow: hidden;
+  }
+  .list {
+    display: none;
+    list-style: none;
+    gap: 8px;
+  }
+  @media (max-width: 760px) {
+    .wide {
+      display: none;
+    }
+    .list {
+      display: grid;
+    }
+  }
+  .row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .cyl {
+    width: 22px;
+    height: 26px;
+    margin-top: 2px;
+    border: 1px solid var(--accent);
+    border-radius: 11px / 4px;
+    background: var(--accent-subtle);
+  }
+  .txt {
+    display: grid;
+    gap: 4px;
+  }
+  .nm {
+    font-weight: 500;
+  }
+  .tech {
+    margin-left: 6px;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .note {
+    font-size: 14px;
+    color: var(--text-2);
+  }
+</style>

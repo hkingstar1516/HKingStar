@@ -555,3 +555,26 @@ export const design: Record<string, Design> = {
     ],
   },
 };
+
+/**
+ * What the system does when something goes wrong — the error / safety path
+ * shown under each request lifecycle. Each line restates a guarantee already
+ * documented in that project's case study (flow, metrics or "what I built").
+ */
+export const failure: Record<string, string> = {
+  'argus-agentic-cyber-defence':
+    'Under load the gateway queues and retries — it never serves unverified traffic and never drops a request. Irreversible responses such as host isolation wait for human approval.',
+  'mop-agent-llm-evaluation':
+    'Calls run at temperature 0 with retries, so one flaky model call does not fail the suite. A failing test posts its input, answer, verdict and reason in the merge request.',
+  'a-mem-vehicle-climate-agents':
+    'A deterministic post-action hook keeps the cabin inside 18–32 °C whatever the agents propose, and the on-device model falls back to a cloud LLM when needed.',
+  'genai-unit-test-generation':
+    'Compile errors and failing tests, plus retrieved fixes, go back to the LLM; the loop repeats until the tests compile, pass and reach coverage.',
+  'persona-prediction-dynamic-qos': 'Drift in the live signals triggers retraining through MLflow instead of silently degrading.',
+  'agentic-hrms': 'No recommendation takes effect until HR has reviewed it.',
+  'bioai-multi-agent-bioinformatics': 'The Auditor checks every claim in the report against its evidence before the report is released.',
+  'gsa-sip-climate-geo-intelligence': 'Agents only draft alerts and reports; an analyst approves them before anything is sent.',
+  'vita-medical-simulation-platform': 'Every AI output passes a policy check and a qualified human gate, with a full trace, before it is used.',
+  'praxis-industrial-ai-xr': 'Every AI output passes a policy check and a qualified human gate, with a full trace, before it is used.',
+  'motus-vehicle-operator-simulation': 'The AI spine stays outside the real-time loop; its outputs pass a policy check and a human gate, with a full trace.',
+};

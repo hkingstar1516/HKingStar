@@ -51,7 +51,7 @@ for (const theme of ['dark', 'light'] as const) {
 
 test('single page has every section', async ({ page }) => {
   await page.goto('');
-  for (const id of ['about', 'experience', 'projects', 'results', 'skills', 'research', 'contact']) {
+  for (const id of ['top', 'projects', 'results', 'experience', 'skills', 'research', 'contact']) {
     await expect(page.locator(`section#${id}`)).toHaveCount(1);
   }
   await expect(page.locator('dialog.cs-dialog')).toHaveCount(12);
@@ -99,36 +99,33 @@ test('theme toggle switches and persists', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
+test('no chatbot UI remains', async ({ page }) => {
+  await page.goto('');
+  await expect(page.locator('#ask, #hero-ask, #kb')).toHaveCount(0);
+});
+
 for (const theme of ['dark', 'light'] as const) {
-  test(`${theme} ask panel answers from page content and passes axe`, async ({ page }) => {
+  test(`${theme} request lifecycle player steps and passes axe`, async ({ page }) => {
     await setTheme(page, theme);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('');
-    await page.locator('.tile', { hasText: 'Projects' }).click();
-    const dlg = page.getByRole('dialog', { name: 'Ask about Keyur' });
+    await page.goto('#project-argus-agentic-cyber-defence');
+    const dlg = page.getByRole('dialog', { name: /ARGUS/ });
     await expect(dlg).toBeVisible();
-    await expect(dlg.locator('.msg.bot h3').last()).toHaveText('Projects');
-
-    await dlg.getByLabel('Your question').fill('climate flood simulation');
-    await dlg.getByRole('button', { name: 'Send question' }).click();
-    await expect(dlg.locator('.msg.bot h3').last()).toContainText('GSA-SIP');
-
-    const results = await new AxeBuilder({ page }).include('#ask').withTags(TAGS).analyze();
+    const lc = dlg.locator('[data-lifecycle]');
+    await expect(lc.locator('.d.on')).toContainText('Request');
+    await lc.getByRole('button', { name: /^04 Agent mesh/ }).click();
+    await expect(lc.locator('.d.on')).toContainText('Reason');
+    await expect(lc.locator('.sl-step.on')).toHaveAttribute('data-step', '3');
+    await expect(lc.locator('.sl-step.done')).toHaveCount(3);
+    await expect(dlg.getByText('If it fails')).toBeVisible();
+    // Data architecture lists every store with its database type.
+    const dm = dlg.locator('figure.dm');
+    await expect(dm.locator('svg.art')).toHaveAttribute('aria-label', /Neo4j.*OpenSearch.*Qdrant.*Valkey.*Kafka.*SeaweedFS/);
+    await expect(dm.locator('.db-row')).toHaveCount(6);
+    const results = await new AxeBuilder({ page }).include('dialog[open]').withTags(TAGS).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
-
-    // An answer's action opens the matching case study.
-    await dlg.getByRole('button', { name: 'Open case study' }).last().click();
-    await expect(page.getByRole('dialog', { name: /GSA-SIP/ })).toBeVisible();
   });
 }
-
-test('hero ask bar opens the panel with an answer', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('');
-  await page.locator('#hero-ask').fill('how can I contact him');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
-  await expect(page.locator('#ask .msg.bot h3').last()).toHaveText('Contact');
-});
 
 for (const theme of ['dark', 'light'] as const) {
   test(`${theme} system design tabs switch and pass axe`, async ({ page }) => {
@@ -138,13 +135,12 @@ for (const theme of ['dark', 'light'] as const) {
     const dlg = page.getByRole('dialog', { name: /ARGUS/ });
     await expect(dlg).toBeVisible();
     const tablist = dlg.getByRole('tablist', { name: 'System design views' });
-    await expect(tablist.getByRole('tab')).toHaveCount(6);
-    await tablist.getByRole('tab', { name: 'Workflow' }).click();
-    await expect(dlg.getByRole('tabpanel', { name: 'Workflow' })).toBeVisible();
-    await expect(dlg.getByText('A novel web attack, held and judged')).toBeVisible();
-    await tablist.getByRole('tab', { name: 'Workflow' }).press('ArrowRight');
+    await expect(tablist.getByRole('tab')).toHaveCount(4);
+    await tablist.getByRole('tab', { name: 'Pipelines' }).click();
     await expect(dlg.getByRole('tabpanel', { name: 'Pipelines' })).toBeVisible();
-    for (const name of ['Data', 'Tools', 'Models', 'Agents']) {
+    await tablist.getByRole('tab', { name: 'Pipelines' }).press('ArrowRight');
+    await expect(dlg.getByRole('tabpanel', { name: 'Tools' })).toBeVisible();
+    for (const name of ['Tools', 'Models', 'Agents']) {
       await tablist.getByRole('tab', { name }).click();
       const results = await new AxeBuilder({ page }).include('dialog[open]').withTags(TAGS).analyze();
       expect(results.violations.map((v) => `${name} ${v.id}: ${v.nodes.length}`)).toEqual([]);

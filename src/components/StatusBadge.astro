@@ -1,4 +1,6 @@
 ---
+// Evidence status (Figma component "Status"): green = measured / published /
+// running in CI, ember = built, grey = design only.
 import { STATUS, type Status } from '../data/profile';
 
 interface Props {
@@ -16,30 +18,23 @@ const s = STATUS[status];
   .badge {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px solid currentColor;
-    font: 500 12px/1.6 var(--font-mono);
-    letter-spacing: 0.02em;
+    gap: 8px;
+    font: 400 11px/1.4 var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-2);
     white-space: nowrap;
   }
   .dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: currentColor;
+    background: var(--text-3);
   }
-  .badge-ok {
-    color: var(--ok);
-    background: var(--ok-soft);
+  .badge-ok .dot {
+    background: var(--ok);
   }
-  .badge-accent {
-    color: var(--accent);
-    background: var(--accent-soft);
-  }
-  .badge-warn {
-    color: var(--warn);
-    background: var(--warn-soft);
+  .badge-accent .dot {
+    background: var(--accent);
   }
 </style>

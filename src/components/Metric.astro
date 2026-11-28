@@ -1,15 +1,17 @@
 ---
+// One measured number with its context (Figma component "Metric").
 interface Props {
   value: string;
   label: string;
   note?: string;
+  size?: 'l' | 'm';
 }
-const { value, label, note } = Astro.props;
+const { value, label, note, size = 'm' } = Astro.props;
 ---
 
-<div class="metric spotlight">
+<div class={`metric metric-${size}`}>
   <p class="value">{value}</p>
-  <p class="label">{label}</p>
+  <p class="lab">{label}</p>
   {note && <p class="note">{note}</p>}
 </div>
 
@@ -18,23 +20,29 @@ const { value, label, note } = Astro.props;
     display: grid;
     align-content: start;
     gap: 6px;
-    padding: 20px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
+    padding-top: 20px;
+    border-top: 1px solid var(--border-strong);
   }
   .value {
-    font: 600 clamp(24px, 3vw, 30px) / 1.1 var(--font-mono);
-    letter-spacing: -0.02em;
-    color: var(--text);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
   }
-  .label {
-    font-size: 15px;
+  .metric-l .value {
+    font-size: clamp(28px, 3.2vw, 40px);
+    white-space: nowrap;
+  }
+  .lab {
+    font-size: 14px;
     line-height: 1.45;
+    color: var(--text-2);
   }
   .note {
-    font: 500 12px/1.5 var(--font-mono);
-    color: var(--muted);
+    font: 400 11px/1.4 var(--font-mono);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-3);
   }
 </style>

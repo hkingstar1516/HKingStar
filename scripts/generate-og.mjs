@@ -9,8 +9,8 @@ import { pathToFileURL } from 'node:url';
 const root = process.cwd();
 const outDir = join(root, 'public', 'og');
 const font = (p) => pathToFileURL(join(root, 'node_modules', p)).href;
-const inter = font('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');
-const mono = font('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2');
+const sans = font('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');
+const mono = font('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2');
 
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -18,20 +18,19 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 function html({ eyebrow, title, sub, badge }) {
   const [label, color] = badge ?? [];
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-  @font-face{font-family:Inter;src:url(${inter}) format('woff2');font-weight:100 900}
-  @font-face{font-family:Mono;src:url(${mono}) format('woff2');font-weight:500}
+  @font-face{font-family:Sans;src:url(${sans}) format('woff2');font-weight:100 900}
+  @font-face{font-family:'GMono';src:url(${mono}) format('woff2');font-weight:100 900}
   *{box-sizing:border-box;margin:0}
-  body{width:1200px;height:630px;background:#0b1120;color:#f8fafc;font-family:Inter;position:relative;overflow:hidden;
-    background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);background-size:40px 40px}
+  body{width:1200px;height:630px;background:#09090b;color:#f4f4f5;font-family:Sans;position:relative;overflow:hidden}
   .wrap{position:absolute;inset:64px 72px;display:flex;flex-direction:column}
   .top{display:flex;justify-content:space-between;align-items:center}
   .brand{display:flex;align-items:center;gap:16px;font-weight:600;font-size:26px}
-  .mark{width:52px;height:52px;border:2px solid #22d3ee;border-radius:12px;display:grid;place-items:center;color:#22d3ee;font:500 20px Mono;background:rgba(34,211,238,.1)}
-  .badge{font:500 20px Mono;padding:8px 18px;border-radius:999px;border:1.5px solid ${color};color:${color}}
-  .eyebrow{margin-top:auto;font:500 22px Mono;color:#22d3ee;text-transform:uppercase;letter-spacing:.06em}
-  h1{margin-top:18px;font-size:${title.length > 60 ? 54 : 64}px;line-height:1.08;letter-spacing:-.03em;font-weight:700;max-width:1000px}
-  .sub{margin-top:22px;font:500 24px Mono;color:#94a3b8}
-  .bar{position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,#22d3ee,#4ade80)}
+  .mark{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:#09090b;font:600 18px 'GMono',monospace;background:#f4f4f5}
+  .badge{font:500 20px 'GMono',monospace;padding:8px 18px;border-radius:999px;border:1.5px solid ${color};color:${color}}
+  .eyebrow{margin-top:auto;font:500 20px 'GMono',monospace;color:#a1a1aa;text-transform:uppercase;letter-spacing:.06em}
+  h1{margin-top:18px;font-size:${title.length > 60 ? 54 : 64}px;line-height:1.08;letter-spacing:-.04em;font-weight:600;max-width:1000px}
+  .sub{margin-top:22px;font:400 22px 'GMono',monospace;color:#8b8b94}
+  .bar{position:absolute;left:72px;right:72px;bottom:36px;height:1px;background:#34343c}.bar:after{content:'';position:absolute;left:0;top:-1px;width:120px;height:3px;background:#f0652f}
   </style></head><body><div class="wrap">
   <div class="top"><div class="brand"><span class="mark">KH</span>Keyur Hirpara</div>${label ? `<span class="badge">${esc(label)}</span>` : ''}</div>
   <p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1><p class="sub">${esc(sub)}</p>
