@@ -115,3 +115,98 @@ if (!reduce) {
     });
   });
 }
+
+/* ---------- Animated SVG graphics: play only while on screen ---------- */
+const arts = document.querySelectorAll<SVGSVGElement>('svg.art');
+if (reduce) {
+  arts.forEach((svg) => svg.pauseAnimations?.());
+} else if ('IntersectionObserver' in window) {
+  const artIO = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        const svg = e.target as SVGSVGElement;
+        if (e.isIntersecting) {
+          svg.classList.add('play');
+          svg.unpauseAnimations?.();
+        } else {
+          svg.classList.remove('play');
+          svg.pauseAnimations?.();
+        }
+      });
+    },
+    { rootMargin: '80px' },
+  );
+  arts.forEach((svg) => artIO.observe(svg));
+  // Graphics inside a case-study dialog start when the dialog opens.
+  document.querySelectorAll<HTMLDialogElement>('.cs-dialog').forEach((dlg) => {
+    const svgs = dlg.querySelectorAll<SVGSVGElement>('svg.art');
+    new MutationObserver(() => {
+      svgs.forEach((svg) => {
+        svg.classList.toggle('play', dlg.open);
+        if (dlg.open) svg.unpauseAnimations?.();
+        else svg.pauseAnimations?.();
+      });
+    }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+  });
+}
+
+/* ---------- Pointer effects (fine pointers only, never under reduced motion) ---------- */
+const finePointer = matchMedia('(pointer: fine)').matches;
+if (!reduce && finePointer) {
+  // Magnetic buttons
+  document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      gsap.to(el, { x: dx * 0.25, y: dy * 0.35, duration: 0.3, ease: 'power3.out' });
+    });
+    el.addEventListener('pointerleave', () => gsap.to(el, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.4)' }));
+  });
+
+  // 3D tilt on project cards
+  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      gsap.to(card, { rotateY: px * 7, rotateX: -py * 7, y: -4, transformPerspective: 900, duration: 0.4, ease: 'power2.out' });
+    });
+    card.addEventListener('pointerleave', () => gsap.to(card, { rotateY: 0, rotateX: 0, y: 0, duration: 0.6, ease: 'power3.out' }));
+  });
+
+  // Soft glow that follows the cursor across the page
+  const glow = document.createElement('div');
+  glow.className = 'cursor-glow';
+  glow.setAttribute('aria-hidden', 'true');
+  document.body.prepend(glow);
+  const gx = gsap.quickTo(glow, 'x', { duration: 0.6, ease: 'power3.out' });
+  const gy = gsap.quickTo(glow, 'y', { duration: 0.6, ease: 'power3.out' });
+  window.addEventListener('pointermove', (e) => {
+    gx(e.clientX);
+    gy(e.clientY);
+    glow.classList.add('on');
+  });
+  document.addEventListener('pointerleave', () => glow.classList.remove('on'));
+}
+
+/* ---------- Scroll-linked motion ---------- */
+if (!reduce) {
+  // Experience timeline draws as you scroll through it.
+  document.querySelectorAll<HTMLElement>('.tl-line').forEach((line) => {
+    gsap.fromTo(
+      line,
+      { scaleY: 0 },
+      { scaleY: 1, ease: 'none', scrollTrigger: { trigger: line.parentElement, start: 'top 75%', end: 'bottom 55%', scrub: 0.6 } },
+    );
+  });
+
+  // Hero depth: background layers drift slower than the content.
+  const hero = document.querySelector<HTMLElement>('.hero');
+  if (hero) {
+    const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
+    gsap.to(hero.querySelector('.aurora'), { yPercent: 25, ease: 'none', scrollTrigger: st });
+    gsap.to(hero.querySelector('canvas.neural'), { yPercent: 18, ease: 'none', scrollTrigger: st });
+    gsap.to(hero.querySelector('.graph-card'), { yPercent: -8, ease: 'none', scrollTrigger: st });
+  }
+}

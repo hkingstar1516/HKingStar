@@ -1,6 +1,6 @@
 ---
-title: Multi-agent bioinformatics & personalised health research
-codename: BioAI
+title: "Multi-Agent Bioinformatics & Personalized Health Platform"
+codename: "BioAI"
 summary: Turns a person’s genetic and protein data into evidence-backed research insights — variant interpretation, pharmacogenomic alerts and cited literature synthesis — through a team of LangGraph agents sharing an agentic memory.
 category: Bio & Health
 tags: [Agentic AI]

@@ -1,6 +1,6 @@
 ---
-title: Medical simulation & healthcare-AI training platform
-codename: VITA
+title: "AI + VR/AR Medical Simulation & Healthcare-AI Training"
+codename: "VITA"
 summary: Architecture for one Unreal Engine 5 platform where medical and nursing students practise on AI virtual patients, run OSCE scenarios, train procedures in VR and learn from imaging AI — designed as education software, not a clinical device.
 category: Simulation & XR
 tags: [Bio & Health, Agentic AI]

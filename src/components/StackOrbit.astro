@@ -1,0 +1,119 @@
+---
+// Tech stack as three orbits around the GenAI core. Rings rotate slowly;
+// chips counter-rotate so labels stay upright. Static under reduced motion.
+const rings = [
+  { r: 19, dur: 46, items: ['LangGraph', 'MCP', 'vLLM', 'Qwen 3'] },
+  { r: 32, dur: 64, items: ['LangChain', 'Promptfoo', 'Langfuse', 'Qdrant', 'Neo4j', 'ChromaDB'] },
+  { r: 45, dur: 84, items: ['PyTorch', 'Hugging Face', 'FastAPI', 'Kafka', 'Docker', 'Kubernetes', 'Rust', 'Python'] },
+];
+---
+
+<div class="orbit-wrap" role="img" aria-label="Tech stack: LangGraph, MCP, vLLM, Qwen 3, LangChain, Promptfoo, Langfuse, Qdrant, Neo4j, ChromaDB, PyTorch, Hugging Face, FastAPI, Kafka, Docker, Kubernetes, Rust, Python">
+  <div class="orbit">
+    {
+      rings.map((ring, ri) => (
+        <div class="ring" style={`--r:${ring.r}cqw;--dur:${ring.dur}s;--dir:${ri % 2 ? 'reverse' : 'normal'}`}>
+          {ring.items.map((it, k) => (
+            <span class="slot" style={`--a:${(360 / ring.items.length) * k + ri * 17}deg`}>
+              <span class="chip-o mono">{it}</span>
+            </span>
+          ))}
+        </div>
+      ))
+    }
+    <div class="center">
+      <span class="c1">GenAI</span>
+      <span class="c2 mono">stack</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .orbit-wrap {
+    width: min(100%, 560px);
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+  .orbit {
+    position: relative;
+    aspect-ratio: 1;
+  }
+  .ring {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: calc(var(--r) * 2);
+    height: calc(var(--r) * 2);
+    border: 1px dashed var(--border-strong);
+    border-radius: 50%;
+  }
+  .slot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
+  }
+  .chip-o {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    padding: 4px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: clamp(10px, 2.4cqw, 13px);
+    color: var(--text);
+    box-shadow: 0 0 18px -8px var(--accent);
+  }
+  .center {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 24cqw;
+    height: 24cqw;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, var(--card)), var(--card) 70%);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 60px -14px var(--accent);
+  }
+  .c1 {
+    font-weight: 700;
+    font-size: clamp(14px, 4cqw, 22px);
+  }
+  .c2 {
+    font-size: clamp(10px, 2.4cqw, 12px);
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ring {
+      animation: orbit var(--dur) linear infinite;
+      animation-direction: var(--dir);
+    }
+    .chip-o {
+      animation: counter var(--dur) linear infinite;
+      animation-direction: var(--dir);
+    }
+    .orbit-wrap:hover .ring,
+    .orbit-wrap:hover .chip-o {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes counter {
+    from {
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+    to {
+      transform: translate(-50%, -50%) rotate(-360deg);
+    }
+  }
+</style>

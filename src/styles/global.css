@@ -11,6 +11,8 @@
   --accent: #22d3ee;
   --accent-soft: rgba(34, 211, 238, 0.12);
   --accent-3: #a78bfa;
+  --series-1: #338ced;
+  --series-2: #e76624;
   --ok: #4ade80;
   --ok-soft: rgba(74, 222, 128, 0.12);
   --warn: #fbbf24;
@@ -41,6 +43,8 @@
   --accent: #0e7490;
   --accent-soft: rgba(14, 116, 144, 0.08);
   --accent-3: #6d28d9;
+  --series-1: #257de0;
+  --series-2: #f47230;
   --ok: #166534;
   --ok-soft: rgba(22, 101, 52, 0.08);
   --warn: #92400e;
@@ -482,4 +486,31 @@ ol {
   to {
     transform: translateX(calc(-100% - 10px));
   }
+}
+
+/* Cursor glow (created by motion.ts on fine pointers only) */
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+.cursor-glow.on {
+  opacity: 1;
+}
+:root[data-theme='light'] .cursor-glow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%);
+}
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
 }

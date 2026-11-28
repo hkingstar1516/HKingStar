@@ -1,6 +1,6 @@
 ---
-title: Air-gapped agentic-AI firewall & autonomous SOC
-codename: ARGUS
+title: "Autonomous Agentic-AI Cyber-Defence Platform"
+codename: "ARGUS"
 summary: A web and API firewall where a local swarm of AI security-analyst agents verifies every request before it reaches the origin — 91.0% recall at 0.00% false positives on one GPU, with no data leaving the premises.
 category: AI Security
 tags: [Agentic AI]

@@ -1,6 +1,6 @@
 ---
-title: LLM evaluation & testing in CI/CD
-codename: MOP Agent
+title: "Automated LLM Evaluation & Testing in GitLab CI/CD with Promptfoo"
+codename: "MOP Agent"
 summary: Brought unit-test discipline to an agentic assistant whose behaviour lives in prompt and skill files — 672 Promptfoo tests run on every push, graded by an LLM judge, with each verdict and its reason posted in the merge request.
 category: LLMOps & Eval
 tags: [Agentic AI]

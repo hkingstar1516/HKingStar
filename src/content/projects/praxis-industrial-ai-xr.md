@@ -1,6 +1,6 @@
 ---
-title: Industrial AI + XR platform for inspection, maintenance & repair
-codename: PRAXIS
+title: "Industrial AI + XR — Inspect, Maintain, Repair"
+codename: "PRAXIS"
 summary: Architecture for a Unity 6 platform that trains frontline technicians and guides live jobs — step-by-step AR work instructions on tablets they already own, remote expert assist, AI visual inspection and a RAG technician copilot.
 category: Simulation & XR
 tags: [Agentic AI]

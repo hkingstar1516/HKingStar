@@ -1,5 +1,5 @@
 ---
-title: Real-time user-persona prediction & dynamic QoS
+title: "AI-Based User Persona Prediction & Dynamic QoS Management"
 summary: A 3-layer LSTM classifies each user as Learning, Productivity or Entertainment from 15+ live signals and re-prioritises bandwidth across 120+ business apps — replacing static, hand-set network rules.
 category: ML Systems
 tags: []

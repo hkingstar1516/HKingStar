@@ -1,0 +1,389 @@
+---
+// Measured results as small multiples: one chart per measure, each with its
+// own scale (never a shared or dual axis). Values come from the case studies.
+// Colours: reference categorical slots 1 (baseline) and 2 (with the system),
+// validated with the dataviz palette checker on both surfaces.
+interface Row {
+  label: string;
+  value: number;
+  text: string;
+  after?: boolean;
+}
+interface Chart {
+  project: string;
+  slug: string;
+  title: string;
+  better: 'higher' | 'lower';
+  rows: Row[];
+}
+
+const charts: Chart[] = [
+  {
+    project: 'MOP Agent',
+    slug: 'mop-agent-llm-evaluation',
+    title: 'Regression tests run in CI',
+    better: 'higher',
+    rows: [
+      { label: 'Before', value: 83, text: '83 tests' },
+      { label: 'After', value: 672, text: '672 tests', after: true },
+    ],
+  },
+  {
+    project: 'MOP Agent',
+    slug: 'mop-agent-llm-evaluation',
+    title: 'Peak CI memory per pod',
+    better: 'lower',
+    rows: [
+      { label: 'Before', value: 3.7, text: '3.7 GB' },
+      { label: 'After', value: 0.65, text: '~650 MB', after: true },
+    ],
+  },
+  {
+    project: 'MOP Agent',
+    slug: 'mop-agent-llm-evaluation',
+    title: 'Full test run, per shard',
+    better: 'lower',
+    rows: [
+      { label: 'Before', value: 45, text: '~45 min' },
+      { label: 'After', value: 6, text: '~6 min', after: true },
+    ],
+  },
+  {
+    project: 'Medical Device Log RCA',
+    slug: 'medical-device-log-rca',
+    title: 'Fault diagnosis time',
+    better: 'lower',
+    rows: [
+      { label: 'Manual review', value: 84, text: '3–4 days' },
+      { label: '5-agent pipeline', value: 0.17, text: '~10 min', after: true },
+    ],
+  },
+  {
+    project: 'GSA-SIP',
+    slug: 'gsa-sip-climate-geo-intelligence',
+    title: 'Flood answer time (upper bounds)',
+    better: 'lower',
+    rows: [
+      { label: 'GPU physics solver', value: 300, text: '< 5 min' },
+      { label: 'FNO surrogate', value: 2, text: '< 2 s', after: true },
+    ],
+  },
+];
+
+const rings = [
+  { value: 91.0, text: '91.0%', label: 'Recall on blind attacks', note: '3,551 attack requests · 1× NVIDIA A2' },
+  { value: 98.6, text: '98.6%', label: 'Prompt-injection detection', note: 'jailbreak 100% · tool injection 100%' },
+  { value: 0, text: '0.00%', label: 'False-positive rate', note: '638,682 legitimate requests' },
+];
+const C = 2 * Math.PI * 42;
+---
+
+<div class="results">
+  <div class="legend" aria-hidden="true">
+    <span><i class="sw s1"></i>Baseline</span>
+    <span><i class="sw s2"></i>With the system</span>
+  </div>
+
+  <div class="grid">
+    {
+      charts.map((c, k) => {
+        const max = Math.max(...c.rows.map((r) => r.value));
+        return (
+          <figure class="chart spotlight" data-reveal style={`--i:${k}`}>
+            <figcaption>
+              <span class="proj mono">{c.project}</span>
+              <span class="ttl">{c.title}</span>
+              <span class="better mono">{c.better} is better</span>
+            </figcaption>
+            <div class="rows">
+              {c.rows.map((r) => (
+                <div class="row" title={`${r.label}: ${r.text}`}>
+                  <span class="rl">{r.label}</span>
+                  <span class="track">
+                    <span class={`bar ${r.after ? 's2' : 's1'}`} style={`width:${Math.max((r.value / max) * 100, 0.8)}%`} />
+                  </span>
+                  <span class="rv mono">{r.text}</span>
+                </div>
+              ))}
+            </div>
+            <button type="button" class="link mono" data-open-cs={c.slug}>
+              Case study →
+            </button>
+          </figure>
+        );
+      })
+    }
+
+    <figure class="chart rings-card spotlight" data-reveal style="--i:5">
+      <figcaption>
+        <span class="proj mono">ARGUS</span>
+        <span class="ttl">Detection quality, measured on a single GPU</span>
+      </figcaption>
+      <div class="rings">
+        {
+          rings.map((r) => (
+            <div class="ring">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="42" class="rt" />
+                <circle cx="50" cy="50" r="42" class="rv-arc" style={`--c:${C};--off:${C - (r.value / 100) * C}`} />
+              </svg>
+              <span class="rnum mono">{r.text}</span>
+              <span class="rlab">{r.label}</span>
+              <span class="rnote mono">{r.note}</span>
+            </div>
+          ))
+        }
+      </div>
+      <button type="button" class="link mono" data-open-cs="argus-agentic-cyber-defence">Case study →</button>
+    </figure>
+  </div>
+
+  <details class="table-view">
+    <summary class="mono">View all results as a table</summary>
+    <table>
+      <thead>
+        <tr><th scope="col">Project</th><th scope="col">Measure</th><th scope="col">Baseline</th><th scope="col">With the system</th></tr>
+      </thead>
+      <tbody>
+        {
+          charts.map((c) => (
+            <tr>
+              <td>{c.project}</td>
+              <td>{c.title}</td>
+              <td>{c.rows[0].label}: {c.rows[0].text}</td>
+              <td>{c.rows[1].label}: {c.rows[1].text}</td>
+            </tr>
+          ))
+        }
+        {
+          rings.map((r) => (
+            <tr>
+              <td>ARGUS</td>
+              <td>{r.label}</td>
+              <td>—</td>
+              <td>{r.text} ({r.note})</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </details>
+</div>
+
+<style>
+  .legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sw {
+    width: 14px;
+    height: 10px;
+    border-radius: 3px;
+  }
+  .s1 {
+    background: var(--series-1);
+  }
+  .s2 {
+    background: var(--series-2);
+  }
+  .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  }
+  .chart {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+    margin: 0;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  figcaption {
+    display: grid;
+    gap: 4px;
+  }
+  .proj {
+    font-size: 12px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .ttl {
+    font-weight: 600;
+    font-size: 16.5px;
+  }
+  .better {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .rows {
+    display: grid;
+    gap: 12px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .rl {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .track {
+    display: block;
+    height: 12px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--border) 60%, transparent);
+    overflow: hidden;
+  }
+  .bar {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    transform-origin: left center;
+  }
+  .rv {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .row {
+    grid-template-areas: 'l v' 't t';
+    grid-template-columns: 1fr auto;
+  }
+  .rl {
+    grid-area: l;
+  }
+  .rv {
+    grid-area: v;
+  }
+  .track {
+    grid-area: t;
+  }
+  .link {
+    justify-self: start;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+  .rings-card {
+    grid-column: 1 / -1;
+  }
+  .rings {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
+  .ring {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 4px;
+    position: relative;
+  }
+  .ring svg {
+    width: 132px;
+    height: 132px;
+    transform: rotate(-90deg);
+  }
+  .rt {
+    fill: none;
+    stroke: color-mix(in srgb, var(--border) 70%, transparent);
+    stroke-width: 9;
+  }
+  .rv-arc {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-dasharray: var(--c);
+    stroke-dashoffset: var(--off);
+  }
+  .rnum {
+    position: absolute;
+    top: 50px;
+    left: 0;
+    right: 0;
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .rlab {
+    font-weight: 600;
+    font-size: 15px;
+    margin-top: 6px;
+  }
+  .rnote {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  /* Draw bars and rings when the card scrolls into view (motion-safe only). */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .chart .bar {
+      transform: scaleX(0);
+      transition: transform 1.1s var(--ease) 0.15s;
+    }
+    :global(.js) .chart:global(.is-visible) .bar {
+      transform: scaleX(1);
+    }
+    :global(.js) .chart .rv-arc {
+      stroke-dashoffset: var(--c);
+      transition: stroke-dashoffset 1.6s var(--ease) 0.2s;
+    }
+    :global(.js) .chart:global(.is-visible) .rv-arc {
+      stroke-dashoffset: var(--off);
+    }
+  }
+  .table-view {
+    margin-top: 22px;
+  }
+  .table-view summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+    font-size: 14.5px;
+  }
+  th,
+  td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font: 500 12px var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  @media (max-width: 640px) {
+    table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+</style>

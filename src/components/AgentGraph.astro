@@ -1,0 +1,158 @@
+---
+// Hero visual: how my agentic systems are structured — an LLM core
+// orchestrating planning, retrieval, memory, tools, evaluation and guardrails.
+// Every node names a technique/tool used in the projects on this page.
+const cx = 260;
+const cy = 210;
+const nodes = [
+  { name: 'Planner', sub: 'LangGraph', a: -90 },
+  { name: 'Retrieval', sub: 'hybrid RAG', a: -30 },
+  { name: 'Memory', sub: 'A-MEM', a: 30 },
+  { name: 'Evaluator', sub: 'LLM-as-a-judge', a: 90 },
+  { name: 'Guardrails', sub: '0-FP guards', a: 150 },
+  { name: 'Tools', sub: 'MCP servers', a: 210 },
+].map((n) => {
+  const t = (n.a * Math.PI) / 180;
+  return { ...n, x: cx + Math.cos(t) * 186, y: cy + Math.sin(t) * 148 };
+});
+---
+
+<svg class="agent-graph art" viewBox="0 0 520 420" role="img" aria-labelledby="ag-title ag-desc">
+  <title id="ag-title">Agentic system architecture</title>
+  <desc id="ag-desc">
+    An LLM core connected to six components: planner (LangGraph), retrieval (hybrid RAG), memory (A-MEM), evaluator
+    (LLM-as-a-judge), guardrails and tools (MCP servers). Signals flow between the core and each component.
+  </desc>
+
+  <ellipse cx={cx} cy={cy} rx="186" ry="148" class="ring dash" />
+  <ellipse cx={cx} cy={cy} rx="232" ry="190" class="ring faint" />
+
+  {nodes.map((n) => <line x1={cx} y1={cy} x2={n.x} y2={n.y} class="edge" />)}
+
+  {
+    nodes.map((n, k) => (
+      <>
+        <circle r="4" class={k % 2 ? 'sig v' : 'sig'}>
+          <animateMotion dur="2.4s" begin={`${k * 0.4}s`} repeatCount="indefinite" path={`M${cx} ${cy} L${n.x} ${n.y}`} />
+        </circle>
+        <circle r="3" class="sig back">
+          <animateMotion dur="2.4s" begin={`${k * 0.4 + 1.2}s`} repeatCount="indefinite" path={`M${n.x} ${n.y} L${cx} ${cy}`} />
+        </circle>
+      </>
+    ))
+  }
+
+  <g class="spin" style={`transform-origin:${cx}px ${cy}px`}>
+    <circle cx={cx} cy={cy} r="74" class="core-ring" />
+  </g>
+  <circle cx={cx} cy={cy} r="56" class="core" />
+  <text x={cx} y={cy - 4} class="core-t">LLM</text>
+  <text x={cx} y={cy + 16} class="core-s">orchestrator</text>
+
+  {
+    nodes.map((n) => (
+      <g class="nd">
+        <rect x={n.x - 64} y={n.y - 22} width="128" height="44" rx="10" class="box" />
+        <text x={n.x} y={n.y - 3} class="nt">
+          {n.name}
+        </text>
+        <text x={n.x} y={n.y + 13} class="ns">
+          {n.sub}
+        </text>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .agent-graph {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .ring {
+    fill: none;
+    stroke: var(--border-strong);
+  }
+  .dash {
+    stroke-dasharray: 4 7;
+  }
+  .faint {
+    stroke-opacity: 0.5;
+  }
+  .edge {
+    stroke: color-mix(in srgb, var(--accent) 35%, var(--border-strong));
+    stroke-width: 1.2;
+  }
+  .sig {
+    fill: var(--accent);
+    filter: drop-shadow(0 0 5px var(--accent));
+  }
+  .sig.v {
+    fill: var(--accent-3);
+    filter: drop-shadow(0 0 5px var(--accent-3));
+  }
+  .sig.back {
+    fill: var(--ok);
+    filter: none;
+    opacity: 0.85;
+  }
+  .core {
+    fill: color-mix(in srgb, var(--accent) 16%, var(--card));
+    stroke: var(--accent);
+    stroke-width: 1.6;
+  }
+  .core-ring {
+    fill: none;
+    stroke: var(--accent-3);
+    stroke-width: 1.4;
+    stroke-dasharray: 18 10 4 10;
+  }
+  .core-t {
+    font: 700 22px var(--font-sans);
+    fill: var(--text);
+    text-anchor: middle;
+  }
+  .core-s {
+    font: 500 11px var(--font-mono);
+    fill: var(--muted);
+    text-anchor: middle;
+  }
+  .box {
+    fill: var(--card);
+    stroke: var(--border-strong);
+    transition: stroke 0.2s var(--ease);
+  }
+  .nd:hover .box {
+    stroke: var(--accent);
+  }
+  .nt {
+    font: 600 13.5px var(--font-sans);
+    fill: var(--text);
+    text-anchor: middle;
+  }
+  .ns {
+    font: 500 10.5px var(--font-mono);
+    fill: var(--accent);
+    text-anchor: middle;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .agent-graph:global(.play) .spin {
+      animation: ag-spin 22s linear infinite;
+    }
+    .agent-graph:global(.play) .dash {
+      animation: ag-dash 8s linear infinite;
+    }
+  }
+  @keyframes ag-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes ag-dash {
+    to {
+      stroke-dashoffset: -88;
+    }
+  }
+</style>

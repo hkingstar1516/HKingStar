@@ -1,6 +1,6 @@
 ---
-title: Universal vehicle-operator training simulation
-codename: MOTUS
+title: "Universal Vehicle-Operator Training Simulation"
+codename: "MOTUS"
 summary: Architecture for one Unreal Engine 5 simulation core that trains operators of any vehicle — car, truck, excavator, aircraft, drone, ship or train — from a desktop or VR trainer up to a full cockpit or motion platform.
 category: Simulation & XR
 tags: [Agentic AI]

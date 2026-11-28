@@ -6,6 +6,9 @@ import CaseStudy from '../components/CaseStudy.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import Icon from '../components/Icon.astro';
 import NeuralCanvas from '../components/NeuralCanvas.astro';
+import AgentGraph from '../components/AgentGraph.astro';
+import ResultsCharts from '../components/ResultsCharts.astro';
+import StackOrbit from '../components/StackOrbit.astro';
 import {
   site,
   proof,
@@ -32,15 +35,6 @@ const research = (await getCollection('research')).sort((a, b) => a.data.order -
 const job = experience[0];
 const resumePdf = withBase('/resume.pdf');
 
-// Measured numbers taken from the case studies below (hero panel).
-const results: [string, string, string][] = [
-  ['argus', 'recall 91.0%', '3,551 blind attacks · 1× NVIDIA A2'],
-  ['argus', 'false positives 0.00%', '638,682 legitimate requests'],
-  ['mop-agent', 'tests 83 → 672', 'peak CI memory 3.7 GB → ~650 MB'],
-  ['mop-agent', 'full run ~45 → ~6 min', 'per shard · 0 infra errors'],
-  ['med-rca', 'diagnosis 3–4 days → ~10 min', 'published · RASSE 2025'],
-  ['gsa-sip', 'flood sim < 5 min', '10 km² at 10 m · what-if < 2 s'],
-];
 ---
 
 <Base>
@@ -57,29 +51,19 @@ const results: [string, string, string][] = [
           healthcare and telecom clients at Capgemini Engineering, plus sovereign AI platforms that run fully on-prem.
         </p>
         <div class="ctas">
-          <a href="#projects" class="btn btn-primary">View projects <Icon name="arrow-right" /></a>
-          <a href={resumePdf} class="btn" download><Icon name="download" /> Resume PDF</a>
-          <a href="#contact" class="btn">Contact</a>
+          <a href="#projects" class="btn btn-primary" data-magnetic>View projects <Icon name="arrow-right" /></a>
+          <a href={resumePdf} class="btn" download data-magnetic><Icon name="download" /> Resume PDF</a>
+          <a href="#contact" class="btn" data-magnetic>Contact</a>
         </div>
         <p class="where mono"><Icon name="pin" size={14} /> {site.location} · Capgemini Engineering</p>
       </div>
 
-      <figure class="trace glass" aria-labelledby="trace-cap">
+      <figure class="graph-card glass" aria-labelledby="graph-cap">
         <div class="trace-bar" aria-hidden="true">
-          <span></span><span></span><span></span><b class="mono">results.log — measured</b>
+          <span></span><span></span><span></span><b class="mono">agentic-system.architecture</b>
         </div>
-        <ol class="trace-body mono" data-trace>
-          {
-            results.map(([k, v, n]) => (
-              <li>
-                <span class="k">{k}</span>
-                <span class="v" data-type>{v}</span>
-                <span class="n" data-type>{n}</span>
-              </li>
-            ))
-          }
-        </ol>
-        <figcaption id="trace-cap" class="mono">Measured results from the projects below. Each case study states its conditions.</figcaption>
+        <div class="graph-body"><AgentGraph /></div>
+        <figcaption id="graph-cap" class="mono">How I structure agentic systems — the same building blocks run through the projects below.</figcaption>
       </figure>
     </div>
   </section>
@@ -145,6 +129,7 @@ const results: [string, string, string][] = [
       </div>
       <div class="exp-grid">
         <div class="timeline">
+          <span class="tl-line" aria-hidden="true"></span>
           <h3 class="sub mono">Client engagements</h3>
           <ol class="hl">
             {
@@ -239,11 +224,23 @@ const results: [string, string, string][] = [
     </div>
   </section>
 
+  <!-- ============ RESULTS ============ -->
+  <section class="section" id="results" aria-labelledby="results-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">04 · Results</p>
+        <h2 id="results-h" data-split-scroll>Measured results</h2>
+        <p>Before-and-after numbers from the case studies, each on its own scale. Conditions are stated on every chart.</p>
+      </div>
+      <ResultsCharts />
+    </div>
+  </section>
+
   <!-- ============ SKILLS ============ -->
   <section class="section" id="skills" aria-labelledby="skills-h">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow">04 · Skills</p>
+        <p class="eyebrow">05 · Skills</p>
         <h2 id="skills-h" data-split-scroll>What I build, and with what</h2>
       </div>
       <ul class="caps">
@@ -260,25 +257,8 @@ const results: [string, string, string][] = [
         }
       </ul>
 
-      <div class="stack-rows">
-        {
-          [homeStack.slice(0, 11), homeStack.slice(11)].map((row, r) => (
-            <div class={`marquee stack${r === 1 ? ' reverse' : ''}`}>
-              <ul class="track" aria-label={r === 0 ? 'Core tools' : 'More tools'}>
-                {row.map((s) => (
-                  <li class="chip">{s}</li>
-                ))}
-              </ul>
-              <ul class="track" aria-hidden="true">
-                {row.map((s) => (
-                  <li class="chip">{s}</li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
-      </div>
-
+      <div class="stack-split">
+        <StackOrbit />
       <dl class="skills">
         {
           skills.map((g) => (
@@ -295,6 +275,7 @@ const results: [string, string, string][] = [
           ))
         }
       </dl>
+      </div>
     </div>
   </section>
 
@@ -302,7 +283,7 @@ const results: [string, string, string][] = [
   <section class="section" id="research" aria-labelledby="res-h">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow">05 · Research</p>
+        <p class="eyebrow">06 · Research</p>
         <h2 id="res-h" data-split-scroll>Research & exploration</h2>
       </div>
       <div class="research">
@@ -352,7 +333,7 @@ const results: [string, string, string][] = [
   <section class="section" id="contact" aria-labelledby="contact-h">
     <div class="container">
       <div class="cta grid-bg">
-        <p class="eyebrow">06 · Contact</p>
+        <p class="eyebrow">07 · Contact</p>
         <h2 id="contact-h" data-split-scroll>Get in touch</h2>
         <a href={`mailto:${site.email}`} class="email mono">{site.email}</a>
         <div class="ctas">
@@ -501,6 +482,26 @@ const results: [string, string, string][] = [
     gap: 8px;
     font-size: 13px;
     color: var(--muted);
+  }
+
+  /* ---------- Hero graph ---------- */
+  .graph-card {
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border-strong));
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow:
+      var(--shadow),
+      0 0 80px -26px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  .graph-body {
+    padding: 18px 18px 8px;
+  }
+  .graph-card figcaption {
+    padding: 11px 20px 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+    border-top: 1px dashed var(--border);
   }
 
   /* ---------- Results panel ---------- */
@@ -695,8 +696,19 @@ const results: [string, string, string][] = [
     }
   }
   .timeline {
+    position: relative;
     padding-left: 22px;
     border-left: 1px solid var(--border-strong);
+  }
+  .tl-line {
+    position: absolute;
+    left: -2px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-3), var(--ok));
+    transform-origin: top center;
   }
   .hl {
     list-style: none;
@@ -871,8 +883,20 @@ const results: [string, string, string][] = [
     color: var(--muted);
     font-size: 15.5px;
   }
-  .stack-rows {
-    margin: 40px 0;
+  .stack-split {
+    display: grid;
+    gap: 40px;
+    margin-top: 48px;
+    align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .stack-split {
+      grid-template-columns: 1fr 1.1fr;
+    }
+    .stack-split > :global(.orbit-wrap) {
+      position: sticky;
+      top: 96px;
+    }
   }
   .stack :global(.chip) {
     font-size: 13.5px;

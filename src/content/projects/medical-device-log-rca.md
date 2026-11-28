@@ -1,5 +1,5 @@
 ---
-title: Medical-device log intelligence & root-cause analysis
+title: "Medical Device Log Intelligence & Root Cause Analysis"
 summary: A 5-agent LangGraph pipeline reads 10,000-line surgical-device logs, finds the root cause and writes an FDA-compliant report — diagnosis cut from 3–4 days to about 10 minutes. Published at RASSE 2025.
 category: Agentic AI
 tags: [Bio & Health]

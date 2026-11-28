@@ -1,6 +1,6 @@
 ---
-title: Climate & geo-intelligence digital twin
-codename: GSA-SIP
+title: "Sovereign Climate & Geo-Intelligence Platform"
+codename: "GSA-SIP"
 summary: A sovereign platform that simulates floods, wildfires, cyclones, earthquakes, drought and heat on GPUs, shows them on a live 3D globe and digital twin, and turns the numbers into decision support — on-prem or fully air-gapped.
 category: Climate & Geo
 tags: [Agentic AI, ML Systems]

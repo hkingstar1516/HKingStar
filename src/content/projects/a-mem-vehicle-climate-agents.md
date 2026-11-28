@@ -1,6 +1,6 @@
 ---
-title: Agentic in-vehicle climate control
-codename: A-MEM
+title: "Agentic AI-Based Automated Vehicle Climate Control"
+codename: "A-MEM"
 summary: The driver just says “I’m feeling cold”. Four cooperating LLM agents set blower, vents and windows together, using a persistent agentic memory that learns each driver’s comfort over time.
 category: Agentic AI
 tags: [ML Systems]

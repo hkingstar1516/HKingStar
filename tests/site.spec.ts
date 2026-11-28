@@ -36,8 +36,8 @@ for (const theme of ['dark', 'light'] as const) {
     await setTheme(page, theme);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('');
-    await page.getByRole('button', { name: 'Air-gapped agentic-AI firewall & autonomous SOC' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Air-gapped agentic-AI firewall & autonomous SOC' });
+    await page.getByRole('button', { name: 'ARGUS Autonomous Agentic-AI Cyber-Defence Platform' }).click();
+    const dialog = page.getByRole('dialog', { name: 'ARGUS Autonomous Agentic-AI Cyber-Defence Platform' });
     await expect(dialog).toBeVisible();
     await expect(page).toHaveURL(/#project-argus-agentic-cyber-defence$/);
 
@@ -51,7 +51,7 @@ for (const theme of ['dark', 'light'] as const) {
 
 test('single page has every section', async ({ page }) => {
   await page.goto('');
-  for (const id of ['about', 'experience', 'projects', 'skills', 'research', 'contact']) {
+  for (const id of ['about', 'experience', 'projects', 'results', 'skills', 'research', 'contact']) {
     await expect(page.locator(`section#${id}`)).toHaveCount(1);
   }
   await expect(page.locator('dialog.cs-dialog')).toHaveCount(12);
@@ -59,7 +59,7 @@ test('single page has every section', async ({ page }) => {
 
 test('deep link opens a case study', async ({ page }) => {
   await page.goto('#project-mop-agent-llm-evaluation');
-  await expect(page.getByRole('dialog', { name: 'LLM evaluation & testing in CI/CD' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'MOP Agent Automated LLM Evaluation & Testing in GitLab CI/CD with Promptfoo' })).toBeVisible();
 });
 
 test('every internal link and the resume PDF resolve', async ({ page, request }) => {

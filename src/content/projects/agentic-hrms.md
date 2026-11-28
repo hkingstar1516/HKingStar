@@ -1,5 +1,6 @@
 ---
-title: Agentic AI HR management platform
+title: "AI-Powered HR Management Platform"
+codename: "Agentic AI HRMS"
 summary: HR staff type a plain-language request — “hire a senior backend developer” — and a team of AI agents runs the workflow end to end, with HR approving every recommendation.
 category: Agentic AI
 tags: []
