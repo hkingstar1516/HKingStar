@@ -5,6 +5,7 @@ import StatusBadge from '../../components/StatusBadge.astro';
 import Metric from '../../components/Metric.astro';
 import Diagram from '../../components/Diagram.astro';
 import Icon from '../../components/Icon.astro';
+import NeuralCanvas from '../../components/NeuralCanvas.astro';
 import { site } from '../../data/profile';
 import { withBase } from '../../lib/url';
 
@@ -41,12 +42,14 @@ const jsonLd = {
 <Base title={pageTitle} description={p.summary} image={`/og/${project.id}.png`} type="article" jsonLd={jsonLd}>
   <article>
     <header class="cs-head grid-bg">
+      <div class="aurora" aria-hidden="true"></div>
+      <NeuralCanvas density={0.5} />
       <div class="container inner">
         <nav aria-label="Breadcrumb" class="crumbs mono">
           <a href={withBase('/work')}>Work</a><span aria-hidden="true">/</span><span aria-current="page">{p.codename ?? p.title}</span>
         </nav>
         <p class="eyebrow">{p.category}{p.client ? ` · ${p.client}` : ''}</p>
-        <h1>{p.title}</h1>
+        <h1 data-split>{p.title}</h1>
         {p.codename && <p class="codename mono">{p.codename}</p>}
         <p class="summary">{p.summary}</p>
         <dl class="facts">
@@ -130,7 +133,7 @@ const jsonLd = {
             <h2 id="dec-h" class="h2">Key decisions &amp; trade-offs</h2>
             <div class="decisions">
               {p.decisions.map((d, i) => (
-                <div class="decision" data-reveal style={`--i:${i}`}>
+                <div class="decision spotlight" data-reveal style={`--i:${i}`}>
                   <h3>{d.title}</h3>
                   <p>{d.body}</p>
                 </div>
@@ -200,9 +203,13 @@ const jsonLd = {
 
 <style>
   .cs-head {
+    position: relative;
+    overflow: hidden;
     border-bottom: 1px solid var(--border);
   }
   .inner {
+    position: relative;
+    z-index: 1;
     display: grid;
     gap: 14px;
     padding-block: 48px 44px;

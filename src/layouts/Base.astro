@@ -90,6 +90,9 @@ const person = {
     <CommandPalette />
 
     <script>
+      import '../scripts/motion';
+    </script>
+    <script>
       const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
       if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const io = new IntersectionObserver(

@@ -15,7 +15,7 @@ const Heading = headingLevel;
 const filters = [p.category, ...p.tags].join('|');
 ---
 
-<article class="card" data-reveal style={`--i:${index}`} data-filters={filters}>
+<article class="card spotlight" data-reveal style={`--i:${index}`} data-filters={filters}>
   <div class="top">
     <span class="eyebrow">{p.category}</span>
     <StatusBadge status={p.status} />

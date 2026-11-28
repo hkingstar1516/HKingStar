@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Icon from '../components/Icon.astro';
+import NeuralCanvas from '../components/NeuralCanvas.astro';
 import { site, proof, capabilities, experience, homeStack } from '../data/profile';
 import { withBase } from '../lib/url';
 
@@ -15,10 +16,12 @@ const job = experience[0];
 <Base>
   <!-- Hero -->
   <section class="hero grid-bg">
+    <div class="aurora" aria-hidden="true"></div>
+    <NeuralCanvas />
     <div class="container hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">{site.title} · {site.tagline}</p>
-        <h1>I build agentic AI systems that hold up in production.</h1>
+        <h1 data-split>I build <span class="grad">agentic AI systems</span> that hold up in production.</h1>
         <p class="lede">
           I’m {site.name}. For 4+ years I’ve designed multi-agent systems, agentic memory and LLM evaluation for
           automotive, healthcare and telecom clients at Capgemini — and built sovereign AI platforms that run fully
@@ -31,9 +34,9 @@ const job = experience[0];
         <p class="availability mono"><span class="pulse" aria-hidden="true"></span>{site.availability} · {site.location}</p>
       </div>
 
-      <figure class="trace" aria-labelledby="trace-cap">
-        <div class="trace-bar" aria-hidden="true"><span></span><span></span><span></span><b class="mono">agent-mesh · verdict</b></div>
-        <ol class="trace-body mono">
+      <figure class="trace glass" aria-labelledby="trace-cap">
+        <div class="trace-bar" aria-hidden="true"><span></span><span></span><span></span><b class="mono">agent-mesh · live verdicts</b><i class="live mono">● streaming</i></div>
+        <ol class="trace-body mono" data-trace>
           <li><span class="k">request</span><span class="v">GET /api/orders?id=1' OR '1'='1</span></li>
           <li><span class="k">edge</span><span class="v">held — verify before serve</span></li>
           <li><span class="k">agents</span><span class="v">web-app → api → threat-intel</span></li>
@@ -53,7 +56,7 @@ const job = experience[0];
       {
         proof.map((p, i) => (
           <li data-reveal style={`--i:${i}`}>
-            <span class="pv mono">{p.value}</span>
+            <span class="pv mono" data-scramble>{p.value}</span>
             <span class="pl">{p.label}</span>
           </li>
         ))
@@ -66,7 +69,7 @@ const job = experience[0];
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">Selected work</p>
-        <h2 id="work-h">Systems with measured results</h2>
+        <h2 id="work-h" data-split-scroll>Systems with measured results</h2>
         <p>Each case study covers the problem, the architecture, the trade-offs and the numbers — with its real build status.</p>
       </div>
       <div class="cards">
@@ -83,12 +86,12 @@ const job = experience[0];
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">What I build</p>
-        <h2 id="cap-h">From agent design to air-gapped deployment</h2>
+        <h2 id="cap-h" data-split-scroll>From agent design to air-gapped deployment</h2>
       </div>
       <ul class="caps">
         {
           capabilities.map((c, i) => (
-            <li class="cap" data-reveal style={`--i:${i}`}>
+            <li class="cap spotlight" data-reveal style={`--i:${i}`}>
               <span class="cap-icon">
                 <Icon name={c.icon} size={22} />
               </span>
@@ -146,11 +149,24 @@ const job = experience[0];
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">Stack</p>
-        <h2 id="stack-h">Tools I use in production</h2>
+        <h2 id="stack-h" data-split-scroll>Tools I use in production</h2>
       </div>
-      <ul class="chips stack">
-        {homeStack.map((s) => <li class="chip">{s}</li>)}
-      </ul>
+      {
+        [homeStack.slice(0, 11), homeStack.slice(11)].map((row, r) => (
+          <div class={`marquee stack${r === 1 ? ' reverse' : ''}`}>
+            <ul class="track" aria-label={r === 0 ? 'Core tools' : 'More tools'}>
+              {row.map((s) => (
+                <li class="chip">{s}</li>
+              ))}
+            </ul>
+            <ul class="track" aria-hidden="true">
+              {row.map((s) => (
+                <li class="chip">{s}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
     </div>
   </section>
 
@@ -158,7 +174,7 @@ const job = experience[0];
   <section class="section" aria-labelledby="cta-h">
     <div class="container">
       <div class="cta grid-bg">
-        <h2 id="cta-h">Building something with agents, RAG or local LLMs?</h2>
+        <h2 id="cta-h" data-split-scroll>Building something with agents, RAG or local LLMs?</h2>
         <p class="muted">I’m happy to talk about senior roles and serious problems.</p>
         <div class="ctas">
           <a href={`mailto:${site.email}`} class="btn btn-primary"><Icon name="mail" /> Email me</a>
@@ -172,9 +188,13 @@ const job = experience[0];
 
 <style>
   .hero {
+    position: relative;
+    overflow: hidden;
     border-bottom: 1px solid var(--border);
   }
   .hero-grid {
+    position: relative;
+    z-index: 1;
     display: grid;
     gap: 40px;
     padding-block: 72px 64px;
@@ -240,11 +260,34 @@ const job = experience[0];
   /* Trace card */
   .trace {
     margin: 0;
-    border: 1px solid var(--border-strong);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border-strong));
     border-radius: 12px;
-    background: var(--card);
-    box-shadow: var(--shadow);
+    box-shadow:
+      var(--shadow),
+      0 0 60px -20px color-mix(in srgb, var(--accent) 45%, transparent);
     overflow: hidden;
+  }
+  .trace-body {
+    min-height: 228px;
+  }
+  .live {
+    margin-left: auto;
+    font-size: 11px;
+    font-style: normal;
+    color: var(--ok);
+  }
+  .trace-body :global(.v) {
+    overflow-wrap: anywhere;
+  }
+  .trace-body :global(.ok) {
+    color: var(--ok);
+  }
+  .trace-body :global(.bad) {
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .trace-body :global(.k) {
+    color: var(--muted);
   }
   .trace-bar {
     display: flex;
@@ -272,10 +315,15 @@ const job = experience[0];
     padding: 18px;
     font-size: 13px;
   }
-  .trace-body li {
+  .trace-body :global(li) {
     display: grid;
-    grid-template-columns: 76px 1fr;
-    gap: 12px;
+    grid-template-columns: 76px auto 1fr;
+    gap: 0 12px;
+    align-items: baseline;
+  }
+  .trace-body :global(.caret) {
+    justify-self: start;
+    margin-left: -10px;
   }
   .k {
     color: var(--muted);
@@ -448,9 +496,10 @@ const job = experience[0];
     line-height: 1.4;
   }
 
-  .stack .chip {
+  .stack :global(.chip) {
     font-size: 13.5px;
     padding: 6px 12px;
+    white-space: nowrap;
   }
 
   .cta {

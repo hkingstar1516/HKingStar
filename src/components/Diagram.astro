@@ -135,6 +135,71 @@ const { flow, layers } = Astro.props;
     }
   }
 
+  /* Data flowing through the diagram: pulses travel along connectors, nodes and bands glow in sequence. */
+  @media (prefers-reduced-motion: no-preference) {
+    .node + .node::before {
+      background:
+        linear-gradient(180deg, transparent, var(--accent), transparent) 0 0 / 100% 300%,
+        var(--border-strong);
+      animation: flow-v 1.6s linear infinite;
+      animation-delay: calc(var(--i, 0) * 0.25s);
+    }
+    .node {
+      animation: node-glow 3.6s ease-in-out infinite;
+      animation-delay: calc(var(--i, 0) * 0.45s);
+    }
+    .band {
+      animation: band-glow 4.2s ease-in-out infinite;
+      animation-delay: calc(var(--i, 0) * 0.5s);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
+    .node + .node::before {
+      background:
+        linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 300% 100%,
+        var(--border-strong);
+      animation-name: flow-h;
+    }
+  }
+  @keyframes flow-v {
+    from {
+      background-position: 0 100%, 0 0;
+    }
+    to {
+      background-position: 0 -200%, 0 0;
+    }
+  }
+  @keyframes flow-h {
+    from {
+      background-position: 100% 0, 0 0;
+    }
+    to {
+      background-position: -200% 0, 0 0;
+    }
+  }
+  @keyframes node-glow {
+    0%,
+    100% {
+      box-shadow: none;
+    }
+    50% {
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
+        0 0 26px -6px var(--accent);
+    }
+  }
+  @keyframes band-glow {
+    0%,
+    100% {
+      border-left-color: var(--accent);
+      box-shadow: none;
+    }
+    50% {
+      border-left-color: var(--accent-3);
+      box-shadow: -8px 0 22px -12px var(--accent-3);
+    }
+  }
+
   /* Layers: stacked bands */
   .layers {
     list-style: none;

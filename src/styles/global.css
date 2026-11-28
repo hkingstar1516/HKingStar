@@ -10,6 +10,7 @@
   --muted: #94a3b8;
   --accent: #22d3ee;
   --accent-soft: rgba(34, 211, 238, 0.12);
+  --accent-3: #a78bfa;
   --ok: #4ade80;
   --ok-soft: rgba(74, 222, 128, 0.12);
   --warn: #fbbf24;
@@ -39,6 +40,7 @@
   --muted: #52525b;
   --accent: #0e7490;
   --accent-soft: rgba(14, 116, 144, 0.08);
+  --accent-3: #6d28d9;
   --ok: #166534;
   --ok-soft: rgba(22, 101, 52, 0.08);
   --warn: #92400e;
@@ -316,5 +318,168 @@ ol {
 @media print {
   .no-print {
     display: none !important;
+  }
+}
+
+/* ---------- GenAI motion layer ---------- */
+
+/* Gradient text: cyan → violet → green, slowly shifting */
+.grad,
+.grad .sw {
+  background: linear-gradient(100deg, var(--accent), var(--accent-3) 45%, var(--ok) 90%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grad,
+  .grad .sw {
+    animation: grad-shift 8s ease-in-out infinite alternate;
+  }
+}
+@keyframes grad-shift {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* SplitText word wrappers keep layout stable */
+.sw {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Aurora glow behind heroes */
+.aurora {
+  position: absolute;
+  inset: -30% -10% -10%;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 45% at 18% 30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(32% 40% at 82% 18%, color-mix(in srgb, var(--accent-3) 22%, transparent), transparent 70%),
+    radial-gradient(30% 38% at 62% 85%, color-mix(in srgb, var(--ok) 12%, transparent), transparent 70%);
+  filter: blur(36px);
+}
+:root[data-theme='light'] .aurora {
+  opacity: 0.55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aurora {
+    animation: aurora 20s ease-in-out infinite alternate;
+  }
+}
+@keyframes aurora {
+  to {
+    transform: translate3d(3%, -3%, 0) scale(1.08) rotate(3deg);
+  }
+}
+
+/* Cursor spotlight: glowing border + inner light that follow the pointer */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before,
+.spotlight::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+.spotlight::before {
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--accent), color-mix(in srgb, var(--accent-3) 60%, transparent) 40%, transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 2;
+}
+.spotlight::after {
+  inset: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 60%);
+  z-index: -1;
+}
+.spotlight:hover::before,
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+/* Glass panels */
+.glass {
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Blinking caret for streamed text */
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    animation: caret 0.9s steps(1) infinite;
+  }
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Infinite marquee rows */
+.marquee {
+  display: flex;
+  gap: 10px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee + .marquee {
+  margin-top: 10px;
+}
+.marquee .track {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+  list-style: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marquee .track {
+    animation: marquee 42s linear infinite;
+  }
+  .marquee.reverse .track {
+    animation-direction: reverse;
+  }
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .marquee .track {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+  }
+  .marquee .track[aria-hidden='true'] {
+    display: none;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-100% - 10px));
   }
 }
