@@ -1,0 +1,293 @@
+---
+// Full case study, rendered inside a <dialog> on the single-page portfolio.
+import type { CollectionEntry } from 'astro:content';
+import StatusBadge from './StatusBadge.astro';
+import Metric from './Metric.astro';
+import Diagram from './Diagram.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const p = project.data;
+const isDesign = p.status === 'design';
+const tid = `cs-${project.id}-title`;
+---
+
+<article class="cs">
+  <header class="cs-head">
+    <p class="eyebrow">{p.category}{p.client ? ` · ${p.client}` : ''}</p>
+    <h2 id={tid} class="cs-title">{p.title}</h2>
+    {p.codename && <p class="codename mono">{p.codename}</p>}
+    <p class="summary">{p.summary}</p>
+    <dl class="facts">
+      <div>
+        <dt>Status</dt>
+        <dd><StatusBadge status={p.status} /></dd>
+      </div>
+      {
+        p.role && (
+          <div>
+            <dt>Role</dt>
+            <dd>{p.role}</dd>
+          </div>
+        )
+      }
+      <div>
+        <dt>Context</dt>
+        <dd>{p.period ?? p.context}</dd>
+      </div>
+    </dl>
+    <ul class="chips" aria-label="Technologies">
+      {p.stack.map((s) => <li class="chip">{s}</li>)}
+    </ul>
+  </header>
+
+  {
+    p.metrics.length > 0 && (
+      <section class="block">
+        <h3 class="h">{isDesign ? 'Design scope' : 'Results'}</h3>
+        <div class="metrics">
+          {p.metrics.map((m) => (
+            <Metric value={m.value} label={m.label} note={m.note} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="block two">
+    <div>
+      <h3 class="h">The problem</h3>
+      <p class="lead">{p.problem}</p>
+    </div>
+    {
+      p.constraints.length > 0 && (
+        <div class="panel">
+          <h4 class="h4 mono">Constraints</h4>
+          <ul class="ticks">
+            {p.constraints.map((c) => (
+              <li>{c}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </section>
+
+  <section class="block">
+    <h3 class="h">{isDesign ? 'What I designed' : 'What I built'}</h3>
+    {(p.flow || p.layers) && <div class="diagram-wrap"><Diagram flow={p.flow} layers={p.layers} /></div>}
+    <ol class="built">
+      {p.built.map((b) => <li>{b}</li>)}
+    </ol>
+  </section>
+
+  {
+    p.decisions.length > 0 && (
+      <section class="block">
+        <h3 class="h">Key decisions</h3>
+        <div class="decisions">
+          {p.decisions.map((d) => (
+            <div class="decision spotlight">
+              <h4>{d.title}</h4>
+              <p>{d.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    (p.boundary || p.next) && (
+      <section class="block two">
+        {p.boundary && (
+          <div class="callout">
+            <h4 class="h4 mono">
+              <Icon name="shield" size={16} /> Safety boundary
+            </h4>
+            <p>{p.boundary}</p>
+          </div>
+        )}
+        {p.next && (
+          <div class="callout callout-next">
+            <h4 class="h4 mono">
+              <Icon name="arrow-up-right" size={16} /> {isDesign ? 'Status' : 'Next'}
+            </h4>
+            <p>{p.next}</p>
+          </div>
+        )}
+      </section>
+    )
+  }
+</article>
+
+<style>
+  .cs {
+    display: grid;
+    gap: 36px;
+  }
+  .cs-head {
+    display: grid;
+    gap: 12px;
+  }
+  .cs-title {
+    font-size: clamp(26px, 4vw, 40px);
+    letter-spacing: -0.03em;
+    max-width: 24ch;
+  }
+  .codename {
+    font-size: 14px;
+    color: var(--accent);
+    margin-top: -4px;
+  }
+  .summary {
+    font-size: clamp(16px, 2vw, 18px);
+    color: var(--muted);
+    max-width: 68ch;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    margin: 6px 0 2px;
+  }
+  .facts div {
+    display: grid;
+    gap: 4px;
+  }
+  .facts dt {
+    font: 500 12px/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 0;
+    font-size: 15px;
+  }
+  .block {
+    display: grid;
+    gap: 16px;
+  }
+  .h {
+    font-size: clamp(19px, 2.4vw, 24px);
+  }
+  .h4 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .metrics {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  }
+  .two {
+    display: grid;
+    gap: 24px;
+  }
+  @media (min-width: 860px) {
+    .two {
+      grid-template-columns: 1.4fr 1fr;
+      align-items: start;
+    }
+  }
+  .lead {
+    font-size: 17px;
+    max-width: 66ch;
+  }
+  .panel {
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .ticks {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .ticks li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 15px;
+  }
+  .ticks li::before {
+    content: '›';
+    position: absolute;
+    left: 2px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+  .diagram-wrap {
+    margin-bottom: 8px;
+  }
+  .built {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+    max-width: 82ch;
+    counter-reset: b;
+  }
+  .built li {
+    position: relative;
+    padding-left: 40px;
+    counter-increment: b;
+    font-size: 15.5px;
+  }
+  .built li::before {
+    content: counter(b, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font: 500 12.5px/1.6 var(--font-mono);
+    color: var(--accent);
+  }
+  .decisions {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+  .decision {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .decision h4 {
+    font-size: 16px;
+  }
+  .decision p {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .callout {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--ok);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .callout .h4 {
+    color: var(--ok);
+  }
+  .callout-next {
+    border-left-color: var(--warn);
+  }
+  .callout-next .h4 {
+    color: var(--warn);
+  }
+</style>

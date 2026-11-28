@@ -1,18 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const routes = [
-  '',
-  'work/',
-  'work/argus-agentic-cyber-defence/',
-  'work/mop-agent-llm-evaluation/',
-  'work/vita-medical-simulation-platform/',
-  'experience/',
-  'research/',
-  'about/',
-  'resume/',
-  'contact/',
-];
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function setTheme(page: Page, theme: 'dark' | 'light') {
   await page.addInitScript((t) => {
@@ -26,29 +15,56 @@ async function setTheme(page: Page, theme: 'dark' | 'light') {
 }
 
 for (const theme of ['dark', 'light'] as const) {
-  for (const route of routes) {
+  for (const route of ['', 'resume/']) {
     test(`${theme} /${route} renders and passes axe`, async ({ page }) => {
       await setTheme(page, theme);
-      // Reduced motion skips scroll-reveal, so axe measures final colours, not mid-fade ones.
+      // Reduced motion skips reveal/typing, so axe measures final colours and text.
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const res = await page.goto(route);
       expect(res?.status()).toBe(200);
       await expect(page.locator('h1')).toHaveCount(1);
 
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze();
+      const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(1);
     });
   }
+
+  test(`${theme} case study dialog opens, passes axe and closes`, async ({ page }) => {
+    await setTheme(page, theme);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('');
+    await page.getByRole('button', { name: 'Air-gapped agentic-AI firewall & autonomous SOC' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Air-gapped agentic-AI firewall & autonomous SOC' });
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(/#project-argus-agentic-cyber-defence$/);
+
+    const results = await new AxeBuilder({ page }).include('dialog[open]').withTags(TAGS).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
 }
 
-test('every internal link resolves', async ({ page, request }) => {
+test('single page has every section', async ({ page }) => {
+  await page.goto('');
+  for (const id of ['about', 'experience', 'projects', 'skills', 'research', 'contact']) {
+    await expect(page.locator(`section#${id}`)).toHaveCount(1);
+  }
+  await expect(page.locator('dialog.cs-dialog')).toHaveCount(12);
+});
+
+test('deep link opens a case study', async ({ page }) => {
+  await page.goto('#project-mop-agent-llm-evaluation');
+  await expect(page.getByRole('dialog', { name: 'LLM evaluation & testing in CI/CD' })).toBeVisible();
+});
+
+test('every internal link and the resume PDF resolve', async ({ page, request }) => {
   const seen = new Set<string>();
-  for (const route of routes) {
+  for (const route of ['', 'resume/']) {
     await page.goto(route);
     const hrefs = await page.$$eval('a[href]', (as) => as.map((a) => (a as HTMLAnchorElement).href));
     for (const href of hrefs) {
@@ -61,28 +77,17 @@ test('every internal link resolves', async ({ page, request }) => {
       expect(res.status(), u.href).toBe(200);
     }
   }
-  expect(seen.size).toBeGreaterThan(20);
+  expect([...seen].some((u) => u.endsWith('/resume.pdf'))).toBe(true);
 });
 
-test('work filter narrows the grid', async ({ page }) => {
-  await page.goto('work/');
+test('project filter narrows the grid', async ({ page }) => {
+  await page.goto('');
   const all = await page.locator('[data-filters]:visible').count();
   await page.getByRole('button', { name: 'AI Security' }).click();
   const filtered = await page.locator('[data-filters]:visible').count();
   expect(filtered).toBeGreaterThan(0);
   expect(filtered).toBeLessThan(all);
   await expect(page.getByRole('button', { name: 'AI Security' })).toHaveAttribute('aria-pressed', 'true');
-});
-
-test('command palette opens and navigates', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'keyboard shortcut is a desktop affordance');
-  await page.goto('');
-  await page.keyboard.press('Control+k');
-  const input = page.getByRole('combobox');
-  await expect(input).toBeVisible();
-  await input.fill('argus');
-  await input.press('Enter');
-  await expect(page).toHaveURL(/argus-agentic-cyber-defence/);
 });
 
 test('theme toggle switches and persists', async ({ page }) => {

@@ -6,7 +6,6 @@ category: Climate & Geo
 tags: [Agentic AI, ML Systems]
 status: measured
 context: Independent
-role: Architecture and core build
 order: 4
 featured: true
 stack: [Delft3D FM / SFINCS, Fourier Neural Operator, TensorRT, CesiumJS, Eclipse Ditto, Kafka, QuestDB, LangGraph, vLLM, Kubernetes]

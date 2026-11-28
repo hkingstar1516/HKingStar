@@ -50,10 +50,5 @@ flow:
       detail: FDA 21 CFR 820 / ISO 13485 write-up
 decisions:
   - title: A stateful chain instead of one big prompt
-    body: Each agent passes accumulated, pruned state forward, so later agents reason over what earlier agents established rather than re-reading 10,000 lines — the idea behind the RASSE 2025 paper.
-  - title: Fine-tune a small model on the domain
-    body: Device vocabulary and failure modes are specific. An 8B model tuned on device documentation and MAUDE reports understands them and runs on local infrastructure.
-  - title: Hybrid retrieval with re-ranking
-    body: Error codes match lexically (BM25) while symptoms match semantically (dense vectors). A cross-encoder re-ranks the merged list before the agents see it.
-boundary: Engineers review every root-cause report before acting on it. The system shortens diagnosis; it does not sign off a device.
+    body: Each agent passes its findings to the next, and the chain carries state forward with redundancy pruning — the method published at RASSE 2025.
 ---

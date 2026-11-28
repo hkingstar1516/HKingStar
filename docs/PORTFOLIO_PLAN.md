@@ -1,6 +1,6 @@
 # Keyur Hirpara — Portfolio Build & Launch Plan
 
-> Status: **Phases 1–5 built on branch `claude/lucid-faraday-w9t3s8`** — all recommended defaults in §11 accepted.
+> Status: **Live at https://hkingstar1516.github.io/HKingStar/portfolio/** as a single page (About, Experience, Projects with case-study pop-ups, Skills, Research, Contact). §4 below describes the earlier multi-page plan.
 > Implementation note: shipped with hand-written token CSS and vanilla TypeScript instead of Tailwind and React islands (smaller JS, no config), and `.md` content instead of MDX (frontmatter carries all structure).
 > Remaining: enable Pages + merge to `main` (Phase 6 launch), assets in §10, Phase 7 growth items.
 > Repo: `hkingstar1516/HKingStar` · Branch: `claude/lucid-faraday-w9t3s8`

@@ -1,31 +1,18 @@
 #!/usr/bin/env node
-// Renders 1200×630 Open Graph images for the home page and every project into
-// public/og/. Run after editing project titles: `npm run og`.
+// Renders the 1200×630 Open Graph image for the site into public/og/default.png.
+// Run after changing the headline: `npm run og`.
 import { chromium } from '@playwright/test';
-import { readdir, readFile, mkdir } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const root = process.cwd();
 const outDir = join(root, 'public', 'og');
-const projectsDir = join(root, 'src', 'content', 'projects');
 const font = (p) => pathToFileURL(join(root, 'node_modules', p)).href;
 const inter = font('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');
 const mono = font('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2');
 
-const STATUS = {
-  ci: ['Running in CI', '#4ade80'],
-  measured: ['Built & measured', '#4ade80'],
-  published: ['Built · Published', '#4ade80'],
-  built: ['Built', '#22d3ee'],
-  core: ['Core built', '#22d3ee'],
-  design: ['System design', '#fbbf24'],
-};
 
-const field = (fm, key) => {
-  const m = fm.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'));
-  return m ? m[1].trim().replace(/^"(.*)"$/, '$1') : '';
-};
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function html({ eyebrow, title, sub, badge }) {
@@ -64,20 +51,8 @@ async function shot(name, data) {
 
 await shot('default', {
   eyebrow: 'Senior Generative AI Engineer',
-  title: 'I build agentic AI systems that hold up in production.',
+  title: 'I design and build agentic AI systems.',
   sub: 'Multi-agent systems · agentic memory · LLM evaluation · sovereign deployment',
 });
-
-for (const file of (await readdir(projectsDir)).filter((f) => f.endsWith('.md'))) {
-  const src = await readFile(join(projectsDir, file), 'utf8');
-  const fm = src.split('---')[1] ?? '';
-  const codename = field(fm, 'codename');
-  await shot(file.replace(/\.md$/, ''), {
-    eyebrow: field(fm, 'category'),
-    title: field(fm, 'title'),
-    sub: codename ? `${codename} · case study` : 'Case study',
-    badge: STATUS[field(fm, 'status')],
-  });
-}
 
 await browser.close();

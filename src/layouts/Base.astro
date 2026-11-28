@@ -6,7 +6,6 @@ import '@fontsource/jetbrains-mono/600.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import CommandPalette from '../components/CommandPalette.astro';
 import { site } from '../data/profile';
 import { withBase } from '../lib/url';
 
@@ -50,7 +49,6 @@ const person = {
     <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title={`${site.name} — projects`} href={withBase('/rss.xml')} />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
 
     <meta property="og:type" content={type} />
@@ -87,7 +85,6 @@ const person = {
       <slot />
     </main>
     <Footer />
-    <CommandPalette />
 
     <script>
       import '../scripts/motion';

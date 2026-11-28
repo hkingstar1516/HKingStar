@@ -8,15 +8,15 @@ export const site = {
   github: 'https://github.com/keyurhirpara',
   description:
     'Senior Generative AI Engineer building production agentic AI: multi-agent systems, agentic memory, LLM evaluation and sovereign, on-prem deployment.',
-  availability: 'Open to senior GenAI and agentic-AI roles',
 } as const;
 
 export const nav = [
-  { href: '/work', label: 'Work' },
-  { href: '/experience', label: 'Experience' },
-  { href: '/research', label: 'Research' },
-  { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/#about', id: 'about', label: 'About' },
+  { href: '/#experience', id: 'experience', label: 'Experience' },
+  { href: '/#projects', id: 'projects', label: 'Projects' },
+  { href: '/#skills', id: 'skills', label: 'Skills' },
+  { href: '/#research', id: 'research', label: 'Research' },
+  { href: '/#contact', id: 'contact', label: 'Contact' },
 ] as const;
 
 export const proof = [

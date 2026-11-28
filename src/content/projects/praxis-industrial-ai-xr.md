@@ -6,7 +6,6 @@ category: Simulation & XR
 tags: [Agentic AI]
 status: design
 context: Independent
-role: Platform architect
 order: 11
 featured: false
 stack: [Unity 6, Unity Sentis, RT-DETR / D-FINE, SAM 2, LangGraph, Langfuse, OPC UA / MQTT, Gaussian splats]

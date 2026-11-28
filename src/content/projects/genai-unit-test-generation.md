@@ -5,7 +5,6 @@ category: Agentic AI
 tags: [LLMOps & Eval]
 status: built
 context: Capgemini
-client: Enterprise engineering teams
 role: Pipeline design and build
 period: Capgemini Engineering
 order: 7
@@ -43,11 +42,4 @@ flow:
       detail: Compile and run
     - step: Optimise
       detail: Failures + retrieved fixes go back to the LLM
-decisions:
-  - title: Parse before prompting
-    body: Tree-sitter gives the LLM exact signatures and types, which sharply reduces hallucinated APIs in generated tests.
-  - title: Retrieve fixes instead of guessing
-    body: Most compiler and runtime errors are known problems. Retrieving real fixes from documentation and Q&A beats asking the model to guess.
-  - title: Trace every stage
-    body: Langfuse traces show which stage loops and why, which keeps cost and debugging under control.
 ---

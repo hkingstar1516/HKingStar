@@ -5,7 +5,7 @@ category: ML Systems
 tags: []
 status: built
 context: Capgemini
-client: Enterprise networking client
+client: Networking client
 role: Model, QoS layer and MLOps
 period: Capgemini Engineering
 order: 8
@@ -43,10 +43,4 @@ flow:
       detail: DSCP marks and dynamic queues
     - step: Monitor
       detail: Drift triggers retraining via MLflow
-decisions:
-  - title: A sequence model, not per-packet rules
-    body: A persona is a pattern over time — which apps are in the foreground and how traffic flows — so a recurrent model over short windows fits better than static thresholds.
-  - title: Retrain on drift
-    body: The app mix on a network changes constantly. Versioned models and drift-triggered retraining keep predictions accurate without manual tuning.
-boundary: Critical apps keep priority without manual network tuning; validated against 50+ client-defined scenarios before rollout.
 ---

@@ -6,7 +6,6 @@ category: Simulation & XR
 tags: [Bio & Health, Agentic AI]
 status: design
 context: Independent
-role: Platform architect
 order: 10
 featured: false
 stack: [Unreal Engine 5, Pulse Physiology Engine, OpenXR / WebXR, Pixel Streaming, LangGraph, Langfuse, vLLM, FHIR / DICOM, OpenUSD]

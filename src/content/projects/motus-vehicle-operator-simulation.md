@@ -6,7 +6,6 @@ category: Simulation & XR
 tags: [Agentic AI]
 status: design
 context: Independent
-role: Platform architect
 order: 12
 featured: false
 stack: [Unreal Engine 5, JSBSim, Project Chrono, PX4, FMI 3.0, CIGI / DIS / HLA, OpenSCENARIO, ROS 2]

@@ -2,7 +2,6 @@
 import type { CollectionEntry } from 'astro:content';
 import StatusBadge from './StatusBadge.astro';
 import Icon from './Icon.astro';
-import { withBase } from '../lib/url';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -21,9 +20,9 @@ const filters = [p.category, ...p.tags].join('|');
     <StatusBadge status={p.status} />
   </div>
   <Heading class="title">
-    <a href={withBase(`/work/${project.id}`)} class="stretched">
+    <button type="button" class="stretched" data-open-cs={project.id} aria-haspopup="dialog">
       {p.title}
-    </a>
+    </button>
   </Heading>
   {p.codename && <p class="codename mono">{p.codename} · {p.context}</p>}
   {!p.codename && <p class="codename mono">{p.context}</p>}
@@ -72,8 +71,13 @@ const filters = [p.category, ...p.tags].join('|');
     line-height: 1.3;
   }
   .stretched {
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--text);
-    text-decoration: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
   .stretched::after {
     content: '';

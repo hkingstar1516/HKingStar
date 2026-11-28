@@ -8,11 +8,11 @@ import { withBase } from '../lib/url';
     <div class="container">
       <p class="eyebrow">404</p>
       <h1>Request held — no route matched.</h1>
-      <p class="muted">The page you asked for doesn’t exist or has moved. Try search (⌘K / Ctrl+K) or start from one of these:</p>
+      <p class="muted">The page you asked for doesn’t exist. Everything is on the home page:</p>
       <div class="ctas">
         <a href={withBase('/')} class="btn btn-primary">Home</a>
-        <a href={withBase('/work')} class="btn">Work</a>
-        <a href={withBase('/contact')} class="btn">Contact</a>
+        <a href={withBase('/#projects')} class="btn">Projects</a>
+        <a href={withBase('/#contact')} class="btn">Contact</a>
       </div>
     </div>
   </section>

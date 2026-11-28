@@ -2,61 +2,98 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import CaseStudy from '../components/CaseStudy.astro';
+import StatusBadge from '../components/StatusBadge.astro';
 import Icon from '../components/Icon.astro';
 import NeuralCanvas from '../components/NeuralCanvas.astro';
-import { site, proof, capabilities, experience, homeStack } from '../data/profile';
+import {
+  site,
+  proof,
+  capabilities,
+  experience,
+  awards,
+  certifications,
+  education,
+  skills,
+  homeStack,
+  CATEGORIES,
+  STATUS,
+  type Status,
+} from '../data/profile';
 import { withBase } from '../lib/url';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const featured = projects.filter((p) => p.data.featured);
-const research = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order).slice(0, 2);
+const built = projects.filter((p) => p.data.status !== 'design');
+const design = projects.filter((p) => p.data.status === 'design');
+const used = new Set(projects.flatMap((p) => [p.data.category, ...p.data.tags]));
+const filters = CATEGORIES.filter((c) => used.has(c));
+const statuses = Object.keys(STATUS) as Status[];
+const research = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
 const job = experience[0];
+const resumePdf = withBase('/resume.pdf');
+
+// Measured numbers taken from the case studies below (hero panel).
+const results: [string, string, string][] = [
+  ['argus', 'recall 91.0%', '3,551 blind attacks · 1× NVIDIA A2'],
+  ['argus', 'false positives 0.00%', '638,682 legitimate requests'],
+  ['mop-agent', 'tests 83 → 672', 'peak CI memory 3.7 GB → ~650 MB'],
+  ['mop-agent', 'full run ~45 → ~6 min', 'per shard · 0 infra errors'],
+  ['med-rca', 'diagnosis 3–4 days → ~10 min', 'published · RASSE 2025'],
+  ['gsa-sip', 'flood sim < 5 min', '10 km² at 10 m · what-if < 2 s'],
+];
 ---
 
 <Base>
-  <!-- Hero -->
-  <section class="hero grid-bg">
+  <!-- ============ HERO ============ -->
+  <section class="hero grid-bg" id="top">
     <div class="aurora" aria-hidden="true"></div>
     <NeuralCanvas />
     <div class="container hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">{site.title} · {site.tagline}</p>
-        <h1 data-split>I build <span class="grad">agentic AI systems</span> that hold up in production.</h1>
+        <h1 data-split>I design and build <span class="grad">agentic AI systems.</span></h1>
         <p class="lede">
-          I’m {site.name}. For 4+ years I’ve designed multi-agent systems, agentic memory and LLM evaluation for
-          automotive, healthcare and telecom clients at Capgemini — and built sovereign AI platforms that run fully
-          on-prem, on a single GPU.
+          {site.name} — 4+ years building multi-agent systems, agentic memory, advanced RAG and LLM evaluation for automotive,
+          healthcare and telecom clients at Capgemini Engineering, plus sovereign AI platforms that run fully on-prem.
         </p>
         <div class="ctas">
-          <a href={withBase('/work')} class="btn btn-primary">View work <Icon name="arrow-right" /></a>
-          <a href={withBase('/resume')} class="btn">Resume <Icon name="file-text" /></a>
+          <a href="#projects" class="btn btn-primary">View projects <Icon name="arrow-right" /></a>
+          <a href={resumePdf} class="btn" download><Icon name="download" /> Resume PDF</a>
+          <a href="#contact" class="btn">Contact</a>
         </div>
-        <p class="availability mono"><span class="pulse" aria-hidden="true"></span>{site.availability} · {site.location}</p>
+        <p class="where mono"><Icon name="pin" size={14} /> {site.location} · Capgemini Engineering</p>
       </div>
 
       <figure class="trace glass" aria-labelledby="trace-cap">
-        <div class="trace-bar" aria-hidden="true"><span></span><span></span><span></span><b class="mono">agent-mesh · live verdicts</b><i class="live mono">● streaming</i></div>
+        <div class="trace-bar" aria-hidden="true">
+          <span></span><span></span><span></span><b class="mono">results.log — measured</b>
+        </div>
         <ol class="trace-body mono" data-trace>
-          <li><span class="k">request</span><span class="v">GET /api/orders?id=1' OR '1'='1</span></li>
-          <li><span class="k">edge</span><span class="v">held — verify before serve</span></li>
-          <li><span class="k">agents</span><span class="v">web-app → api → threat-intel</span></li>
-          <li><span class="k">evidence</span><span class="v">sqli tautology · decoded · corroborated</span></li>
-          <li><span class="k">guard</span><span class="v ok">grounded indicator ✓</span></li>
-          <li><span class="k">verdict</span><span class="v bad">BLOCK · incident MITRE-tagged</span></li>
+          {
+            results.map(([k, v, n]) => (
+              <li>
+                <span class="k">{k}</span>
+                <span class="v" data-type>{v}</span>
+                <span class="n" data-type>{n}</span>
+              </li>
+            ))
+          }
         </ol>
-        <figcaption id="trace-cap" class="mono">Illustrative trace of the air-gapped agentic firewall.</figcaption>
+        <figcaption id="trace-cap" class="mono">Measured results from the projects below. Each case study states its conditions.</figcaption>
       </figure>
     </div>
   </section>
 
-  <!-- Proof -->
+  <!-- ============ PROOF STRIP ============ -->
   <section aria-labelledby="proof-h" class="proof-wrap">
     <h2 id="proof-h" class="visually-hidden">Highlights</h2>
     <ul class="container proof">
       {
         proof.map((p, i) => (
           <li data-reveal style={`--i:${i}`}>
-            <span class="pv mono" data-scramble>{p.value}</span>
+            <span class="pv mono" data-scramble>
+              {p.value}
+            </span>
             <span class="pl">{p.label}</span>
           </li>
         ))
@@ -64,29 +101,150 @@ const job = experience[0];
     </ul>
   </section>
 
-  <!-- Featured work -->
-  <section class="section" aria-labelledby="work-h">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Selected work</p>
-        <h2 id="work-h" data-split-scroll>Systems with measured results</h2>
-        <p>Each case study covers the problem, the architecture, the trade-offs and the numbers — with its real build status.</p>
+  <!-- ============ ABOUT ============ -->
+  <section class="section" id="about" aria-labelledby="about-h">
+    <div class="container two">
+      <div>
+        <div class="section-head">
+          <p class="eyebrow">01 · About</p>
+          <h2 id="about-h" data-split-scroll>Agentic AI, from design to deployment</h2>
+        </div>
+        <div class="prose story">
+          <p>
+            I’m a Senior Generative AI Engineer at Capgemini Engineering in Bengaluru. I build multi-agent systems, agentic
+            memory and advanced RAG pipelines with LangGraph, LangChain and MCP, and fine-tune open-weight models such as Qwen
+            3, Phi 3.5 Vision and Stable Diffusion XL.
+          </p>
+          <p>
+            I take LLM applications to production with automated evaluation in CI/CD (Promptfoo, LLM-as-a-judge), guardrails,
+            observability and vLLM serving on Docker and Kubernetes — plus Rust for automotive embedded platforms. I lead an
+            internal agentic-AI R&D team and its internship programme, and published on stateful agentic reasoning for surgical
+            robotics at RASSE 2025.
+          </p>
+        </div>
       </div>
-      <div class="cards">
-        {featured.map((p, i) => <ProjectCard project={p} index={i} />)}
-      </div>
-      <p class="all-link">
-        <a href={withBase('/work')}>All {projects.length} projects <Icon name="arrow-right" size={16} /></a>
-      </p>
+      <aside class="facts spotlight" aria-label="Quick facts">
+        <dl>
+          <div><dt>Based in</dt><dd>{site.location}</dd></div>
+          <div><dt>Current role</dt><dd>{job.role}, {job.company}</dd></div>
+          <div><dt>Experience</dt><dd>4+ years in Generative AI</dd></div>
+          <div><dt>Education</dt><dd>{education.degree}<br /><span class="muted">{education.school} · {education.grade}</span></dd></div>
+          <div><dt>Certifications</dt><dd>{certifications.join(' · ')}</dd></div>
+        </dl>
+      </aside>
     </div>
   </section>
 
-  <!-- Capabilities -->
-  <section class="section" aria-labelledby="cap-h">
+  <!-- ============ EXPERIENCE ============ -->
+  <section class="section" id="experience" aria-labelledby="exp-h">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow">What I build</p>
-        <h2 id="cap-h" data-split-scroll>From agent design to air-gapped deployment</h2>
+        <p class="eyebrow">02 · Experience</p>
+        <h2 id="exp-h" data-split-scroll>{job.company}</h2>
+        <p>{job.role} · {job.location} · {job.start} – {job.end}</p>
+      </div>
+      <div class="exp-grid">
+        <div class="timeline">
+          <h3 class="sub mono">Client engagements</h3>
+          <ol class="hl">
+            {
+              job.highlights.map((h) => (
+                <li>
+                  <p>{h.text}</p>
+                  <button type="button" class="link-btn mono" data-open-cs={h.slug}>
+                    Case study <Icon name="arrow-right" size={14} />
+                  </button>
+                </li>
+              ))
+            }
+          </ol>
+          <h3 class="sub mono">Research & leadership</h3>
+          <ul class="hl">
+            <li><p>Lead an internal agentic-AI R&D team and run its internship programme.</p></li>
+            <li><p>Explored LangGraph orchestration, MCP servers, agentic RAG and A-MEM; benchmarked LangGraph, CrewAI, AutoGen and AWS Strands.</p></li>
+            <li><p>Built decoder-only transformers from scratch (RoPE, GQA) with pre-training, fine-tuning and INT4 / INT8 QAT on multi-GPU.</p></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="sub mono">Awards & publication</h3>
+          <ul class="awards">
+            {
+              awards.map((a, i) => (
+                <li class="spotlight" data-reveal style={`--i:${i}`}>
+                  <Icon name="award" size={20} />
+                  <div>
+                    <p class="a-title">{a.title}</p>
+                    <p class="muted">{a.detail}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section class="section" id="projects" aria-labelledby="proj-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">03 · Projects</p>
+        <h2 id="proj-h" data-split-scroll>Case studies</h2>
+        <p>Open any card for the full case study — problem, architecture, results and status.</p>
+      </div>
+
+      <div class="toolbar" role="group" aria-label="Filter projects by category">
+        <button type="button" class="filter" aria-pressed="true" data-filter="all">All <span class="count mono">{projects.length}</span></button>
+        {
+          filters.map((f) => (
+            <button type="button" class="filter" aria-pressed="false" data-filter={f}>
+              {f}
+            </button>
+          ))
+        }
+      </div>
+      <p class="visually-hidden" aria-live="polite" id="filter-status"></p>
+
+      <div class="group" data-group>
+        <h3 class="group-h">Built &amp; shipped</h3>
+        <div class="cards">
+          {built.map((p, i) => <ProjectCard project={p} index={i} />)}
+        </div>
+      </div>
+      <div class="group" data-group>
+        <h3 class="group-h">Platform architecture</h3>
+        <p class="group-note muted">Platforms I designed end to end — architecture, components, AI layer and safety boundaries. Not built yet.</p>
+        <div class="cards">
+          {design.map((p, i) => <ProjectCard project={p} index={i} />)}
+        </div>
+      </div>
+      <p class="empty muted" hidden>No projects in this category.</p>
+
+      <aside class="legend" aria-labelledby="legend-h">
+        <h3 id="legend-h" class="legend-h mono">Status legend</h3>
+        <dl>
+          {
+            statuses.map((s) => (
+              <div>
+                <dt>
+                  <StatusBadge status={s} />
+                </dt>
+                <dd>{STATUS[s].meaning}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section class="section" id="skills" aria-labelledby="skills-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">04 · Skills</p>
+        <h2 id="skills-h" data-split-scroll>What I build, and with what</h2>
       </div>
       <ul class="caps">
         {
@@ -101,92 +259,202 @@ const job = experience[0];
           ))
         }
       </ul>
+
+      <div class="stack-rows">
+        {
+          [homeStack.slice(0, 11), homeStack.slice(11)].map((row, r) => (
+            <div class={`marquee stack${r === 1 ? ' reverse' : ''}`}>
+              <ul class="track" aria-label={r === 0 ? 'Core tools' : 'More tools'}>
+                {row.map((s) => (
+                  <li class="chip">{s}</li>
+                ))}
+              </ul>
+              <ul class="track" aria-hidden="true">
+                {row.map((s) => (
+                  <li class="chip">{s}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+
+      <dl class="skills">
+        {
+          skills.map((g) => (
+            <div>
+              <dt class="mono">{g.group}</dt>
+              <dd>
+                <ul class="chips">
+                  {g.items.map((s) => (
+                    <li class="chip">{s}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
     </div>
   </section>
 
-  <!-- Experience + research -->
-  <section class="section" aria-labelledby="exp-h">
-    <div class="container split">
-      <div>
-        <div class="section-head">
-          <p class="eyebrow">Experience</p>
-          <h2 id="exp-h">{job.company}</h2>
-          <p>{job.role} · {job.start} – {job.end}</p>
-        </div>
-        <ul class="highlights">
-          {
-            job.highlights.slice(0, 3).map((h) => (
-              <li>
-                <a href={withBase(`/work/${h.slug}`)}>{h.text}</a>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="all-link"><a href={withBase('/experience')}>Full experience & awards <Icon name="arrow-right" size={16} /></a></p>
-      </div>
-      <div>
-        <div class="section-head">
-          <p class="eyebrow">Research</p>
-          <h2>Published and exploratory work</h2>
-        </div>
-        <ul class="research">
-          {
-            research.map((r) => (
-              <li>
-                <p class="mono r-meta">{r.data.kind}{r.data.venue ? ` · ${r.data.venue}` : ''}</p>
-                <p class="r-title">{r.data.title}</p>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="all-link"><a href={withBase('/research')}>All research <Icon name="arrow-right" size={16} /></a></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Stack -->
-  <section class="section" aria-labelledby="stack-h">
+  <!-- ============ RESEARCH ============ -->
+  <section class="section" id="research" aria-labelledby="res-h">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow">Stack</p>
-        <h2 id="stack-h" data-split-scroll>Tools I use in production</h2>
+        <p class="eyebrow">05 · Research</p>
+        <h2 id="res-h" data-split-scroll>Research & exploration</h2>
       </div>
-      {
-        [homeStack.slice(0, 11), homeStack.slice(11)].map((row, r) => (
-          <div class={`marquee stack${r === 1 ? ' reverse' : ''}`}>
-            <ul class="track" aria-label={r === 0 ? 'Core tools' : 'More tools'}>
-              {row.map((s) => (
-                <li class="chip">{s}</li>
-              ))}
-            </ul>
-            <ul class="track" aria-hidden="true">
-              {row.map((s) => (
-                <li class="chip">{s}</li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
+      <div class="research">
+        {
+          research.map((r, i) => (
+            <article class={`r-item spotlight ${r.data.kind === 'Paper' ? 'paper' : ''}`} data-reveal style={`--i:${i}`}>
+              <p class="r-meta mono">
+                {r.data.kind}
+                {r.data.venue && <> · {r.data.venue}</>}
+              </p>
+              <h3>{r.data.title}</h3>
+              <p class="muted">{r.data.summary}</p>
+              {r.data.points.length > 0 && (
+                <ul class="ticks">
+                  {r.data.points.map((pt) => (
+                    <li>{pt}</li>
+                  ))}
+                </ul>
+              )}
+              <ul class="chips" aria-label="Technologies">
+                {r.data.stack.map((s) => (
+                  <li class="chip">{s}</li>
+                ))}
+              </ul>
+              {(r.data.link || r.data.related) && (
+                <div class="r-links">
+                  {r.data.link && (
+                    <a href={r.data.link} rel="noopener" target="_blank">
+                      Read the paper <Icon name="arrow-up-right" size={16} />
+                    </a>
+                  )}
+                  {r.data.related && (
+                    <button type="button" class="link-btn mono" data-open-cs={r.data.related}>
+                      Related case study <Icon name="arrow-right" size={14} />
+                    </button>
+                  )}
+                </div>
+              )}
+            </article>
+          ))
+        }
+      </div>
     </div>
   </section>
 
-  <!-- Contact CTA -->
-  <section class="section" aria-labelledby="cta-h">
+  <!-- ============ CONTACT ============ -->
+  <section class="section" id="contact" aria-labelledby="contact-h">
     <div class="container">
       <div class="cta grid-bg">
-        <h2 id="cta-h" data-split-scroll>Building something with agents, RAG or local LLMs?</h2>
-        <p class="muted">I’m happy to talk about senior roles and serious problems.</p>
+        <p class="eyebrow">06 · Contact</p>
+        <h2 id="contact-h" data-split-scroll>Get in touch</h2>
+        <a href={`mailto:${site.email}`} class="email mono">{site.email}</a>
         <div class="ctas">
-          <a href={`mailto:${site.email}`} class="btn btn-primary"><Icon name="mail" /> Email me</a>
+          <a href={`mailto:${site.email}`} class="btn btn-primary"><Icon name="mail" /> Email</a>
+          <button type="button" class="btn" id="copy-email" data-email={site.email}><Icon name="copy" /> Copy address</button>
           <a href={site.linkedin} class="btn" rel="noopener" target="_blank"><Icon name="linkedin" /> LinkedIn</a>
           <a href={site.github} class="btn" rel="noopener" target="_blank"><Icon name="github" /> GitHub</a>
+          <a href={resumePdf} class="btn" download><Icon name="download" /> Resume PDF</a>
         </div>
+        <p class="copy-status mono" role="status" aria-live="polite"></p>
       </div>
     </div>
   </section>
+
+  <!-- ============ CASE STUDY DIALOGS ============ -->
+  {
+    projects.map((p) => (
+      <dialog class="cs-dialog" id={`cs-${p.id}`} aria-labelledby={`cs-${p.id}-title`}>
+        <div class="cs-bar">
+          <span class="mono">case study · {p.data.codename ?? p.data.category}</span>
+          <button type="button" class="close-btn" data-close aria-label="Close case study">
+            <Icon name="x" size={20} />
+          </button>
+        </div>
+        <div class="cs-body" tabindex="0" role="region" aria-label={`${p.data.title} — case study`}>
+          <CaseStudy project={p} />
+        </div>
+      </dialog>
+    ))
+  }
 </Base>
 
+<script>
+  /* ---- Project filter ---- */
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'));
+  const empty = document.querySelector<HTMLElement>('.empty');
+  const status = document.getElementById('filter-status');
+  function applyFilter(filter: string) {
+    let shown = 0;
+    groups.forEach((g) => {
+      let inGroup = 0;
+      g.querySelectorAll<HTMLElement>('[data-filters]').forEach((card) => {
+        const match = filter === 'all' || (card.dataset.filters ?? '').split('|').includes(filter);
+        card.hidden = !match;
+        if (match) {
+          inGroup++;
+          card.classList.add('is-visible');
+        }
+      });
+      g.hidden = inGroup === 0;
+      shown += inGroup;
+    });
+    if (empty) empty.hidden = shown > 0;
+    if (status) status.textContent = `${shown} project${shown === 1 ? '' : 's'} shown`;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => applyFilter(b.dataset.filter ?? 'all')));
+
+  /* ---- Case study dialogs (deep-linkable as #project-<id>) ---- */
+  let opener: HTMLElement | null = null;
+  function openCs(id: string, trigger?: HTMLElement | null) {
+    const dlg = document.getElementById(`cs-${id}`) as HTMLDialogElement | null;
+    if (!dlg) return;
+    opener = trigger ?? null;
+    if (!dlg.open) dlg.showModal();
+    dlg.querySelector<HTMLElement>('.cs-body')?.scrollTo(0, 0);
+    history.replaceState(null, '', `#project-${id}`);
+  }
+  document.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest<HTMLElement>('[data-open-cs]');
+    if (t) openCs(t.dataset.openCs ?? '', t);
+  });
+  document.querySelectorAll<HTMLDialogElement>('.cs-dialog').forEach((dlg) => {
+    dlg.querySelector('[data-close]')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    dlg.addEventListener('close', () => {
+      if (location.hash.startsWith('#project-')) history.replaceState(null, '', location.pathname + '#projects');
+      opener?.focus();
+    });
+  });
+  const m = location.hash.match(/^#project-(.+)$/);
+  if (m) openCs(m[1]);
+
+  /* ---- Copy email ---- */
+  const copyBtn = document.getElementById('copy-email');
+  const copyStatus = document.querySelector<HTMLElement>('.copy-status');
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.dataset.email ?? '';
+    try {
+      await navigator.clipboard.writeText(email);
+      if (copyStatus) copyStatus.textContent = 'Copied to clipboard.';
+    } catch {
+      if (copyStatus) copyStatus.textContent = `Copy failed — the address is ${email}`;
+    }
+  });
+</script>
+
 <style>
+  /* ---------- Hero ---------- */
   .hero {
     position: relative;
     overflow: hidden;
@@ -200,21 +468,22 @@ const job = experience[0];
     padding-block: 72px 64px;
     align-items: center;
   }
-  @media (min-width: 980px) {
+  @media (min-width: 1000px) {
     .hero-grid {
-      grid-template-columns: 1.15fr 0.85fr;
-      padding-block: 104px 96px;
+      grid-template-columns: 1.1fr 0.9fr;
+      padding-block: 112px 104px;
+      min-height: calc(100dvh - 65px);
     }
   }
   .hero-copy {
     display: grid;
-    gap: 20px;
+    gap: 22px;
   }
   h1 {
-    font-size: clamp(36px, 6vw, 60px);
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-    max-width: 17ch;
+    font-size: clamp(38px, 6.4vw, 68px);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    max-width: 14ch;
   }
   .lede {
     font-size: clamp(17px, 2vw, 19px);
@@ -226,74 +495,29 @@ const job = experience[0];
     flex-wrap: wrap;
     gap: 10px;
   }
-  .availability {
+  .where {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     font-size: 13px;
     color: var(--muted);
   }
-  .pulse {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 0 0 var(--ok);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .pulse {
-      animation: pulse 2.4s ease-out infinite;
-    }
-  }
-  @keyframes pulse {
-    0% {
-      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent);
-    }
-    70% {
-      box-shadow: 0 0 0 8px transparent;
-    }
-    100% {
-      box-shadow: 0 0 0 0 transparent;
-    }
-  }
 
-  /* Trace card */
+  /* ---------- Results panel ---------- */
   .trace {
     margin: 0;
     border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border-strong));
-    border-radius: 12px;
+    border-radius: 14px;
     box-shadow:
       var(--shadow),
-      0 0 60px -20px color-mix(in srgb, var(--accent) 45%, transparent);
+      0 0 70px -24px color-mix(in srgb, var(--accent) 50%, transparent);
     overflow: hidden;
-  }
-  .trace-body {
-    min-height: 228px;
-  }
-  .live {
-    margin-left: auto;
-    font-size: 11px;
-    font-style: normal;
-    color: var(--ok);
-  }
-  .trace-body :global(.v) {
-    overflow-wrap: anywhere;
-  }
-  .trace-body :global(.ok) {
-    color: var(--ok);
-  }
-  .trace-body :global(.bad) {
-    color: var(--warn);
-    font-weight: 600;
-  }
-  .trace-body :global(.k) {
-    color: var(--muted);
   }
   .trace-bar {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 10px 14px;
+    padding: 11px 16px;
     border-bottom: 1px solid var(--border);
   }
   .trace-bar span {
@@ -311,41 +535,37 @@ const job = experience[0];
   .trace-body {
     list-style: none;
     display: grid;
-    gap: 8px;
-    padding: 18px;
-    font-size: 13px;
+    gap: 12px;
+    padding: 20px;
+    font-size: 13.5px;
+    min-height: 318px;
   }
-  .trace-body :global(li) {
+  .trace-body li {
     display: grid;
-    grid-template-columns: 76px auto 1fr;
-    gap: 0 12px;
-    align-items: baseline;
-  }
-  .trace-body :global(.caret) {
-    justify-self: start;
-    margin-left: -10px;
+    grid-template-columns: 84px 1fr;
+    column-gap: 12px;
   }
   .k {
-    color: var(--muted);
+    color: var(--accent);
+    grid-row: span 2;
   }
   .v {
-    overflow-wrap: anywhere;
-  }
-  .ok {
-    color: var(--ok);
-  }
-  .bad {
-    color: var(--warn);
+    color: var(--text);
     font-weight: 600;
   }
+  .n {
+    grid-column: 2;
+    font-size: 12px;
+    color: var(--muted);
+  }
   .trace figcaption {
-    padding: 10px 18px 14px;
+    padding: 11px 20px 14px;
     font-size: 11.5px;
     color: var(--muted);
     border-top: 1px dashed var(--border);
   }
 
-  /* Proof strip */
+  /* ---------- Proof ---------- */
   .proof-wrap {
     border-bottom: 1px solid var(--border);
     background: var(--surface);
@@ -359,7 +579,7 @@ const job = experience[0];
     display: grid;
     gap: 6px;
     align-content: start;
-    padding: 24px 18px;
+    padding: 26px 18px;
     border-left: 1px solid var(--border);
   }
   .proof li:first-child {
@@ -387,40 +607,252 @@ const job = experience[0];
     color: var(--muted);
   }
 
-  /* Cards */
-  /* Four featured cards: 2 × 2 on desktop, one column on phones — no orphan card. */
-  .cards {
+  /* ---------- Shared ---------- */
+  .two {
     display: grid;
-    gap: 18px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 40px;
   }
-  .all-link {
-    margin-top: 24px;
+  @media (min-width: 920px) {
+    .two {
+      grid-template-columns: 1.5fr 1fr;
+      align-items: start;
+    }
   }
-  .all-link a {
+  .story {
+    font-size: 17.5px;
+  }
+  .facts {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .facts dl {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+  }
+  .facts dt {
+    font: 500 12px/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .facts dd {
+    margin: 0;
+    font-size: 15.5px;
+  }
+  .sub {
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 8px 0 14px;
+  }
+  .ticks {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .ticks li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 15px;
+  }
+  .ticks li::before {
+    content: '›';
+    position: absolute;
+    left: 2px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+  .link-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    font-weight: 500;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .link-btn:hover {
+    text-decoration: underline;
   }
 
-  /* Capabilities */
+  /* ---------- Experience ---------- */
+  .exp-grid {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 980px) {
+    .exp-grid {
+      grid-template-columns: 1.5fr 1fr;
+    }
+  }
+  .timeline {
+    padding-left: 22px;
+    border-left: 1px solid var(--border-strong);
+  }
+  .hl {
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .hl li {
+    position: relative;
+  }
+  .hl li::before {
+    content: '';
+    position: absolute;
+    left: -27px;
+    top: 0.6em;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+  .awards {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+  .awards li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--accent);
+  }
+  .awards p {
+    color: var(--text);
+  }
+  .awards .muted {
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+  .a-title {
+    font-weight: 600;
+  }
+
+  /* ---------- Projects ---------- */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--muted);
+    font: 500 14.5px var(--font-sans);
+    cursor: pointer;
+    transition:
+      color 0.15s var(--ease),
+      border-color 0.15s var(--ease),
+      background-color 0.15s var(--ease);
+  }
+  .filter:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .filter[aria-pressed='true'] {
+    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .count {
+    font-size: 12px;
+  }
+  .group + .group {
+    margin-top: 52px;
+  }
+  .group-h {
+    font-size: 21px;
+    margin-bottom: 8px;
+  }
+  .group-note {
+    margin-bottom: 18px;
+    max-width: 70ch;
+  }
+  .group-h + .cards {
+    margin-top: 18px;
+  }
+  .cards {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+  .cards :global([hidden]) {
+    display: none;
+  }
+  .legend {
+    margin-top: 56px;
+    padding: 22px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+  }
+  .legend-h {
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .legend dl {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+  }
+  .legend dl div {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .legend dd {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  @media (max-width: 560px) {
+    .legend dl div {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+
+  /* ---------- Skills ---------- */
   .caps {
     list-style: none;
     display: grid;
-    gap: 1px;
+    gap: 14px;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
   }
   .cap {
     display: grid;
     gap: 10px;
     align-content: start;
-    padding: 26px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     background: var(--card);
   }
   .cap-icon {
@@ -439,72 +871,89 @@ const job = experience[0];
     color: var(--muted);
     font-size: 15.5px;
   }
-
-  /* Experience / research split */
-  .split {
-    display: grid;
-    gap: 48px;
+  .stack-rows {
+    margin: 40px 0;
   }
-  @media (min-width: 900px) {
-    .split {
-      grid-template-columns: 1.2fr 1fr;
-    }
-  }
-  .highlights {
-    list-style: none;
-    display: grid;
-    gap: 12px;
-  }
-  .highlights li {
-    padding-left: 18px;
-    position: relative;
-  }
-  .highlights li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.75em;
-    width: 8px;
-    height: 1px;
-    background: var(--accent);
-  }
-  .highlights a {
-    color: var(--text);
-    text-decoration-color: var(--border-strong);
-  }
-  .highlights a:hover {
-    text-decoration-color: var(--accent);
-  }
-  .research {
-    list-style: none;
-    display: grid;
-    gap: 14px;
-  }
-  .research li {
-    padding: 18px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
-  }
-  .r-meta {
-    font-size: 12px;
-    color: var(--accent);
-    margin-bottom: 6px;
-  }
-  .r-title {
-    font-weight: 600;
-    line-height: 1.4;
-  }
-
   .stack :global(.chip) {
     font-size: 13.5px;
     padding: 6px 12px;
     white-space: nowrap;
   }
+  .skills {
+    display: grid;
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+  .skills div {
+    display: grid;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  @media (min-width: 760px) {
+    .skills div {
+      grid-template-columns: 220px 1fr;
+      align-items: center;
+    }
+  }
+  .skills dt {
+    font-size: 13px;
+    color: var(--accent);
+  }
+  .skills dd {
+    margin: 0;
+  }
 
+  /* ---------- Research ---------- */
+  .research {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  }
+  .r-item {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .paper {
+    grid-column: 1 / -1;
+    border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+    background:
+      linear-gradient(180deg, var(--accent-soft), transparent 60%),
+      var(--card);
+  }
+  .r-meta {
+    font-size: 12.5px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .r-item h3 {
+    font-size: clamp(18px, 2.2vw, 22px);
+    line-height: 1.3;
+    max-width: 56ch;
+  }
+  .r-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .r-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 500;
+  }
+
+  /* ---------- Contact ---------- */
   .cta {
     display: grid;
-    gap: 14px;
+    gap: 16px;
     justify-items: start;
     padding: clamp(28px, 5vw, 56px);
     border: 1px solid var(--border-strong);
@@ -512,7 +961,99 @@ const job = experience[0];
     background-color: var(--card);
   }
   .cta h2 {
-    font-size: clamp(24px, 3.4vw, 34px);
-    max-width: 24ch;
+    font-size: clamp(28px, 4vw, 40px);
+  }
+  .email {
+    font-size: clamp(18px, 3vw, 28px);
+    font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+  .email:hover {
+    color: var(--accent);
+  }
+  .copy-status {
+    min-height: 1.4em;
+    font-size: 13px;
+    color: var(--ok);
+  }
+
+  /* ---------- Case study dialog ---------- */
+  .cs-dialog {
+    width: min(1040px, calc(100vw - 32px));
+    max-width: none;
+    height: min(92dvh, 1100px);
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+  }
+  .cs-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .cs-dialog::backdrop {
+    background: rgba(2, 6, 23, 0.65);
+    backdrop-filter: blur(4px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cs-dialog[open] {
+      animation: dlg-in 0.28s var(--ease);
+    }
+  }
+  @keyframes dlg-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+  }
+  .cs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px 8px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--muted);
+    background: var(--surface);
+  }
+  .close-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .close-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .cs-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: clamp(20px, 4vw, 44px);
+    overscroll-behavior: contain;
+  }
+  @media (max-width: 640px) {
+    .cs-dialog {
+      width: 100vw;
+      height: 100dvh;
+      border-radius: 0;
+      border: 0;
+    }
+  }
+  :global(html:has(.cs-dialog[open])) {
+    overflow: hidden;
   }
 </style>

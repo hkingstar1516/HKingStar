@@ -19,7 +19,7 @@ const projects = defineCollection({
     status: z.enum(['ci', 'measured', 'published', 'built', 'core', 'design']),
     context: z.enum(['Capgemini', 'Independent']),
     client: z.string().optional(),
-    role: z.string(),
+    role: z.string().optional(),
     period: z.string().optional(),
     order: z.number(),
     featured: z.boolean().default(false),

@@ -6,8 +6,8 @@ category: LLMOps & Eval
 tags: [Agentic AI]
 status: ci
 context: Capgemini
-client: Tier-1 telecom client
-role: Owner of the test framework and CI pipeline
+client: Telecom client
+role: Test framework and CI pipeline
 period: Capgemini Engineering
 order: 2
 featured: true
@@ -58,6 +58,6 @@ decisions:
     body: Caching makes reruns fast, but a cached timeout or truncated answer would hide a real regression. The cache stores only complete, successful responses.
   - title: Change-aware runs
     body: Code-only pushes skip AI tests and prompt changes run only the affected suites, so the full suite stays affordable on every push.
-boundary: Tests run at temperature 0 with retries and a 2% error tolerance, and the judge’s reason is always shown beside its verdict so a person can overrule it.
-next: Presented to leadership as the pattern for testing other agentic assistants the same way.
+boundary: Tests run at temperature 0 with retries and a 2% error tolerance, and every verdict is reported with its reason in the merge request.
+next: Presented the proof of concept to leadership for adoption.
 ---

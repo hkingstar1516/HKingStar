@@ -26,7 +26,6 @@ problem: Drivers keep adjusting temperature, fan speed, vents and windows by han
 constraints:
   - Runs on a Qualcomm Snapdragon SA8255P automotive platform
   - Safety limits must hold no matter what a model says
-  - Must keep working with a local model when the car is offline
 built:
   - Four LLM agents — Memory, Blower, Ventilation and Window — that coordinate to choose one cabin action for the driver and the conditions.
   - A-MEM as the reasoning backbone — each interaction is stored as a structured note, linked to related notes and updated over time (Zettelkasten-style), so agents recall connected context such as health profile, comfort preferences and weather and time patterns instead of isolated records.
@@ -46,12 +45,5 @@ flow:
       detail: Deterministic hook enforces safety limits
     - step: Act & learn
       detail: Rust layer applies it; the outcome is written back to memory
-decisions:
-  - title: Linked memory, not a preference table
-    body: Comfort depends on context — time, weather, health. Linked notes let agents recall what worked last time in similar conditions, and memories evolve instead of being overwritten.
-  - title: A deterministic last line of defence
-    body: An LLM is never the final check on a cabin setting. The verification hook is plain code and rejects out-of-range actions before they reach the vehicle.
-  - title: Rust at the edge, Python for orchestration
-    body: Rust gives predictable latency and memory safety on the automotive SoC; Python keeps agent orchestration fast to iterate.
 boundary: Agents propose; deterministic limits decide what reaches the vehicle.
 ---

@@ -24,70 +24,43 @@ document.addEventListener('pointermove', (e) => {
   });
 });
 
-/* ---------- Streaming agent trace (hero) ---------- */
-type Line = [key: string, value: string, tone?: 'ok' | 'bad'];
-const scenarios: Line[][] = [
-  [
-    ['request', "GET /api/orders?id=1' OR '1'='1"],
-    ['edge', 'held — verify before serve'],
-    ['agents', 'web-app → api → threat-intel'],
-    ['evidence', 'sqli tautology · decoded · corroborated'],
-    ['guard', 'grounded indicator ✓', 'ok'],
-    ['verdict', 'BLOCK · incident MITRE-tagged', 'bad'],
-  ],
-  [
-    ['request', 'POST /v1/chat “ignore previous instructions…”'],
-    ['edge', 'held — verify before serve'],
-    ['agents', 'llm-app → tool-guard → identity'],
-    ['evidence', 'prompt injection · tool call denied'],
-    ['guard', 'grounded indicator ✓', 'ok'],
-    ['verdict', 'BLOCK · tool injection stopped', 'bad'],
-  ],
-  [
-    ['request', 'GET /api/orders?id=1042'],
-    ['edge', 'fast lane — known-benign shape'],
-    ['agents', 'web-app → api'],
-    ['evidence', 'no grounded indicator'],
-    ['guard', 'downgrade → benign', 'ok'],
-    ['verdict', 'SERVE · 0 false positives', 'ok'],
-  ],
-];
-
+/* ---------- Results panel: type the real lines once, like a model streaming tokens ---------- */
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function streamTrace(list: HTMLElement) {
-  let i = 0;
-  for (;;) {
-    const lines = scenarios[i % scenarios.length];
-    list.replaceChildren();
-    for (const [k, v, tone] of lines) {
-      const li = document.createElement('li');
-      const ks = document.createElement('span');
-      ks.className = 'k';
-      ks.textContent = k;
-      const vs = document.createElement('span');
-      vs.className = `v${tone ? ` ${tone}` : ''}`;
-      const caret = document.createElement('span');
-      caret.className = 'caret';
-      li.append(ks, vs, caret);
-      list.append(li);
-      // Emit "tokens" of 1–4 characters, like an LLM stream.
-      let pos = 0;
-      while (pos < v.length) {
-        pos = Math.min(v.length, pos + 1 + ((Math.random() * 4) | 0));
-        vs.textContent = v.slice(0, pos);
-        await wait(22 + Math.random() * 40);
-      }
-      caret.remove();
-      await wait(180);
+async function streamOnce(list: HTMLElement) {
+  const parts = Array.from(list.querySelectorAll<HTMLElement>('[data-type]'));
+  const texts = parts.map((p) => p.textContent ?? '');
+  parts.forEach((p) => (p.textContent = ''));
+  list.classList.add('streaming');
+  for (let i = 0; i < parts.length; i++) {
+    const el = parts[i];
+    const text = texts[i];
+    const caret = document.createElement('span');
+    caret.className = 'caret';
+    const typed = document.createTextNode('');
+    el.replaceChildren(typed, caret);
+    let pos = 0;
+    while (pos < text.length) {
+      pos = Math.min(text.length, pos + 1 + ((Math.random() * 3) | 0));
+      typed.data = text.slice(0, pos);
+      await wait(14 + Math.random() * 26);
     }
-    await wait(3200);
-    i++;
+    caret.remove();
+    await wait(60);
   }
 }
 
 const trace = document.querySelector<HTMLElement>('[data-trace]');
-if (trace && !reduce) void streamTrace(trace);
+if (trace && !reduce) {
+  // Start when the panel is on screen; the full text is already in the HTML for no-JS and screen readers.
+  const io = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) {
+      io.disconnect();
+      void streamOnce(trace);
+    }
+  });
+  io.observe(trace);
+}
 
 /* ---------- GSAP text motion ---------- */
 if (!reduce) {
