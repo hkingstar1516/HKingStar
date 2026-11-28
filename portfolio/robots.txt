@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hkingstar1516.github.io/HKingStar/portfolio/sitemap-index.xml
