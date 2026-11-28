@@ -129,3 +129,25 @@ test('hero ask bar opens the panel with an answer', async ({ page }) => {
   await page.getByRole('button', { name: 'Ask', exact: true }).click();
   await expect(page.locator('#ask .msg.bot h3').last()).toHaveText('Contact');
 });
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`${theme} system design tabs switch and pass axe`, async ({ page }) => {
+    await setTheme(page, theme);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('#project-argus-agentic-cyber-defence');
+    const dlg = page.getByRole('dialog', { name: /ARGUS/ });
+    await expect(dlg).toBeVisible();
+    const tablist = dlg.getByRole('tablist', { name: 'System design views' });
+    await expect(tablist.getByRole('tab')).toHaveCount(6);
+    await tablist.getByRole('tab', { name: 'Workflow' }).click();
+    await expect(dlg.getByRole('tabpanel', { name: 'Workflow' })).toBeVisible();
+    await expect(dlg.getByText('A novel web attack, held and judged')).toBeVisible();
+    await tablist.getByRole('tab', { name: 'Workflow' }).press('ArrowRight');
+    await expect(dlg.getByRole('tabpanel', { name: 'Pipelines' })).toBeVisible();
+    for (const name of ['Data', 'Tools', 'Models', 'Agents']) {
+      await tablist.getByRole('tab', { name }).click();
+      const results = await new AxeBuilder({ page }).include('dialog[open]').withTags(TAGS).analyze();
+      expect(results.violations.map((v) => `${name} ${v.id}: ${v.nodes.length}`)).toEqual([]);
+    }
+  });
+}

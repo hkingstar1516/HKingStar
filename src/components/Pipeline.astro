@@ -1,0 +1,155 @@
+---
+// A pipeline as a horizontal track of stages with a light pulse running along
+// the rail and each stage lighting up in turn. Scrolls sideways on narrow screens.
+import type { Step } from '../data/design';
+interface Props {
+  title: string;
+  caption?: string;
+  steps: Step[];
+}
+const { title, caption, steps } = Astro.props;
+const n = steps.length;
+---
+
+<figure class="pl" style={`--n:${n}`}>
+  <figcaption>
+    <span class="ttl">{title}</span>
+    {caption && <span class="cap">{caption}</span>}
+  </figcaption>
+  <div class="track" tabindex="0" role="region" aria-label={`${title} — scrollable`} data-lenis-prevent>
+    <div class="inner">
+      <span class="rail" aria-hidden="true"></span>
+      <ol class="nodes">
+        {
+          steps.map((s, i) => (
+            <li class="node" style={`--i:${i}`}>
+              <span class="idx mono">{String(i + 1).padStart(2, '0')}</span>
+              <span class="step">{s.step}</span>
+              <span class="detail">{s.detail}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .pl {
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  figcaption {
+    display: grid;
+    gap: 4px;
+  }
+  .ttl {
+    font-weight: 650;
+    font-size: 16px;
+  }
+  .cap {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .track {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 8px 2px 14px;
+    scrollbar-width: thin;
+  }
+  .inner {
+    position: relative;
+    min-width: max-content;
+  }
+  .rail {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background:
+      linear-gradient(90deg, transparent, var(--accent), var(--accent-3), transparent) 0 0 / 22% 100% no-repeat,
+      color-mix(in srgb, var(--accent) 30%, var(--border-strong));
+  }
+  .nodes {
+    position: relative;
+    list-style: none;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(150px, 180px);
+    gap: 14px;
+  }
+  .node {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 0 2px;
+  }
+  .idx {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-left: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    background: var(--glass-strong);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+  .step {
+    font-weight: 600;
+    font-size: 14.5px;
+    margin-top: 4px;
+  }
+  .detail {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rail {
+      animation: rail calc(var(--n) * 0.55s) linear infinite;
+    }
+    .idx {
+      animation: idx-on calc(var(--n) * 0.55s) linear infinite;
+      animation-delay: calc(var(--i) * 0.55s);
+    }
+  }
+  @keyframes rail {
+    from {
+      background-position:
+        -30% 0,
+        0 0;
+    }
+    to {
+      background-position:
+        130% 0,
+        0 0;
+    }
+  }
+  @keyframes idx-on {
+    0%,
+    100% {
+      background: var(--glass-strong);
+      color: var(--accent);
+      box-shadow: none;
+    }
+    3%,
+    12% {
+      background: var(--accent);
+      color: var(--bg);
+      box-shadow: 0 0 18px -2px var(--accent);
+    }
+    18% {
+      background: var(--glass-strong);
+      color: var(--accent);
+      box-shadow: none;
+    }
+  }
+</style>

@@ -6,6 +6,7 @@ import Metric from './Metric.astro';
 import Diagram from './Diagram.astro';
 import Icon from './Icon.astro';
 import ProjectArt from './ProjectArt.astro';
+import SystemDesign from './SystemDesign.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -87,6 +88,8 @@ const tid = `cs-${project.id}-title`;
       {p.built.map((b) => <li>{b}</li>)}
     </ol>
   </section>
+
+  <SystemDesign slug={project.id} />
 
   {
     p.decisions.length > 0 && (

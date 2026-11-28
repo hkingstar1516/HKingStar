@@ -1,0 +1,270 @@
+---
+// Multi-agent structure: orchestrator → bus → agent teams. Signals travel down
+// to each team in turn. Pure HTML/CSS; motion off under reduced motion.
+import type { Design } from '../data/design';
+interface Props {
+  agents: NonNullable<Design['agents']>;
+}
+const { agents } = Astro.props;
+const n = agents.groups.length;
+---
+
+<figure class="amap" style={`--n:${n}`}>
+  <div class="orch">
+    <span class="orb" aria-hidden="true"></span>
+    <span class="o-text">
+      <strong>{agents.orchestrator.name}</strong>
+      <span class="o-role">{agents.orchestrator.role}</span>
+    </span>
+  </div>
+  <div class="bus" aria-hidden="true"><span class="flow"></span></div>
+  <ul class="groups">
+    {
+      agents.groups.map((g, i) => (
+        <li class="grp" style={`--i:${i}`}>
+          <span class="stem" aria-hidden="true">
+            <span class="sig" />
+          </span>
+          <p class="gname">{g.name}</p>
+          <p class="grole">{g.role}</p>
+          {g.members.length > 0 && (
+            <ul class="members">
+              {g.members.map((m) => (
+                <li class={m.includes('(planned)') ? 'planned' : ''}>{m}</li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+  <figcaption>{agents.caption}</figcaption>
+</figure>
+
+<style>
+  .amap {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+  }
+  .orch {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 560px;
+    padding: 14px 20px;
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--glass-border));
+    border-radius: 18px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 0 40px -12px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .orb {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: conic-gradient(from 200deg, var(--accent), var(--accent-3), var(--accent));
+    box-shadow: 0 0 22px -2px var(--accent);
+  }
+  .o-text {
+    display: grid;
+    gap: 2px;
+    text-align: left;
+  }
+  .o-text strong {
+    font-size: 16px;
+  }
+  .o-role {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .bus {
+    position: relative;
+    width: calc(100% - 100% / var(--n));
+    height: 26px;
+    border-left: 1px solid transparent;
+  }
+  .bus::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: 14px;
+    width: 1.5px;
+    background: var(--accent);
+  }
+  .bus::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 13px;
+    height: 1.5px;
+    background: color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+  }
+  .flow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 12px;
+    height: 3.5px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent-3), transparent) 0 0 / 30% 100% no-repeat;
+    z-index: 1;
+  }
+  .groups {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+  .grp {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 16px 14px;
+    margin-top: 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition:
+      border-color 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+  .grp:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+  .stem {
+    position: absolute;
+    left: 50%;
+    top: -13px;
+    width: 1.5px;
+    height: 12px;
+    background: color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+  }
+  .sig {
+    position: absolute;
+    left: -3px;
+    top: -2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+  }
+  .gname {
+    font-weight: 650;
+    font-size: 15px;
+  }
+  .grole {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .members {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+  }
+  .members li {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    font: 500 11.5px/1.6 var(--font-mono);
+  }
+  .members li.planned {
+    border-style: dashed;
+    color: var(--muted);
+  }
+  figcaption {
+    margin-top: 14px;
+    font: 500 12.5px/1.5 var(--font-mono);
+    color: var(--muted);
+    text-align: center;
+    max-width: 80ch;
+  }
+  @media (max-width: 900px) {
+    .groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bus::after,
+    .flow {
+      display: none;
+    }
+    .bus {
+      width: 2px;
+    }
+  }
+  @media (max-width: 520px) {
+    .groups {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flow {
+      animation: bus-flow 2.8s linear infinite;
+    }
+    .sig {
+      animation: drop calc(var(--n) * 0.7s) ease-in infinite;
+      animation-delay: calc(var(--i) * 0.7s);
+    }
+    .grp {
+      animation: grp-glow calc(var(--n) * 0.7s) ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.7s + 0.35s);
+    }
+    .orb {
+      animation: orb-pulse 2.4s ease-in-out infinite;
+    }
+  }
+  @keyframes bus-flow {
+    from {
+      background-position: -40% 0;
+    }
+    to {
+      background-position: 140% 0;
+    }
+  }
+  @keyframes drop {
+    0% {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    6% {
+      opacity: 1;
+    }
+    14% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes grp-glow {
+    0%,
+    18%,
+    100% {
+      box-shadow: none;
+    }
+    6% {
+      box-shadow: 0 0 0 1px var(--accent), 0 0 30px -10px var(--accent);
+    }
+  }
+  @keyframes orb-pulse {
+    50% {
+      transform: scale(1.08);
+      box-shadow: 0 0 34px 2px var(--accent);
+    }
+  }
+</style>
