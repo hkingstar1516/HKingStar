@@ -6,23 +6,23 @@ import { withBase } from '../lib/url';
 
 const independent = [
   {
-    name: 'ARGUS — air-gapped agentic-AI firewall & autonomous SOC',
+    name: 'ARGUS — Autonomous Agentic-AI Cyber-Defence Platform',
     text: 'Solo build. 26-agent LangGraph mesh on local Qwen3-8B (vLLM), 15 MCP tool servers, deterministic zero-false-positive guards. Measured on one NVIDIA A2: 91.0% recall over 3,551 blind attacks, 0.00% false positives over 638,682 legitimate requests.',
   },
   {
-    name: 'GSA-SIP — climate & geo-intelligence digital twin',
+    name: 'GSA-SIP — Sovereign Climate & Geo-Intelligence Platform',
     text: 'GPU flood, wildfire, seismic, cyclone, drought, heat and sea-level models; FNO surrogate (50,000 SFINCS runs) for < 2 s what-if updates; Eclipse Ditto twin, Kafka / QuestDB IoT at 10K msg/s, CesiumJS globe at 60 fps.',
   },
   {
-    name: 'BioAI — multi-agent bioinformatics platform',
+    name: 'BioAI — Multi-Agent Bioinformatics & Personalized Health Platform',
     text: 'Solo build. ESM-2 protein analysis, VCF variant pipeline, RAG + Neo4j knowledge graph, A-MEM memory and an 8-agent LangGraph swarm over MCP. Research use only.',
   },
   {
-    name: 'Agentic AI HRMS',
+    name: 'Agentic AI HRMS — AI-Powered HR Management Platform',
     text: 'Solo build. LangGraph coordinator over seven specialist agents with shared A-MEM memory, self-correcting RAG and HR approval on every recommendation.',
   },
   {
-    name: 'Platform architecture — VITA, PRAXIS, MOTUS',
+    name: 'VITA · PRAXIS · MOTUS — platform architecture',
     text: 'Designed medical-simulation, industrial XR and vehicle-operator simulation platforms on Unreal Engine 5 / Unity 6 with sovereign AI layers kept outside real-time loops.',
   },
 ];
@@ -74,7 +74,9 @@ const independent = [
               <p class="r-sub">{job.company} · {job.location}</p>
               <ul>
                 {job.highlights.map((h) => (
-                  <li>{h.text}</li>
+                  <li>
+                    <strong>{h.name}:</strong> {h.text}
+                  </li>
                 ))}
                 <li>Lead an internal agentic-AI R&D team and its internship programme; benchmarked LangGraph, CrewAI, AutoGen and AWS Strands.</li>
               </ul>

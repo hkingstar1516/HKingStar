@@ -135,6 +135,7 @@ const resumePdf = withBase('/resume.pdf');
             {
               job.highlights.map((h) => (
                 <li>
+                  <p class="hl-name">{h.name}</p>
                   <p>{h.text}</p>
                   <button type="button" class="link-btn mono" data-open-cs={h.slug}>
                     Case study <Icon name="arrow-right" size={14} />
@@ -718,6 +719,10 @@ const resumePdf = withBase('/resume.pdf');
   }
   .hl li {
     position: relative;
+  }
+  .hl-name {
+    font-weight: 650;
+    color: var(--text);
   }
   .hl li::before {
     content: '';

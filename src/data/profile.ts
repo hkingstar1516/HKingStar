@@ -79,11 +79,11 @@ export const experience = [
     summary:
       'Build and ship agentic AI systems for automotive, healthcare and telecom clients, and lead an internal agentic-AI R&D team and its internship programme.',
     highlights: [
-      { slug: 'mop-agent-llm-evaluation', text: 'Took LLM testing from POC to a 672-test Promptfoo suite in GitLab CI: peak memory 3.7 GB → ~650 MB, full run ~45 → ~6 min per shard.' },
-      { slug: 'a-mem-vehicle-climate-agents', text: 'Built four cooperating LLM agents over A-MEM agentic memory for hands-free cabin climate control on Qualcomm SA8255P, with a Rust embedded layer.' },
-      { slug: 'medical-device-log-rca', text: 'Built a 5-agent LangGraph pipeline that cut surgical-device fault diagnosis from 3–4 days to ~10 minutes; published at RASSE 2025.' },
-      { slug: 'persona-prediction-dynamic-qos', text: 'Built a real-time 3-layer LSTM persona classifier driving DSCP-based bandwidth allocation across 120+ apps.' },
-      { slug: 'genai-unit-test-generation', text: 'Built a four-stage LangGraph loop that writes, compiles, runs and fixes unit tests for Go, Python and Java.' },
+      { slug: 'mop-agent-llm-evaluation', name: 'MOP Agent', text: 'Took LLM testing from POC to a 672-test Promptfoo suite in GitLab CI: peak memory 3.7 GB → ~650 MB, full run ~45 → ~6 min per shard.' },
+      { slug: 'a-mem-vehicle-climate-agents', name: 'A-MEM', text: 'Built four cooperating LLM agents over A-MEM agentic memory for hands-free cabin climate control on Qualcomm SA8255P, with a Rust embedded layer.' },
+      { slug: 'medical-device-log-rca', name: 'Medical Device Log Intelligence & RCA', text: 'Built a 5-agent LangGraph pipeline that cut surgical-device fault diagnosis from 3–4 days to ~10 minutes; published at RASSE 2025.' },
+      { slug: 'persona-prediction-dynamic-qos', name: 'User Persona Prediction & Dynamic QoS', text: 'Built a real-time 3-layer LSTM persona classifier driving DSCP-based bandwidth allocation across 120+ apps.' },
+      { slug: 'genai-unit-test-generation', name: 'GenAI Automated Unit Testing', text: 'Built a four-stage LangGraph loop that writes, compiles, runs and fixes unit tests for Go, Python and Java.' },
     ],
   },
 ] as const;
