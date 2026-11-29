@@ -235,13 +235,26 @@ const sections = [
   </section>
 
   <!-- 07 MEMORY -->
-  <section class="xs container" id="memory" aria-labelledby="mem-h" data-mem-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">07</span>Agent memory</p><h2 id="mem-h">A-MEM-style memory, executed live</h2><p class="badge-sim">Real note store in your browser · example interactions from the vehicle-climate setting · not the production service</p></div>
-    <div class="ctrl"><label class="grow">Interaction <input class="mem-in" type="text" placeholder="e.g. I feel too warm when the sun is out" /></label><button type="button" class="btn" data-mem="add">Remember</button><label class="grow">Agent task <input class="mem-q" type="text" value="driver feels cold and it is raining" /></label><button type="button" class="btn btn-primary" data-mem="recall">Retrieve into context</button></div>
-    <div class="mem-grid">
-      <ol class="mem-stages"></ol>
-      <div class="panel pad"><p class="label">Memory graph — ember: episodic · grey: semantic · green: procedural · size: times recalled</p><svg class="mem-graph" viewBox="0 0 500 300" role="img" aria-label="Linked memory notes"></svg></div>
-      <pre class="panel pad mem-ctx mono" aria-live="polite"></pre>
+  <section class="xs container" id="memory" aria-labelledby="mem-h" data-am-root>
+    <div class="sh"><p class="eyebrow"><span class="idx">07</span>Agent memory</p><h2 id="mem-h">A-MEM, executed call by call</h2>
+      <p class="muted">Follows the reference implementation (<a href="https://github.com/agiresearch/A-mem" rel="noopener" target="_blank">agiresearch/A-mem</a>, <code>memory_system.py</code>): every note is a Zettelkasten-style <code>MemoryNote</code>; <code>process_memory</code> retrieves its 5 nearest neighbours from ChromaDB, asks the LLM whether to evolve, then <em>strengthens</em> links and <em>updates neighbours</em>; <code>search_agentic</code> returns hits plus their linked notes.</p>
+      <p class="badge-sim">Real: note store, links, evolution bookkeeping, L2 vector search · optional real all-MiniLM-L6-v2 embeddings · the two LLM calls use a deterministic stand-in that returns the reference JSON schema</p></div>
+    <div class="ctrl">
+      <label class="grow">New memory <input class="am-in" type="text" placeholder="e.g. Open the sunroof a little when it is sunny" /></label><button type="button" class="btn btn-primary" data-am="add">add_note()</button>
+      <label class="grow">Query <input class="am-q" type="text" value="driver feels cold and it is raining" /></label><button type="button" class="btn" data-am="search">search_agentic()</button>
+    </div>
+    <div class="ctrl small">
+      <label>evo_threshold <select class="am-thr"><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="100">100 (default)</option></select></label>
+      <label>Embeddings <select class="am-emb"><option value="hash">Hashed TF + concepts (instant)</option><option value="mini">all-MiniLM-L6-v2 (real, ~23 MB)</option></select></label>
+      <span class="am-emb-status label">Hashed TF + concept tokens (384-dim) — instant stand-in; choose all-MiniLM-L6-v2 for real semantics.</span>
+    </div>
+    <div class="am-grid">
+      <ol class="am-trace panel" aria-label="Call trace" tabindex="0"></ol>
+      <div class="panel am-stage"><svg class="am-graph" viewBox="0 0 520 340" role="img" aria-label="Memory notes and their links. Rings: orange new or retrieved, green rewritten by evolution, violet returned via links."></svg></div>
+      <div class="panel am-side">
+        <div class="am-tabs" role="group" aria-label="Inspector">{[['note', 'MemoryNote'], ['prompt', 'Evolution prompt'], ['llm', 'LLM JSON'], ['chroma', 'Chroma record'], ['collection', 'Collection'], ['search', 'search_agentic']].map(([k, l], i) => <button type="button" data-am-tab={k} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}</div>
+        <pre class="am-insp mono" tabindex="0" aria-live="polite"></pre>
+      </div>
     </div>
   </section>
 
@@ -312,7 +325,7 @@ const sections = [
   import { initTransformer } from '../scripts/explorer/transformer';
   import { initTraining } from '../scripts/explorer/training';
   import { initRAG } from '../scripts/explorer/rag';
-  import { initMemory } from '../scripts/explorer/memory';
+  import { initAMem } from '../scripts/explorer/amem';
   import { initSystemMap } from '../scripts/explorer/systemmap';
   import { initMonitor } from '../scripts/explorer/monitor';
   import { initAgents } from '../scripts/explorer/agents';
@@ -327,7 +340,7 @@ const sections = [
   initTransformer(q('[data-tf-root]'), data.kvCfg);
   initTraining(q('[data-tr-root]'), data.llmDims);
   initRAG(q('[data-rag-root]'), data.docs);
-  initMemory(q('[data-mem-root]'));
+  initAMem(q('[data-am-root]'));
   initKGraph(q('[data-kg-root]'), data.graph.nodes, data.graph.links);
   initRouting(q('[data-rt-root]'), data.docs, data.metrics);
   initAgents(q('[data-ag-root]'), data.docs, data.metrics);
@@ -437,6 +450,33 @@ const sections = [
   :global(.rag-results li) { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
   :global(.rag-results .idx) { color: var(--accent); }
   :global(.rag-results .rt) { display: grid; gap: 4px; font-size: 14px; }
+  .am-grid { display: grid; gap: 16px; }
+  @media (min-width: 1100px) { .am-grid { grid-template-columns: 300px 1fr 360px; } }
+  .am-trace { list-style: none; display: grid; align-content: start; gap: 4px; padding: 12px; max-height: 420px; overflow: auto; margin: 0; }
+  :global(.tc) { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 8px 6px calc(8px + var(--d) * 12px); border-left: 2px solid var(--border-strong); border-radius: 0 4px 4px 0; background: var(--raised); font-size: 12px; }
+  :global(.tc .fn) { font-size: 11.5px; color: var(--text); word-break: break-word; }
+  :global(.tc .ms) { font-size: 11px; color: var(--text-3); }
+  :global(.tc .nt) { grid-column: 1 / -1; font-size: 11.5px; color: var(--text-2); }
+  :global(.tc .tag-llm), :global(.tc .tag-db) { grid-column: 1 / -1; justify-self: start; padding: 0 6px; border-radius: 3px; font: 400 10px/1.7 var(--font-mono); text-transform: uppercase; }
+  :global(.tc .tag-llm) { color: var(--viz-violet); border: 1px dashed var(--viz-violet); }
+  :global(.tc .tag-db) { color: var(--viz-cyan); border: 1px solid var(--viz-cyan); }
+  :global(.tc-run) { border-left-color: var(--accent); background: var(--accent-subtle); }
+  :global(.tc-done.tc-llm) { border-left-color: var(--viz-violet); }
+  :global(.tc-done.tc-db) { border-left-color: var(--viz-cyan); }
+  :global(.tc-done.tc-mem) { border-left-color: var(--ok); }
+  .am-stage { overflow: hidden; background: var(--canvas); }
+  :global(.am-ring) { animation: am-ring 1.4s ease-out infinite; transform-origin: center; }
+  @keyframes am-ring { 0% { opacity: 1; } 100% { opacity: .25; } }
+  :global(.am-cand) { animation: am-dash 1s linear infinite; }
+  @keyframes am-dash { to { stroke-dashoffset: -16; } }
+  :global(.am-flash) { animation: am-fl 1.2s ease-out 1 forwards; }
+  @keyframes am-fl { to { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { :global(.am-ring), :global(.am-cand), :global(.am-flash) { animation: none; } }
+  .am-side { display: grid; grid-template-rows: auto 1fr; padding: 12px; gap: 10px; min-height: 420px; }
+  .am-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .am-tabs button { min-height: 28px; padding: 0 8px; border: 1px solid var(--border); border-radius: 4px; background: transparent; color: var(--text-3); font: 400 11.5px var(--font-mono); cursor: pointer; }
+  .am-tabs button[aria-pressed='true'] { color: var(--text); border-color: var(--border-strong); background: var(--raised); }
+  .am-insp { margin: 0; max-height: 380px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 11.5px; color: var(--text-2); }
   .mem-grid { display: grid; gap: 16px; }
   @media (min-width: 1040px) { .mem-grid { grid-template-columns: 280px 1fr 1fr; } }
   .mem-stages { list-style: none; display: grid; gap: 6px; align-content: start; }

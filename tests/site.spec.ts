@@ -173,6 +173,14 @@ test('explorer demos execute for real', async ({ page }) => {
   await page.locator('.ag-q').fill('Which project cut diagnosis time, and by how much?');
   await page.getByRole('button', { name: 'Run agents' }).click();
   await expect(page.locator('.ag-answer')).toContainText('3–4 days', { timeout: 20000 });
+  // A-MEM: the reference call path runs and search_agentic returns results.
+  await page.locator('#memory').scrollIntoViewIfNeeded();
+  await page.locator('.am-in').fill('I prefer the windows closed when it rains');
+  await page.locator('[data-am="add"]').click();
+  await expect(page.locator('.am-trace .fn', { hasText: 'retriever.add_document' })).toBeVisible({ timeout: 30000 });
+  await page.locator('[data-am="search"]').click();
+  await expect(page.locator('.am-trace .fn', { hasText: 'search_agentic' })).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.am-insp')).toContainText('is_neighbor');
   // Live events monitor received real events.
   expect(Number(await page.locator('[data-k="events"]').first().innerText())).toBeGreaterThan(5);
 });

@@ -14,6 +14,7 @@ import Lifecycle from './Lifecycle.astro';
 import DataMap from './DataMap.astro';
 import Pipeline from './Pipeline.astro';
 import { design, failure } from '../data/design';
+import { withBase } from '../lib/url';
 import ProjectGraph from './ProjectGraph.astro';
 import type { GNode, GLink } from '../lib/kgraph-data';
 
@@ -45,6 +46,13 @@ const idx = () => String(++n).padStart(2, '0');
     <ul class="chips" aria-label="Technologies">
       {p.stack.map((s) => <li class="chip">{s}</li>)}
     </ul>
+    {
+      project.id === 'a-mem-vehicle-climate-agents' && (
+        <a class="btn live" href={withBase('/explorer/#memory')}>
+          Watch A-MEM run live — note construction, linking, evolution, retrieval <Icon name="arrow-right" size={16} />
+        </a>
+      )
+    }
   </header>
 
   <div class="arch panel">
@@ -223,6 +231,10 @@ const idx = () => String(++n).padStart(2, '0');
     font-weight: 500;
     letter-spacing: -0.015em;
     color: var(--text-2);
+  }
+  .live {
+    justify-self: start;
+    border-color: var(--accent);
   }
   .summary {
     max-width: 70ch;
