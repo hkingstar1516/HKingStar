@@ -4,7 +4,7 @@
 // select to light up a node's neighbourhood with flowing particles.
 // Real data from the case studies and design documents.
 import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide, forceX, forceY, type SimulationNodeDatum, type SimulationLinkDatum } from 'd3-force';
-import { reduceMotion } from './util';
+import { reduceMotion, autoplay } from './util';
 
 type KType = 'project' | 'tech' | 'agent' | 'database' | 'tool' | 'model';
 export type KNode = SimulationNodeDatum & { id: string; label: string; type: KType; deg?: number; pdeg?: number; href?: string; r?: number };
@@ -13,7 +13,7 @@ type KLink = SimulationLinkDatum<KNode> & { source: string | KNode; target: stri
 const TYPE_VAR: Record<KType, string> = { project: '--accent', tech: '--viz-blue', agent: '--viz-violet', database: '--viz-cyan', tool: '--viz-amber', model: '--viz-green' };
 const TYPE_LABEL: Record<KType, string> = { project: 'Projects', tech: 'Stack', agent: 'Agents', database: 'Databases', tool: 'Tools', model: 'Models' };
 
-export function initKGraph(root: HTMLElement, nodes: KNode[], links: KLink[], focusId?: string) {
+export function initKGraph(root: HTMLElement, nodes: KNode[], links: KLink[], focusId?: string, tour = false) {
   const canvas = root.querySelector('canvas.kg-canvas') as HTMLCanvasElement;
   const mini = root.querySelector('canvas.kg-mini') as HTMLCanvasElement;
   const panel = root.querySelector('.kg-panel') as HTMLElement;
@@ -100,16 +100,18 @@ export function initKGraph(root: HTMLElement, nodes: KNode[], links: KLink[], fo
       const r = (n.r ?? 4) * Math.max(0.6, Math.min(1.4, view.k));
       const c = col[TYPE_VAR[n.type]];
       const dim = (focus && !focus.has(n.id)) || (hits.size && !hits.has(n.id));
-      ctx.globalAlpha = dim ? 0.18 : 1;
-      if (!dim && (n.type === 'project' || n === sel || hits.has(n.id))) { ctx.shadowColor = c; ctx.shadowBlur = n === sel ? 26 : 16; }
+      ctx.globalAlpha = dim ? (n.type === 'project' ? 0.6 : 0.16) : 1;
+      if ((!dim || n.type === 'project') && (n.type === 'project' || n === sel || hits.has(n.id))) { ctx.shadowColor = c; ctx.shadowBlur = n === sel ? 26 : 16; }
       ctx.fillStyle = n.type === 'project' ? c : col['--canvas'];
       ctx.strokeStyle = c; ctx.lineWidth = n === sel ? 2.4 : 1.4;
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       if (n.type !== 'project') { ctx.fillStyle = c; ctx.globalAlpha = dim ? 0.18 : 0.55; ctx.beginPath(); ctx.arc(x, y, r * 0.45, 0, Math.PI * 2); ctx.fill(); }
       ctx.shadowBlur = 0;
-      const showLabel = !dim && (n.type === 'project' || ((n.pdeg ?? 0) >= 3 && view.k >= 0.8) || view.k > 1.7 || (focus && focus.has(n.id)) || hits.has(n.id));
+      const crowded = !!focus && focus.size > 14;
+      const inFocus = !!focus && focus.has(n.id) && (!crowded || n === sel || n.type === 'database' || n.type === 'agent' || (n.pdeg ?? 0) >= 2);
+      const showLabel = n.type === 'project' || (!dim && (((n.pdeg ?? 0) >= 3 && view.k >= 0.8 && !focus) || view.k > 1.7 || inFocus || hits.has(n.id)));
       if (showLabel) {
-        ctx.globalAlpha = dim ? 0.3 : 1;
+        ctx.globalAlpha = dim ? 0.75 : 1;
         ctx.font = `${n.type === 'project' ? 600 : 400} ${n.type === 'project' ? 12 : 10.5}px Geist Variable, system-ui, sans-serif`;
         ctx.fillStyle = n.type === 'project' ? col['--text'] : col['--text-2'];
         ctx.textAlign = 'center';
@@ -191,4 +193,10 @@ export function initKGraph(root: HTMLElement, nodes: KNode[], links: KLink[], fo
   resize();
   panelHome();
   setTimeout(() => { fit(); if (focusId && byId.has(focusId)) select(byId.get(focusId)!); }, reduce ? 0 : 1400);
+  if (tour) {
+    // Visit each project in turn: its links light up and data flows to its agents, stores and tools.
+    const projects = nodes.filter((n) => n.type === 'project');
+    let k = 0;
+    autoplay(root, 3800, () => { select(projects[k++ % projects.length]); });
+  }
 }

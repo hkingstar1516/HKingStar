@@ -10,6 +10,7 @@ import Metric from '../components/Metric.astro';
 import Icon from '../components/Icon.astro';
 import ResultsCharts from '../components/ResultsCharts.astro';
 import NeuralField from '../components/NeuralField.astro';
+import ProjectGraph from '../components/ProjectGraph.astro';
 import { heroArt, renderArt } from '../lib/art.mjs';
 import { site, proof, capabilities, experience, awards, certifications, education, skills, CATEGORIES } from '../data/profile';
 import { withBase } from '../lib/url';
@@ -28,6 +29,7 @@ const resumePdf = withBase('/resume.pdf');
 const measured = projects.filter((p) => ['ci', 'measured', 'published'].includes(p.data.status)).length;
 const hero = renderArt(heroArt, { uid: 'hero' });
 const fullGraph = buildGraph(projects, withBase('/'), true);
+const mapGraph = buildGraph(projects, withBase('/'));
 const proofTiles = [
   { value: '4+ yrs', label: 'Shipping GenAI at Capgemini Engineering', note: 'Jan 2023 – present' },
   { value: '0.00%', label: 'False positives at 91.0% recall', note: 'ARGUS · 1× NVIDIA A2' },
@@ -66,6 +68,17 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
         </figcaption>
         <div class="sv-art"><Fragment set:html={hero} /></div>
       </figure>
+    </div>
+  </section>
+
+  <section class="map" aria-labelledby="map-h">
+    <div class="container">
+      <div class="map-head">
+        <p class="eyebrow"><span class="live" aria-hidden="true"></span>Live map</p>
+        <h2 id="map-h">{projects.length} systems, one connected map</h2>
+        <p class="muted">Every project with its agents, databases, tools, models and stack. Shared technology links them. It tours each project on its own — click any node to inspect it, and open a project’s case study from the panel.</p>
+      </div>
+      <ProjectGraph graph={mapGraph} tour height={560} />
     </div>
   </section>
 
@@ -462,6 +475,25 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
   .sv-art :global(.art) {
     max-width: 560px;
     margin-inline: auto;
+  }
+
+  /* ---------- Live map ---------- */
+  .map {
+    padding-bottom: 96px;
+  }
+  .map-head {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .map-head h2 {
+    font-size: clamp(26px, 3.6vw, 40px);
+    letter-spacing: -0.025em;
+  }
+  .map-head p {
+    max-width: 72ch;
   }
 
   /* ---------- Proof ---------- */

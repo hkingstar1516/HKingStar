@@ -5,13 +5,15 @@
 import type { GNode, GLink } from '../lib/kgraph-data';
 interface Props {
   graph: { nodes: GNode[]; links: GLink[] };
-  id: string;
+  id?: string;
+  tour?: boolean;
+  height?: number;
 }
-const { graph, id } = Astro.props;
+const { graph, id, tour = false, height = 460 } = Astro.props;
 const legend: [string, string][] = [['Project', '--accent'], ['Stack', '--viz-blue'], ['Agent', '--viz-violet'], ['Database', '--viz-cyan'], ['Tool', '--viz-amber'], ['Model', '--viz-green']];
 ---
 
-<div class="pg" data-pg data-focus={`p:${id}`}>
+<div class="pg" data-pg data-focus={id ? `p:${id}` : ''} data-tour={tour ? '1' : ''} style={`--pg-h:${height}px`}>
   <div class="pg-bar">
     <ul class="pg-legend">{legend.map(([l, v]) => <li><span class="sw" style={`background:var(${v})`}></span>{l}</li>)}</ul>
     <div class="pg-ctrl">
@@ -20,7 +22,7 @@ const legend: [string, string][] = [['Project', '--accent'], ['Stack', '--viz-bl
     </div>
   </div>
   <div class="pg-grid">
-    <div class="pg-stage"><canvas class="kg-canvas" role="img" aria-label={`Knowledge graph: ${graph.nodes.length} entities connected to this project. Drag to pan, Ctrl + scroll to zoom, click a node to inspect it.`}></canvas><canvas class="kg-mini" aria-label="Minimap — click to move the view"></canvas></div>
+    <div class="pg-stage"><canvas class="kg-canvas" role="img" aria-label={`Knowledge graph: ${graph.nodes.length} entities${id ? ' connected to this project' : ' across all projects'}. Drag to pan, Ctrl + scroll to zoom, click a node to inspect it.`}></canvas><canvas class="kg-mini" aria-label="Minimap — click to move the view"></canvas></div>
     <div class="kg-panel pg-panel" aria-live="polite"></div>
   </div>
   <script type="application/json" set:html={JSON.stringify(graph)} />
@@ -86,7 +88,7 @@ const legend: [string, string][] = [['Project', '--accent'], ['Stack', '--viz-bl
   }
   .pg-stage {
     position: relative;
-    height: 460px;
+    height: var(--pg-h);
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -112,7 +114,7 @@ const legend: [string, string][] = [['Project', '--accent'], ['Stack', '--viz-bl
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--surface);
-    max-height: 460px;
+    max-height: var(--pg-h);
     overflow: auto;
   }
   .pg-panel :global(h4) {
@@ -173,7 +175,7 @@ const legend: [string, string][] = [['Project', '--accent'], ['Stack', '--viz-bl
       if (done || (dlg && !dlg.open)) return;
       done = true;
       const g = JSON.parse(root.querySelector('script[type="application/json"]')!.textContent!);
-      requestAnimationFrame(() => initKGraph(root, g.nodes, g.links, root.dataset.focus));
+      requestAnimationFrame(() => initKGraph(root, g.nodes, g.links, root.dataset.focus || undefined, root.dataset.tour === '1'));
     };
     if (dlg) new MutationObserver(go).observe(dlg, { attributes: true, attributeFilter: ['open'] });
     go();

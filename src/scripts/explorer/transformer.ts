@@ -3,7 +3,7 @@
 // dot-product attention with optional causal mask, MHA / GQA / MQA, residuals,
 // LayerNorm, GELU feed-forward, logits, temperature / top-k / top-p decoding,
 // KV cache). Real math, educational weights — not a real LLM's internals.
-import { rng, gauss, hash, svg, colors, onTheme, softmax, fmt, bus } from './util';
+import { rng, gauss, hash, svg, colors, onTheme, softmax, fmt, bus, autoplay } from './util';
 
 const D = 16, LAYERS = 2, HEADS = 4, DH = D / HEADS, FF = 32;
 const BASE_VOCAB = 'the agent tool memory model token attention layer query key value answer verify plan retrieve context user request system output'.split(' ');
@@ -37,7 +37,7 @@ const STEPS: [string, string][] = [
   ['Next-token & generation', 'Pick a token, append it, repeat. Earlier K/V are cached so each new step only computes the new token.'],
 ];
 
-export function initTransformer(root: HTMLElement, kvConfigs: { name: string; layers: number; kv: number; hd: number }[]) {
+export function initTransformer(root: HTMLElement, kvConfigs: { name: string; layers: number; kv: number; hd: number }[], corpus: string[] = []) {
   const $ = <T extends Element>(s: string) => root.querySelector(s) as T;
   const input = $('input.tf-in') as HTMLInputElement;
   const tokEl = $('.tf-tokens') as HTMLElement;
@@ -58,10 +58,20 @@ export function initTransformer(root: HTMLElement, kvConfigs: { name: string; la
   const Wo = Array.from({ length: LAYERS }, () => mat(r, D, D, 0.3));
   const W1 = Array.from({ length: LAYERS }, () => mat(r, D, FF, 0.3));
   const W2 = Array.from({ length: LAYERS }, () => mat(r, FF, D, 0.3));
-  let vocab = [...BASE_VOCAB];
+  // Next-token head: bigram statistics learned here from the case-study text
+  // (a real, if tiny, trained language model) plus the toy transformer's output.
+  const MAX_T = 16;
+  const words = corpus.join(' . ').toLowerCase().replace(/[^a-z0-9.\s-]/g, ' ').split(/\s+/).filter(Boolean);
+  const freq = new Map<string, number>();
+  words.forEach((w) => freq.set(w, (freq.get(w) ?? 0) + 1));
+  const lmVocab = [...freq].sort((a, b) => b[1] - a[1]).slice(0, 600).map(([w]) => w);
+  const inV = new Set(lmVocab);
+  const big = new Map<string, Map<string, number>>();
+  for (let i = 1; i < words.length; i++) { const a = inV.has(words[i - 1]) ? words[i - 1] : '<unk>', b = words[i]; if (!inV.has(b)) continue; const m = big.get(a) ?? big.set(a, new Map()).get(a)!; m.set(b, (m.get(b) ?? 0) + 1); }
+  let vocab = lmVocab.length ? [...lmVocab] : [...BASE_VOCAB];
   let Wout: Mat = [];
   const emb = (t: string) => { const rr = rng(hash(t)); return Array.from({ length: D }, () => gauss(rr) * 0.8); };
-  const buildVocab = (toks: string[]) => { vocab = [...new Set([...BASE_VOCAB, ...toks])]; const rr = rng(5); Wout = Array.from({ length: D }, () => vocab.map(() => gauss(rr) * 0.6)); };
+  const buildVocab = (toks: string[]) => { vocab = [...new Set([...(lmVocab.length ? lmVocab : BASE_VOCAB), ...toks])]; const rr = rng(5); Wout = Array.from({ length: D }, () => vocab.map(() => gauss(rr) * 0.15)); };
 
   let tokens: string[] = [];
   let kvGroups = HEADS; // MHA=4, GQA=2, MQA=1
@@ -94,7 +104,11 @@ export function initTransformer(root: HTMLElement, kvConfigs: { name: string; la
       x = x.map((v) => add(v, mv(mv(ln(v), W1[l]).map(gelu), W2[l])));
     }
     const last = ln(x[T - 1]);
-    logits = mv(last, Wout);
+    const nn = mv(last, Wout);
+    const prev = tokens[T - 1];
+    const row = big.get(inV.has(prev) ? prev : '<unk>');
+    const tot = row ? [...row.values()].reduce((a, b) => a + b, 0) : 0;
+    logits = vocab.map((w, i) => Math.log(((row?.get(w) ?? 0) + 0.05) / (tot + 0.05 * vocab.length)) + nn[i]);
   }
   function dist() {
     let p = softmax(logits, temp);
@@ -176,7 +190,7 @@ export function initTransformer(root: HTMLElement, kvConfigs: { name: string; la
   function drawAll() { drawTokens(); drawHeat(); drawArcs(); drawPE(); drawProbs(); drawKV(); }
   function run(text: string) {
     const t0 = performance.now();
-    tokens = text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 12);
+    tokens = text.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 10);
     if (!tokens.length) tokens = ['the', 'agent'];
     buildVocab(tokens);
     prefill = tokens.length; decodeSteps = 0; qRow = -1;
@@ -186,6 +200,7 @@ export function initTransformer(root: HTMLElement, kvConfigs: { name: string; la
     drawAll();
   }
   function generate() {
+    if (tokens.length >= MAX_T) { genEl.innerHTML = tokens.map((t, i) => (i >= prefill ? `<mark>${t}</mark>` : t)).join(' ') + ` <span class="label">· context window full (${MAX_T}) — run prefill to start again</span>`; return; }
     const t0 = performance.now();
     const p = dist();
     let next = 0;
@@ -217,4 +232,11 @@ export function initTransformer(root: HTMLElement, kvConfigs: { name: string; la
   onTheme(drawAll);
   run(input.value);
   drawSteps();
+  let beat = 0;
+  autoplay(root, 2400, () => {
+    beat++;
+    step = (step + 1) % STEPS.length;
+    drawSteps();
+    if (beat % 2 === 0) { if (tokens.length >= MAX_T) run(input.value); else generate(); }
+  });
 }

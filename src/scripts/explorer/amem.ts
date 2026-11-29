@@ -10,7 +10,7 @@
 // Stand-ins: the two LLM calls (analyze_content, evolution decision) use a
 // deterministic policy that returns exactly the reference JSON schema.
 import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
-import { bus, tokenize, hashVec, svg, colors, onTheme, fmt, reduceMotion } from './util';
+import { bus, tokenize, hashVec, svg, colors, onTheme, fmt, reduceMotion, autoplay } from './util';
 
 type Note = { id: string; content: string; keywords: string[]; links: string[]; retrieval_count: number; timestamp: string; last_accessed: string; context: string; evolution_history: unknown[]; category: string; tags: string[] };
 type GNode = SimulationNodeDatum & { id: string };
@@ -289,5 +289,15 @@ export function initAMem(root: HTMLElement) {
     'Humidity is high today and the windows fog up',
     'Turn the blower down, the fan noise is too loud at night',
   ];
-  new IntersectionObserver((es, io) => es.forEach(async (x) => { if (!x.isIntersecting) return; io.disconnect(); for (const s of seed) await add_note(s); await search_agentic('driver feels cold and it is raining'); }), { threshold: 0.2 }).observe(root);
+  let seeded = false;
+  new IntersectionObserver((es, io) => es.forEach(async (x) => { if (!x.isIntersecting) return; io.disconnect(); for (const s of seed) await add_note(s); await search_agentic('driver feels cold and it is raining'); seeded = true; }), { threshold: 0.2 }).observe(root);
+  const more = ['It is sunny and too warm, start the fan and open the window slightly', 'Pollen count is high this afternoon, keep air on recirculation', 'I like a cooler cabin on the evening drive home', 'The windscreen is fogging up again in the rain', 'Set the blower to low when the baby is sleeping'];
+  const asks = ['what should happen when it rains', 'driver health and outside air', 'evening temperature preference'];
+  let mi = 0;
+  autoplay(root, 8000, async () => {
+    if (!seeded) return;
+    if (mi < more.length) { tab = 'llm'; await add_note(more[mi]); drawInspector(); }
+    else await search_agentic(asks[mi % asks.length]);
+    mi++;
+  });
 }

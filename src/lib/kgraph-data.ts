@@ -4,6 +4,7 @@
 // project that uses them.
 import type { CollectionEntry } from 'astro:content';
 import { design } from '../data/design';
+import { dbKind } from './art.mjs';
 
 export type KType = 'project' | 'tech' | 'agent' | 'database' | 'tool' | 'model';
 export type GNode = { id: string; label: string; type: KType; href?: string; project?: string };
@@ -19,7 +20,7 @@ export function buildGraph(projects: CollectionEntry<'projects'>[], base: string
   const link = (a: string, b: string) => { const k = a < b ? `${a}|${b}` : `${b}|${a}`; if (a !== b && !seen.has(k)) { seen.add(k); links.push({ source: a, target: b }); } };
   // technology names that are data stores, so stack items reuse the same node
   const dbNames = new Map<string, string>();
-  for (const p of projects) for (const it of design[p.id]?.data?.items ?? []) for (const t of it.tech.split(/\s*[·/]\s*/)) dbNames.set(norm(t), t);
+  for (const p of projects) for (const it of design[p.id]?.data?.items ?? []) for (const t of it.tech.split(/\s*[·/]\s*/)) if (dbKind(t)) dbNames.set(norm(t), t);
   for (const p of projects) {
     const pid = add({ id: `p:${p.id}`, label: p.data.codename ?? p.data.title.split(' ').slice(0, 3).join(' '), type: 'project', href: `${base}#project-${p.id}`, project: p.id });
     const d = design[p.id];
@@ -32,7 +33,7 @@ export function buildGraph(projects: CollectionEntry<'projects'>[], base: string
         if (members) for (const m of g.members.slice(0, 4)) { const mid = add({ id: `a:${p.id}:${m}`, label: m.split(' — ')[0], type: 'agent', project: p.id }); link(gid, mid); }
       }
     }
-    for (const it of d?.data?.items ?? []) for (const t of it.tech.split(/\s*[·/]\s*/)) { const id = add({ id: `d:${norm(t)}`, label: t, type: 'database' }); link(pid, id); }
+    for (const it of d?.data?.items ?? []) for (const t of it.tech.split(/\s*[·/]\s*/)) { const isDb = !!dbKind(t); const id = add({ id: `${isDb ? 'd' : 'x'}:${norm(t)}`, label: t, type: isDb ? 'database' : 'tool' }); link(pid, id); }
     for (const it of d?.tools?.items ?? []) for (const t of it.tech.split(/\s*·\s*/).slice(0, 3)) { const id = add({ id: `x:${norm(t)}`, label: t, type: 'tool' }); link(pid, id); }
     for (const it of d?.models?.items ?? []) for (const t of it.tech.split(/\s*·\s*/).slice(0, 2)) { const id = add({ id: `m:${norm(t)}`, label: t, type: 'model' }); link(pid, id); }
     for (const s of p.data.stack) {

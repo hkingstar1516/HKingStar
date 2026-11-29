@@ -118,7 +118,7 @@ const sections = [
 
   <!-- 03 TRANSFORMER -->
   <section class="xs container" id="transformer" aria-labelledby="tf-h" data-tf-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">03</span>Transformer & inference</p><h2 id="tf-h">Inside a decoder-only transformer</h2><p class="badge-sim">Real attention maths on a 2-layer, 4-head toy model with untrained weights — the generated words are meaningless by design</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">03</span>Transformer & inference</p><h2 id="tf-h">Inside a decoder-only transformer</h2><p class="badge-sim">Real attention maths on a 2-layer, 4-head toy model (untrained attention weights) · the next-token head adds bigram statistics learned in your browser from the 12 case studies · context window 16 tokens</p></div>
     <div class="ctrl">
       <label class="grow">Prompt <input class="tf-in" type="text" value="agents verify every request before the answer" /></label>
       <button type="button" class="btn btn-primary" data-tf="run">Run prefill</button>
@@ -337,7 +337,7 @@ const sections = [
   initNN3D(q('canvas.nn3d') as HTMLCanvasElement, q('[data-nn-root]'));
   initNN(q('[data-nn-root]'));
   initArch(q('[data-arch-root]'));
-  initTransformer(q('[data-tf-root]'), data.kvCfg);
+  initTransformer(q('[data-tf-root]'), data.kvCfg, data.docs.map((d: { text: string }) => d.text));
   initTraining(q('[data-tr-root]'), data.llmDims);
   initRAG(q('[data-rag-root]'), data.docs);
   initAMem(q('[data-am-root]'));

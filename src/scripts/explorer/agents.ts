@@ -3,7 +3,7 @@
 // get checked by a grounding critic that can send work back, and write to
 // session memory. Every state change on the graph is a real execution event
 // with its own timestamp and duration.
-import { bus, tokenize, hashVec, cosine, svg, colors, onTheme, fmt } from './util';
+import { bus, tokenize, hashVec, cosine, svg, colors, onTheme, fmt, autoplay } from './util';
 
 type Doc = { id: string; title: string; text: string };
 type Metric = { project: string; value: string; label: string };
@@ -160,4 +160,7 @@ export function initAgents(root: HTMLElement, docs: Doc[], metrics: Metric[]) {
   onTheme(draw);
   draw();
   new IntersectionObserver((es, io) => es.forEach((x) => { if (x.isIntersecting) { io.disconnect(); void run(); } }), { threshold: 0.3 }).observe(root);
+  const tasks = ['How much did MOP Agent cut CI memory?', 'Which system simulates floods, and how fast?', 'How does BioAI work?', 'Which project reached 0.00% false positives?', 'Which project cut diagnosis time, and by how much?'];
+  let ti = 0;
+  autoplay(root, 13000, async () => { input.value = tasks[ti++ % tasks.length]; await run(); });
 }

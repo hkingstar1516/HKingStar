@@ -4,7 +4,7 @@
 // build context. The LLM step is not connected on a static site — the
 // constructed prompt is shown instead. Educational: hashed TF-IDF vectors,
 // not a neural embedding model.
-import { bus, tokenize, hashVec, cosine, euclid, pca2, svg, colors, onTheme, fmt } from './util';
+import { bus, tokenize, hashVec, cosine, euclid, pca2, svg, colors, onTheme, fmt, autoplay } from './util';
 
 type Doc = { id: string; title: string; text: string };
 type Chunk = { id: number; doc: string; title: string; text: string; terms: string[]; vec?: Float32Array };
@@ -238,4 +238,7 @@ export function initRAG(root: HTMLElement, docs: Doc[]) {
   onTheme(() => { drawGraph(); drawSpace(); });
   drawGraph();
   new IntersectionObserver((es, io) => es.forEach((x) => { if (x.isIntersecting) { io.disconnect(); void query(); } }), { threshold: 0.25 }).observe(root);
+  const questions = ['flood simulation in minutes on GPUs', 'LLM regression tests in GitLab CI', 'agentic memory for the driver', 'root cause of surgical device failures', 'zero false positives on one GPU'];
+  let qi = 0;
+  autoplay(root, 9000, async () => { qInput.value = questions[qi++ % questions.length]; await query(); });
 }

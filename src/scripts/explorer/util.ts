@@ -125,3 +125,26 @@ export function pca2(vs: Float32Array[]) {
   const project = (v: Float32Array) => comps.map((pc) => { let p = 0; for (let i = 0; i < d; i++) p += (v[i] - mean[i]) * pc[i]; return p; }) as [number, number];
   return { project };
 }
+
+/**
+ * Run `tick` every `ms` while `root` is on screen and the tab is visible.
+ * Stops for good once the person interacts with the panel's controls, so a
+ * demo never fights the user. Disabled under reduced motion.
+ */
+export function autoplay(root: HTMLElement, ms: number, tick: () => void | Promise<void>) {
+  if (reduceMotion()) return;
+  let visible = false;
+  let stopped = false;
+  let busy = false;
+  let timer = 0;
+  const run = async () => {
+    if (!visible || stopped || busy || document.hidden) return;
+    busy = true;
+    try { await tick(); } finally { busy = false; }
+  };
+  const arm = () => { clearInterval(timer); if (visible && !stopped) timer = window.setInterval(run, ms); };
+  new IntersectionObserver((es) => es.forEach((e) => { visible = e.isIntersecting; arm(); }), { threshold: 0.25 }).observe(root);
+  const takeOver = (e: Event) => { if ((e.target as Element).closest('button, input, select, a, canvas, svg [role="button"]')) { stopped = true; clearInterval(timer); root.dataset.autoplay = 'off'; } };
+  root.addEventListener('pointerdown', takeOver, true);
+  root.addEventListener('keydown', takeOver, true);
+}

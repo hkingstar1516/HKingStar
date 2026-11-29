@@ -138,6 +138,7 @@ export function initNN(root: HTMLElement) {
     const s = sizes();
     const Wd = 520, Hd = 300, px = 40;
     const pos = s.map((n, l) => Array.from({ length: n }, (_, i) => ({ x: px + (l * (Wd - 2 * px)) / (s.length - 1), y: Hd / 2 + (i - (n - 1) / 2) * Math.min(44, (Hd - 40) / Math.max(n, 1)) })));
+    if (trace && trace.a.length !== s.length) trace = null;
     const t = trace ?? forward(data[sample].x, data[sample].y);
     const maxW = Math.max(0.5, ...W.flat(2).map(Math.abs));
     const showGrad = stepPhase === 'backward' || stepPhase === 'update';
@@ -261,27 +262,48 @@ export function initNN(root: HTMLElement) {
     phaseEl.textContent = phaseText();
   }
 
-  /* ---------- controls ---------- */
+  /* ---------- controls ----------
+     Training runs by itself while the panel is on screen (not under reduced
+     motion) and pauses off screen; any manual control takes over. */
   let raf = 0;
+  let visible = false;
+  let userPaused = reduceMotion();
   const loop = () => {
-    for (let k = 0; k < 4; k++) epochStep();
-    render(epoch % 8 === 0);
-    if (running) raf = requestAnimationFrame(loop);
+    for (let k = 0; k < 2; k++) epochStep();
+    render(epoch % 6 === 0);
+    const converged = (losses.at(-1) ?? 1) < 0.015 || epoch >= 4000;
+    if (converged) { stop(); bus.emit({ source: 'Neural net', name: `Converged at epoch ${epoch}`, status: 'done', detail: `loss ${fmt(losses.at(-1) ?? 0, 4)}` }); render(); return; }
+    if (running && visible) raf = requestAnimationFrame(loop);
   };
   const trainBtn = $('[data-nn="train"]') as HTMLButtonElement;
-  const setRunning = (on: boolean) => {
-    running = on;
-    trainBtn.setAttribute('aria-pressed', String(on));
-    trainBtn.textContent = on ? 'Pause training' : 'Train';
+  function stop() {
+    running = false;
     cancelAnimationFrame(raf);
-    if (on) { stepPhase = 'idle'; trace = null; grads = null; raf = requestAnimationFrame(loop); }
-    else render();
-  };
-  trainBtn.addEventListener('click', () => setRunning(!running));
-  root.querySelector('[data-nn="epoch"]')!.addEventListener('click', () => { setRunning(false); epochStep(); render(); });
-  root.querySelector('[data-nn="reset"]')!.addEventListener('click', () => { setRunning(false); init(Math.floor(Math.random() * 1e6)); render(); });
+    trainBtn.setAttribute('aria-pressed', 'false');
+    trainBtn.textContent = 'Train';
+  }
+  function start() {
+    if (running) return;
+    running = true;
+    stepPhase = 'idle'; trace = null; grads = null;
+    trainBtn.setAttribute('aria-pressed', 'true');
+    trainBtn.textContent = 'Pause training';
+    raf = requestAnimationFrame(loop);
+  }
+  const autoResume = () => { if (!userPaused && visible) start(); };
+  /** Change the network's shape safely: stop, rebuild weights, then draw. */
+  function rebuild(seed?: number) {
+    stop();
+    init(seed);
+    drawLayers();
+    render();
+    autoResume();
+  }
+  trainBtn.addEventListener('click', () => { if (running) { userPaused = true; stop(); render(); } else { userPaused = false; start(); } });
+  root.querySelector('[data-nn="epoch"]')!.addEventListener('click', () => { userPaused = true; stop(); epochStep(); render(); });
+  root.querySelector('[data-nn="reset"]')!.addEventListener('click', () => rebuild(Math.floor(Math.random() * 1e6)));
   root.querySelector('[data-nn="fwd"]')!.addEventListener('click', () => {
-    setRunning(false);
+    userPaused = true; stop();
     if (stepPhase === 'idle' || stepPhase === 'update') { sample = (sample + 37) % data.length; trace = forward(data[sample].x, data[sample].y); grads = null; stepPhase = 'forward'; stepLayer = 0; }
     else if (stepPhase === 'forward') { if (stepLayer < W.length) stepLayer++; else stepPhase = 'loss'; }
     bus.emit({ source: 'Neural net', name: stepPhase === 'loss' ? 'Loss' : `Forward · layer ${stepLayer}`, status: 'info' });
@@ -289,7 +311,7 @@ export function initNN(root: HTMLElement) {
     drawBoard();
   });
   root.querySelector('[data-nn="bwd"]')!.addEventListener('click', () => {
-    setRunning(false);
+    userPaused = true; stop();
     if (!trace) { trace = forward(data[sample].x, data[sample].y); }
     if (stepPhase !== 'backward') { grads = backward(trace, data[sample].c); stepPhase = 'backward'; stepLayer = W.length - 1; }
     else if (stepLayer > 0) stepLayer--;
@@ -301,17 +323,17 @@ export function initNN(root: HTMLElement) {
     bus.emit({ source: 'Neural net', name: stepPhase === 'update' ? 'Weight update' : `Backprop · layer ${stepLayer + 1}`, status: 'info' });
     render();
   });
-  ($('[data-nn="data"]') as HTMLSelectElement).addEventListener('change', (e) => { data = dataset((e.target as HTMLSelectElement).value); setRunning(false); init(); render(); });
-  ($('[data-nn="act"]') as HTMLSelectElement).addEventListener('change', (e) => { activation = (e.target as HTMLSelectElement).value as Act; render(); });
-  ($('[data-nn="lr"]') as HTMLSelectElement).addEventListener('change', (e) => { lr = Number((e.target as HTMLSelectElement).value); });
-  root.querySelector('[data-nn="add"]')!.addEventListener('click', () => { if (hidden.length < 4) { hidden.push(3); setRunning(false); init(); drawLayers(); render(); } });
-  root.querySelector('[data-nn="remove"]')!.addEventListener('click', () => { if (hidden.length > 0) { hidden.pop(); setRunning(false); init(); drawLayers(); render(); } });
+  ($('[data-nn="data"]') as HTMLSelectElement).addEventListener('change', (e) => { data = dataset((e.target as HTMLSelectElement).value); rebuild(); });
+  ($('[data-nn="act"]') as HTMLSelectElement).addEventListener('change', (e) => { activation = (e.target as HTMLSelectElement).value as Act; rebuild(); });
+  ($('[data-nn="lr"]') as HTMLSelectElement).addEventListener('change', (e) => { lr = Number((e.target as HTMLSelectElement).value); if (!running) autoResume(); });
+  root.querySelector('[data-nn="add"]')!.addEventListener('click', () => { if (hidden.length < 4) { hidden.push(3); rebuild(); } });
+  root.querySelector('[data-nn="remove"]')!.addEventListener('click', () => { if (hidden.length > 0) { hidden.pop(); rebuild(); } });
   layersBox.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     const l = Number(b.dataset.inc ?? b.dataset.dec);
     hidden[l] = Math.max(1, Math.min(8, hidden[l] + (b.dataset.inc != null ? 1 : -1)));
-    setRunning(false); init(); drawLayers(); render();
+    rebuild();
   });
   net.addEventListener('click', (e) => {
     const t = e.target as Element;
@@ -319,6 +341,7 @@ export function initNN(root: HTMLElement) {
     const node = t.closest('.nn-node') as SVGElement | null;
     if (edge) sel = { kind: 'w', l: +edge.dataset.l!, i: +edge.dataset.i!, j: +edge.dataset.j! };
     else if (node && +node.dataset.l! > 0) sel = { kind: 'b', l: +node.dataset.l! - 1, i: +node.dataset.i! };
+    if (sel) { userPaused = true; stop(); }
     render();
   });
   (editor.querySelector('input') as HTMLInputElement).addEventListener('input', (e) => {
@@ -332,10 +355,10 @@ export function initNN(root: HTMLElement) {
   init();
   drawLayers();
   render();
-  if (!reduceMotion()) {
-    // a short warm-up so first-time visitors see learning happen
-    let n = 0;
-    const warm = () => { epochStep(); if (++n % 5 === 0) render(); if (n < 60) requestAnimationFrame(warm); else render(); };
-    new IntersectionObserver((es, io) => es.forEach((x) => { if (x.isIntersecting) { io.disconnect(); requestAnimationFrame(warm); } }), { threshold: 0.3 }).observe(root);
-  }
+  new IntersectionObserver((es) => es.forEach((x) => {
+    visible = x.isIntersecting;
+    if (visible) autoResume();
+    else if (running) { cancelAnimationFrame(raf); running = false; }
+  }), { threshold: 0.25 }).observe(root);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && running) { cancelAnimationFrame(raf); running = false; } else if (!document.hidden) autoResume(); });
 }
