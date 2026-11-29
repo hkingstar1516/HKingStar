@@ -135,7 +135,7 @@ export function initAgents(root: HTMLElement, docs: Doc[], metrics: Metric[]) {
       await tool('analyst', 'extract_numbers', () => cases.flatMap((c) => c.d.text.match(/\d[\d.,]*\s?(?:%|ms|min|minutes|days|GB|MB|×|x)?/g) ?? []).slice(0, 6), (r) => r.join(' · ') || 'none');
       const ok = await step('critic', () => (wantsNumbers ? facts.nums.length > 0 : cases.length > 0), (g) => (g ? 'grounded: every number traces to a source' : 'ungrounded: no metric matches the retrieved projects'), 'analyst');
       if (ok || attempt >= 1) {
-        if (!ok) { byId.get('critic')!.state = 'error'; entry('Grounding critic', 'still ungrounded after retry — answer limited to sources', undefined, 'error'); draw(); }
+        if (!ok) { byId.get('critic')!.state = 'error'; entry('Grounding critic', 'still not backed by a source after the retry, so the answer sticks to what was found', undefined, 'error'); draw(); }
         const text = await step('writer', () => {
           const lines = cases.map((c) => `• ${c.d.title}: ${c.d.text.split('. ')[0]}.`);
           const nums = facts.nums.map((m) => `  – ${m.project}: ${m.value} ${m.label}`);

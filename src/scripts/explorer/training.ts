@@ -59,7 +59,7 @@ export function initTraining(root: HTMLElement, models: Dims[]) {
     svg('rect', { x: 180 + rw, y: 10, width: sq, height: rw, fill: c.accentSub, stroke: c.accent }, loraSvg);
     const tb = svg('text', { x: 170 + rw / 2, y: sq + 26, 'text-anchor': 'middle', 'font-size': 11, fill: c.accent }, loraSvg); tb.textContent = `B (d×${r})`;
     const ta = svg('text', { x: 180 + rw + sq / 2, y: rw + 26, 'text-anchor': 'middle', 'font-size': 11, fill: c.accent }, loraSvg); ta.textContent = `A (${r}×d)`;
-    const tf = svg('text', { x: 10, y: sq + 50, 'font-size': 11, fill: c.text2, 'font-family': 'var(--font-mono)' }, loraSvg); tf.textContent = 'h = W·x + (α/r)·B·A·x  — only A and B train';
+    const tf = svg('text', { x: 10, y: sq + 50, 'font-size': 11, fill: c.text2, 'font-family': 'var(--font-mono)' }, loraSvg); tf.textContent = 'h = W·x + (α/r)·B·A·x · only A and B are trained';
   }
   root.querySelectorAll('[data-proj], [data-tr="rank"], [data-tr="model"]').forEach((el) => el.addEventListener('input', drawLoRA));
 

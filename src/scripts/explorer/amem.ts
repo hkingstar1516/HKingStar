@@ -80,7 +80,7 @@ export function initAMem(root: HTMLElement) {
         const mod = await import(/* @vite-ignore */ u);
         mini = (await mod.pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' })) as Extractor;
         useMini = true;
-        embStatus.textContent = `all-MiniLM-L6-v2 loaded in ${fmt((performance.now() - t0) / 1000, 1)} s · 384-dim, mean-pooled, normalised — the model A-MEM uses`;
+        embStatus.textContent = `all-MiniLM-L6-v2 loaded in ${fmt((performance.now() - t0) / 1000, 1)} s · 384-dim, mean-pooled and normalised. This is the model A-MEM itself uses.`;
         bus.emit({ source: 'A-MEM', name: 'Embedding model loaded', status: 'done', ms: performance.now() - t0 });
         // re-embed the collection with the real model
         for (const [id, n] of memories) vectors.set(id, await embed(n.content));
@@ -90,7 +90,7 @@ export function initAMem(root: HTMLElement) {
     }
     useMini = false;
     embEl.value = 'hash';
-    embStatus.textContent = 'Could not load the model in this browser — using hashed vectors.';
+    embStatus.textContent = 'Couldn’t load the model in this browser, so it’s using hashed vectors.';
   }
   async function embed(text: string) {
     if (useMini && mini) { const out = await mini(text, { pooling: 'mean', normalize: true }); return new Float32Array(out.data); }
@@ -174,7 +174,7 @@ export function initAMem(root: HTMLElement) {
     view.note = JSON.stringify(note, null, 2);
     let evo = false;
     await call('process_memory(note)', 1, async () => {
-      if (!memories.size) { view.prompt = '(no memories yet — process_memory returns False without calling the LLM)'; view.llm = ''; return false; }
+      if (!memories.size) { view.prompt = '(No memories yet, so process_memory returns False without calling the LLM.)'; view.llm = ''; return false; }
       const res = await call('find_related_memories(note.content, k=5)', 2, () => chromaQuery(note.content, 5), { kind: 'db', note: (r) => `${r.ids[0].length} neighbours · L2 ${r.distances[0].map((d) => fmt(d, 3)).join(', ')}` });
       const neigh = res.ids[0].map((id, i) => ({ id, d: res.distances[0][i] }));
       hi.cand = new Set(neigh.map((x) => x.id));
@@ -278,7 +278,7 @@ export function initAMem(root: HTMLElement) {
   inEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); root.querySelector<HTMLButtonElement>('[data-am="add"]')!.click(); } });
   root.querySelector('[data-am="search"]')!.addEventListener('click', () => void search_agentic(qEl.value.trim() || 'driver feels cold'));
   qEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void search_agentic(qEl.value.trim() || 'driver feels cold'); } });
-  embEl.addEventListener('change', () => { if (embEl.value === 'mini') void loadMini(); else { useMini = false; embStatus.textContent = 'Hashed TF + concept tokens (384-dim) — instant stand-in; choose all-MiniLM-L6-v2 for real semantics.'; } });
+  embEl.addEventListener('change', () => { if (embEl.value === 'mini') void loadMini(); else { useMini = false; embStatus.textContent = 'Quick hashed vectors with a few concept words (384-dim). Pick all-MiniLM-L6-v2 for real meaning-based search.'; } });
   onTheme(draw);
   draw();
   const seed = [

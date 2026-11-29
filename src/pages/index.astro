@@ -49,8 +49,8 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
         <p class="eyebrow" data-intro><span class="live" aria-hidden="true"></span>{site.title} · Capgemini · Bengaluru</p>
         <h1 id="hero-h" data-intro>I design and build agentic AI systems.</h1>
         <p class="lead" data-intro>
-          Multi-agent workflows, agentic memory, LLM evaluation and sovereign on-prem deployment — shipped for automotive,
-          healthcare and telecom teams and measured on real hardware.
+          I build AI agents that work together, remember what matters and get tested before they ship. Most of it runs on
+          the client’s own hardware, for teams in automotive, healthcare and telecom.
         </p>
         <div class="ctas" data-intro>
           <a href="#projects" class="btn btn-primary">View work</a>
@@ -63,8 +63,8 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
       </div>
       <figure class="sysview panel" data-intro>
         <figcaption class="sv-head">
-          <span class="label strong">How I build · agent runtime</span>
-          <span class="label">The pattern shared by the projects below</span>
+          <span class="label strong">How my agent systems fit together</span>
+          <span class="label">Most projects below follow this shape</span>
         </figcaption>
         <div class="sv-art"><Fragment set:html={hero} /></div>
       </figure>
@@ -75,8 +75,8 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
     <div class="container">
       <div class="map-head">
         <p class="eyebrow"><span class="live" aria-hidden="true"></span>Live map</p>
-        <h2 id="map-h">{projects.length} systems, one connected map</h2>
-        <p class="muted">Every project with its agents, databases, tools, models and stack. Shared technology links them. It tours each project on its own — click any node to inspect it, and open a project’s case study from the panel.</p>
+        <h2 id="map-h">All {projects.length} projects on one map</h2>
+        <p class="muted">Each project is linked to its agents, databases, tools and models. When two projects use the same technology, they share a node. The map walks through one project at a time. Click anything to look closer, and open the case study from the side panel.</p>
       </div>
       <ProjectGraph graph={mapGraph} tour height={560} />
     </div>
@@ -93,8 +93,8 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
     <div class="container">
       <div class="section-head">
         <p class="eyebrow"><span class="idx">01</span>Selected work</p>
-        <h2 id="proj-h">Systems I have designed, built and measured</h2>
-        <p>Each card shows the system’s real architecture. Open one for the request lifecycle, data stores and agents.</p>
+        <h2 id="proj-h">What I’ve built, and how well it works</h2>
+        <p>Each card shows how the system is actually wired. Open one to see how a request moves through it, where the data lives and which agents do the work.</p>
       </div>
       <div class="filters" role="group" aria-label="Filter projects">
         <button type="button" class="filter" data-filter="all" aria-pressed="true">All · {projects.length}</button>
@@ -115,7 +115,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
       <div data-group="design" class="group">
         <div class="group-head">
           <h3>Platform architecture</h3>
-          <span class="label">Designed end to end · not built</span>
+          <span class="label">Fully designed, not built yet</span>
         </div>
         <div class="grid-c">{designed.map((p) => <ProjectCard project={p} />)}</div>
       </div>
@@ -128,7 +128,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
     <div class="container">
       <div class="section-head">
         <p class="eyebrow"><span class="idx">02</span>Results</p>
-        <h2 id="results-h">Measured on stated hardware — before and after</h2>
+        <h2 id="results-h">Before and after, measured on real hardware</h2>
       </div>
       <ResultsCharts />
     </div>
@@ -139,7 +139,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
     <div class="container">
       <div class="section-head">
         <p class="eyebrow"><span class="idx">03</span>Experience</p>
-        <h2 id="exp-h">{job.company} — {job.start} to present</h2>
+        <h2 id="exp-h">{job.company}, since {job.start}</h2>
       </div>
       <div class="exp">
         <div class="role">
@@ -174,7 +174,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
       <dl class="edu">
         <div>
           <dt class="label">Education</dt>
-          <dd>{education.degree} — {education.school}, {education.period} · {education.grade}</dd>
+          <dd>{education.degree}, {education.school}, {education.period} · {education.grade}</dd>
         </div>
         <div>
           <dt class="label">Certifications</dt>
@@ -255,7 +255,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
     <div class="container contact-grid">
       <div class="cl">
         <p class="eyebrow"><span class="idx">06</span>Contact</p>
-        <h2 id="contact-h">Building something agentic? Let’s talk.</h2>
+        <h2 id="contact-h">Working on something with AI agents? I’d like to hear about it.</h2>
         <a href={`mailto:${site.email}`} class="email">{site.email}</a>
         <div class="ctas">
           <button type="button" class="btn" id="copy-email" data-email={site.email}><Icon name="copy" size={16} /> Copy address</button>
@@ -392,7 +392,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
       await navigator.clipboard.writeText(email);
       if (copyStatus) copyStatus.textContent = 'Copied to clipboard.';
     } catch {
-      if (copyStatus) copyStatus.textContent = `Copy failed — the address is ${email}`;
+      if (copyStatus) copyStatus.textContent = `Couldn’t copy it. The address is ${email}`;
     }
   });
 </script>

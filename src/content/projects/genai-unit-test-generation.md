@@ -1,6 +1,6 @@
 ---
 title: "GenAI-Powered Automated Unit Testing, Compilation & Debugging"
-summary: A four-stage LangGraph loop that analyses source code, writes unit tests, compiles and runs them, and feeds failures back to the LLM until they pass — for Go, Python and Java.
+summary: A four-stage LangGraph loop that analyses source code, writes unit tests, compiles and runs them, and sends failures back to the LLM until they pass. It covers Go, Python and Java.
 category: Agentic AI
 tags: [LLMOps & Eval]
 status: built
@@ -25,21 +25,21 @@ constraints:
   - Several languages and build systems
   - Every step traceable for debugging and cost control
 built:
-  - An Analyzer that parses source code with Tree-sitter.
-  - A Generator that writes tests with the LLM.
-  - A Validator that compiles and runs them.
-  - An Optimizer that feeds failures back to the LLM to fix them and raise coverage.
-  - RAG-based error resolution over Stack Overflow, GitHub and official documentation, so the LLM finds real fixes.
-  - Langfuse tracing and a coverage dashboard.
+  - I built an Analyzer that parses source code with Tree-sitter.
+  - I built a Generator that writes tests with the LLM.
+  - I built a Validator that compiles and runs them.
+  - I built an Optimizer that feeds failures back to the LLM to fix them and raise coverage.
+  - I added RAG-based error resolution over Stack Overflow, GitHub and official documentation, so the LLM finds real fixes.
+  - I added Langfuse tracing and a coverage dashboard.
 flow:
   caption: The loop repeats until tests compile, pass and reach coverage.
   steps:
     - step: Analyzer
-      detail: Tree-sitter parse — signatures, types, branches
+      detail: Tree-sitter parse of signatures, types and branches
     - step: Generator
       detail: LLM writes tests grounded in the parse
     - step: Validator
       detail: Compile and run
     - step: Optimizer
-      detail: Failures + retrieved fixes go back to the LLM
+      detail: Failures and retrieved fixes go back to the LLM
 ---

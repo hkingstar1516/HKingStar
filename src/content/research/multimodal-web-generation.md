@@ -2,7 +2,7 @@
 title: Multimodal AI for automated web development
 kind: R&D
 venue: Internal R&D
-summary: Fine-tuned Stable Diffusion XL and Phi 3.5 Vision to turn text prompts into website mock-ups and working HTML, CSS and JavaScript, with a LangGraph agent loop for design refinement.
+summary: I fine-tuned Stable Diffusion XL and Phi 3.5 Vision to turn text prompts into website mock-ups and working HTML, CSS and JavaScript. A LangGraph agent loop refines the design.
 points:
   - Text prompt → visual mock-up with fine-tuned SDXL
   - Mock-up → HTML / CSS / JS with fine-tuned Phi 3.5 Vision

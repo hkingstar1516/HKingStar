@@ -1,7 +1,7 @@
 ---
 title: "Agentic AI-Based Automated Vehicle Climate Control"
 codename: "A-MEM"
-summary: The driver just says “I’m feeling cold”. Four cooperating LLM agents set blower, vents and windows together, using a persistent agentic memory that learns each driver’s comfort over time.
+summary: The driver says “I’m feeling cold”. Four cooperating LLM agents set blower, vents and windows together, backed by a persistent agentic memory that learns each driver’s comfort over time.
 category: Agentic AI
 tags: [ML Systems]
 status: built
@@ -21,29 +21,29 @@ metrics:
     note: post-action verification hook
   - value: "Local + cloud"
     label: LLM routing
-    note: on-device model with cloud fallback
-problem: Drivers keep adjusting temperature, fan speed, vents and windows by hand while driving, which is distracting — and standard auto-climate ignores each person’s health and habits.
+    note: on-device model, with cloud fallback
+problem: Drivers keep adjusting temperature, fan speed, vents and windows by hand while driving. That is distracting. Standard auto-climate ignores each person’s health and habits.
 constraints:
   - Runs on a Qualcomm Snapdragon SA8255P automotive platform
-  - Safety limits must hold no matter what a model says
+  - Safety limits must hold whatever the model says
 built:
-  - Four LLM agents — Memory, Blower, Ventilation and Window — that coordinate to choose one cabin action for the driver and the conditions.
-  - A-MEM as the reasoning backbone — each interaction is stored as a structured note, linked to related notes and updated over time (Zettelkasten-style), so agents recall connected context such as health profile, comfort preferences and weather and time patterns instead of isolated records.
+  - Four LLM agents (Memory, Blower, Ventilation and Window) coordinate to choose one cabin action for the driver and the conditions.
+  - A-MEM is the reasoning backbone. Each interaction is stored as a structured note, linked to related notes and updated over time (Zettelkasten-style). Agents recall connected context, such as health profile, comfort preferences, and weather and time patterns, instead of isolated records.
   - Retrieval-grounded prompting to suppress hallucinated actions.
-  - A post-action verification hook that checks every agent’s output against safety limits (for example 18–32 °C) and sends failed actions back to the agent with reasons.
-  - Python orchestration over a Rust (Tokio) embedded layer, with Qdrant and ChromaDB memory and a local / cloud LLM router.
+  - A post-action verification hook checks every agent’s output against safety limits, such as 18–32 °C. Failed actions go back to the agent, with reasons.
+  - Python orchestrates a Rust (Tokio) embedded layer. Memory runs on Qdrant and ChromaDB, and a router chooses between local and cloud LLMs.
 flow:
-  caption: From a spoken sentence to a verified cabin change.
+  caption: From one spoken sentence to a verified cabin change.
   steps:
     - step: Speak
       detail: “I’m feeling cold”
     - step: Recall
-      detail: A-MEM returns linked profile, preferences, weather and time
+      detail: A-MEM returns the linked profile, preferences, weather and time
     - step: Decide
       detail: Four agents agree on one cabin action
     - step: Verify
-      detail: Deterministic hook enforces safety limits
+      detail: A deterministic hook enforces the safety limits
     - step: Act & learn
-      detail: Rust layer applies it; the outcome is written back to memory
-boundary: Agents propose; deterministic limits decide what reaches the vehicle.
+      detail: The Rust layer applies it. The outcome is written back to memory.
+boundary: Agents propose. Deterministic limits decide what reaches the vehicle.
 ---

@@ -49,7 +49,7 @@ const idx = () => String(++n).padStart(2, '0');
     {
       project.id === 'a-mem-vehicle-climate-agents' && (
         <a class="btn live" href={withBase('/explorer/#memory')}>
-          Watch A-MEM run live — note construction, linking, evolution, retrieval <Icon name="arrow-right" size={16} />
+          Watch A-MEM run live: notes, links, evolution and search <Icon name="arrow-right" size={16} />
         </a>
       )
     }
@@ -144,7 +144,7 @@ const idx = () => String(++n).padStart(2, '0');
       <section class="block">
         <div class="sh">
           <p class="eyebrow"><span class="idx">{idx()}</span>Data architecture</p>
-          <h3 class="h">Which store holds what — and why that type</h3>
+          <h3 class="h">Where the data lives, and why</h3>
         </div>
         <DataMap data={d.data} hub={hub} uid={`dm-${project.id}`} />
       </section>
@@ -156,7 +156,7 @@ const idx = () => String(++n).padStart(2, '0');
       <section class="block">
         <div class="sh">
           <p class="eyebrow"><span class="idx">{idx()}</span>Connections</p>
-          <h3 class="h">What this system is built from — and what it shares</h3>
+          <h3 class="h">What it’s built from, and what it shares with other projects</h3>
         </div>
         <ProjectGraph graph={graph} id={project.id} />
       </section>

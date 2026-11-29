@@ -7,7 +7,7 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/keyur-hirpara-37852519b/',
   github: 'https://github.com/keyurhirpara',
   description:
-    'Senior Generative AI Engineer building production agentic AI: multi-agent systems, agentic memory, LLM evaluation and sovereign, on-prem deployment.',
+    'Senior Generative AI Engineer. I build production agentic AI: multi-agent systems, agentic memory, LLM evaluation and sovereign, on-prem deployment.',
 } as const;
 
 export const nav = [
@@ -23,9 +23,9 @@ export const nav = [
 export const proof = [
   { value: '4+ yrs', label: 'shipping GenAI at Capgemini Engineering' },
   { value: 'RASSE 2025', label: 'peer-reviewed paper on agentic reasoning for surgical robotics' },
-  { value: '0.00% FP', label: 'at 91.0% recall — air-gapped agentic WAF on one NVIDIA A2' },
+  { value: '0.00% FP', label: 'at 91.0% recall. Air-gapped agentic WAF on one NVIDIA A2.' },
   { value: '45 → 6 min', label: '672-test LLM regression suite in CI, 83% less memory' },
-  { value: '4× GEM', label: '+ 2× WOW awards · rank 56 of 10,000+ in a global DS challenge' },
+  { value: '4× GEM', label: '+ 2× WOW awards; rank 56 of 10,000+ in a global DS challenge' },
 ] as const;
 
 export type IconName =
@@ -40,12 +40,12 @@ export const capabilities: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'bot',
     title: 'Agentic systems & copilots',
-    body: 'Multi-agent workflows in LangGraph with tool use over MCP, human-in-the-loop gates, structured outputs and verification hooks.',
+    body: 'Multi-agent workflows in LangGraph, with tools called over MCP, human approval gates, structured outputs and verification hooks.',
   },
   {
     icon: 'database',
     title: 'RAG & agentic memory',
-    body: 'Hybrid retrieval (dense + BM25) with re-ranking, knowledge graphs, and A-MEM linked memory that agents read and update over time.',
+    body: 'Hybrid retrieval (dense + BM25) with re-ranking, knowledge graphs, and linked A-MEM memory that agents read and update over time.',
   },
   {
     icon: 'check',
@@ -60,12 +60,12 @@ export const capabilities: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'shield',
     title: 'AI security',
-    body: 'Prompt-, jailbreak- and tool-injection defence, LLM application security, and licence-clean SBOM / model-BOM release gates.',
+    body: 'Defence against prompt, jailbreak and tool injection, LLM app security, and licence-clean SBOM / model-BOM release gates.',
   },
   {
     icon: 'layers',
     title: 'Simulation, XR & digital twins',
-    body: 'Geospatial and IoT digital twins, and Unreal / Unity simulation platforms with an AI layer for scoring, tutoring and scenario generation.',
+    body: 'Geospatial and IoT digital twins, plus Unreal and Unity simulation platforms with an AI layer for scoring, tutoring and scenario generation.',
   },
 ];
 
@@ -77,21 +77,21 @@ export const experience = [
     start: 'Jan 2023',
     end: 'Present',
     summary:
-      'Build and ship agentic AI systems for automotive, healthcare and telecom clients, and lead an internal agentic-AI R&D team and its internship programme.',
+      'I build and ship agentic AI systems for automotive, healthcare and telecom clients, and I lead an internal agentic-AI R&D team and its internship programme.',
     highlights: [
-      { slug: 'mop-agent-llm-evaluation', name: 'MOP Agent', text: 'Took LLM testing from POC to a 672-test Promptfoo suite in GitLab CI: peak memory 3.7 GB → ~650 MB, full run ~45 → ~6 min per shard.' },
-      { slug: 'a-mem-vehicle-climate-agents', name: 'A-MEM', text: 'Built four cooperating LLM agents over A-MEM agentic memory for hands-free cabin climate control on Qualcomm SA8255P, with a Rust embedded layer.' },
-      { slug: 'medical-device-log-rca', name: 'Medical Device Log Intelligence & RCA', text: 'Built a 5-agent LangGraph pipeline that cut surgical-device fault diagnosis from 3–4 days to ~10 minutes; published at RASSE 2025.' },
-      { slug: 'persona-prediction-dynamic-qos', name: 'User Persona Prediction & Dynamic QoS', text: 'Built a real-time 3-layer LSTM persona classifier driving DSCP-based bandwidth allocation across 120+ apps.' },
-      { slug: 'genai-unit-test-generation', name: 'GenAI Automated Unit Testing', text: 'Built a four-stage LangGraph loop that writes, compiles, runs and fixes unit tests for Go, Python and Java.' },
+      { slug: 'mop-agent-llm-evaluation', name: 'MOP Agent', text: 'I took LLM testing from POC to a 672-test Promptfoo suite in GitLab CI: peak memory 3.7 GB to ~650 MB, full run ~45 to ~6 min per shard.' },
+      { slug: 'a-mem-vehicle-climate-agents', name: 'A-MEM', text: 'I built four cooperating LLM agents on A-MEM agentic memory for hands-free cabin climate control on Qualcomm SA8255P, with a Rust embedded layer.' },
+      { slug: 'medical-device-log-rca', name: 'Medical Device Log Intelligence & RCA', text: 'I built a 5-agent LangGraph pipeline that cut surgical-device fault diagnosis from 3–4 days to ~10 minutes. Published at RASSE 2025.' },
+      { slug: 'persona-prediction-dynamic-qos', name: 'User Persona Prediction & Dynamic QoS', text: 'I built a real-time 3-layer LSTM persona classifier driving DSCP-based bandwidth allocation across 120+ apps.' },
+      { slug: 'genai-unit-test-generation', name: 'GenAI Automated Unit Testing', text: 'I built a four-stage LangGraph loop that writes, compiles, runs and fixes unit tests for Go, Python and Java.' },
     ],
   },
 ] as const;
 
 export const awards = [
   { title: 'RASSE 2025 publication', detail: '“Stateful Chain-of-Reasoning: Agentic LLMs Pipeline for State Transition Analysis and Redundancy Pruning in Surgical Robotics”' },
-  { title: '4× GEM Award', detail: 'Capgemini, 2025–26 — AI delivery' },
-  { title: '2× WOW Award', detail: 'Capgemini, 2024–25 — GenAI innovation' },
+  { title: '4× GEM Award', detail: 'Capgemini, 2025–26: AI delivery' },
+  { title: '2× WOW Award', detail: 'Capgemini, 2024–25: GenAI innovation' },
   { title: 'Global Data Science Challenge 2023', detail: 'Rank 56 of 10,000+ participants in Capgemini’s international competition' },
 ] as const;
 

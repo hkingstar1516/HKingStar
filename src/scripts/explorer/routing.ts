@@ -103,7 +103,7 @@ export function initRouting(root: HTMLElement, docs: Doc[], metrics: Metric[]) {
     });
     const dc = svg('circle', { cx: X[4], cy: lanes.primary[4], r: 14, fill: c.raised, stroke: c.ok, 'stroke-width': 1.6 }, fig); void dc;
     const tick = svg('path', { d: `M${X[4] - 6} ${lanes.primary[4]} l4 4 l8 -9`, fill: 'none', stroke: c.ok, 'stroke-width': 2, 'stroke-linecap': 'round' }, fig); void tick;
-    legend.innerHTML = (['primary', 'secondary', 'fallback'] as Path[]).map((p) => `<span><i style="background:linear-gradient(90deg,${pc[p][0]},${pc[p][1]})"></i>${p === 'primary' ? 'Primary — answered from case studies' : p === 'secondary' ? 'Secondary — metrics branch in parallel' : 'Fallback — critic sent it back, search widened'} <span class="mono">${cnt[p]} · ${Math.round((cnt[p] / n) * 100)}%</span></span>`).join('')
+    legend.innerHTML = (['primary', 'secondary', 'fallback'] as Path[]).map((p) => `<span><i style="background:linear-gradient(90deg,${pc[p][0]},${pc[p][1]})"></i>${p === 'primary' ? 'Primary: answered from the case studies' : p === 'secondary' ? 'Secondary: the metrics branch ran alongside' : 'Fallback: the checker sent it back for a wider search'} <span class="mono">${cnt[p]} · ${Math.round((cnt[p] / n) * 100)}%</span></span>`).join('')
       + `<span class="label">${n} real questions · ${limited} still ungrounded after retry · avg ${(results.reduce((a, r) => a + r.ms, 0) / n).toFixed(2)} ms each</span>`;
     samples.innerHTML = (['primary', 'secondary', 'fallback'] as Path[]).map((p) => `<div><p class="label">${p}</p><ul>${results.filter((r) => r.path === p).slice(0, 3).map((r) => `<li>${r.q}${!r.grounded ? ' <span class="label">(ungrounded)</span>' : ''}</li>`).join('')}</ul></div>`).join('');
   }

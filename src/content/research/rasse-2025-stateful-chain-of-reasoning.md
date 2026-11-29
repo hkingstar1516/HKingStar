@@ -3,7 +3,7 @@ title: "Stateful Chain-of-Reasoning: Agentic LLMs Pipeline for State Transition 
 kind: Paper
 venue: RASSE 2025
 year: "2025"
-summary: Peer-reviewed paper on the agentic LLM pipeline behind the medical-device root-cause system.
+summary: A peer-reviewed paper on the agentic LLM pipeline behind the medical-device root-cause system.
 points:
   - Stateful chain of reasoning across LLM agents
   - State-transition analysis and redundancy pruning in surgical-robotics logs

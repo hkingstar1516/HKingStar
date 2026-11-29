@@ -1,7 +1,7 @@
 ---
 title: "AI-Powered HR Management Platform"
 codename: "Agentic AI HRMS"
-summary: HR staff type a plain-language request — “hire a senior backend developer” — and a team of AI agents runs the workflow end to end, with HR approving every recommendation.
+summary: HR staff type a request in plain language, such as “hire a senior backend developer”. A team of AI agents runs the workflow, and HR approves every recommendation.
 category: Agentic AI
 tags: []
 status: built
@@ -17,17 +17,17 @@ metrics:
   - value: "100%"
     label: of recommendations reviewed by HR
     note: human-in-the-loop by design
-problem: HR teams spend hours on repetitive work — writing job descriptions, screening resumes, scheduling interviews and answering the same policy questions.
+problem: HR teams spend hours on repetitive work. That includes writing job descriptions, screening resumes, scheduling interviews and answering the same policy questions.
 constraints:
   - People decisions stay with people
   - Policy answers must be grounded in the organisation’s own documents
 built:
-  - A LangGraph coordinator that routes each request to specialist agents — Recruitment, Resume Parser, Candidate Matcher, Interview Scheduler, Onboarding, Performance and an HR Chatbot.
-  - Shared A-MEM knowledge memory, so agents build on each other’s context across a whole hiring cycle.
-  - Self-correcting agentic RAG over HR policies and records.
-  - Human-in-the-loop review on every recommendation, and MCP tools for the systems the agents act on.
+  - I built a LangGraph coordinator that routes each request to specialist agents. They are Recruitment, Resume Parser, Candidate Matcher, Interview Scheduler, Onboarding, Performance and an HR Chatbot.
+  - I built shared A-MEM knowledge memory. The agents build on each other’s context across a whole hiring cycle.
+  - I built self-correcting agentic RAG over HR policies and records.
+  - I built human-in-the-loop review for every recommendation. I also built MCP tools for the systems the agents act on.
 flow:
-  caption: One plain-language request, end to end.
+  caption: One plain-language request, from start to finish.
   steps:
     - step: Request
       detail: HR asks in plain language

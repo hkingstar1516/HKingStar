@@ -21,9 +21,9 @@ const STEPS: [string, string][] = [
   ['Token embeddings', 'Each id looks up a learned vector of size d_model (16 here, 4,096 in Qwen3-8B).'],
   ['Positional encoding', 'Sinusoidal PE(pos, 2i) = sin(pos / 10000^(2i/d)) is added so order matters. Modern LLMs mostly use RoPE.'],
   ['Q, K, V projections', 'q = xW_Q, k = xW_K, v = xW_V for every token and head.'],
-  ['Attention scores', 'score = q·kᵀ / √d_head — how much each token should look at each other token.'],
+  ['Attention scores', 'score = q·kᵀ / √d_head. It says how much each token should look at every other token.'],
   ['Causal mask', 'In a decoder, token t may not see tokens after t: future scores are set to −∞.'],
-  ['Softmax', 'Each row of scores becomes a probability distribution — the heatmap.'],
+  ['Softmax', 'Each row of scores turns into probabilities that add up to 1. That is the heatmap.'],
   ['Attention output', 'Weighted sum of value vectors, per head; heads are concatenated and projected by W_O.'],
   ['Multi-head', 'Several heads attend in parallel. GQA shares one K/V among a group of query heads; MQA shares one K/V across all.'],
   ['Residual connection', 'x + Attention(x): the block learns a change to the stream, which keeps gradients healthy.'],
@@ -32,7 +32,7 @@ const STEPS: [string, string][] = [
   ['Transformer blocks', 'Attention + FFN, repeated (2 blocks here; 36 in Qwen3-8B, 32 in Llama 3.1 8B).'],
   ['Final normalization', 'One more LayerNorm on the last hidden state.'],
   ['Output projection', 'Hidden state × W_vocab gives one score per vocabulary token.'],
-  ['Logits', 'Unnormalised scores — the bar chart before softmax.'],
+  ['Logits', 'Raw scores, one per word, before softmax turns them into probabilities.'],
   ['Softmax probabilities', 'Temperature, top-k and top-p reshape the distribution before sampling.'],
   ['Next-token & generation', 'Pick a token, append it, repeat. Earlier K/V are cached so each new step only computes the new token.'],
 ];
@@ -200,7 +200,7 @@ export function initTransformer(root: HTMLElement, kvConfigs: { name: string; la
     drawAll();
   }
   function generate() {
-    if (tokens.length >= MAX_T) { genEl.innerHTML = tokens.map((t, i) => (i >= prefill ? `<mark>${t}</mark>` : t)).join(' ') + ` <span class="label">· context window full (${MAX_T}) — run prefill to start again</span>`; return; }
+    if (tokens.length >= MAX_T) { genEl.innerHTML = tokens.map((t, i) => (i >= prefill ? `<mark>${t}</mark>` : t)).join(' ') + ` <span class="label">· the context window is full (${MAX_T} tokens). Run prefill to start again.</span>`; return; }
     const t0 = performance.now();
     const p = dist();
     let next = 0;

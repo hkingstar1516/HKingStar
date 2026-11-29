@@ -252,7 +252,7 @@ export const art = {
   },
 
   'medical-device-log-rca': {
-    title: 'Medical device log RCA: device logs flow through five agents — Log Parser, Issue Detection, Error Analysis, Root Cause Identification, Compliance — into an FDA-compliant report',
+    title: 'Medical device log RCA: device logs pass through five agents (Log Parser, Issue Detection, Error Analysis, Root Cause Identification and Compliance) and come out as an FDA-compliant report',
     edges: [
       { d: 'M156 43 H172', flow: true },
       { d: 'M244 58 V72', flow: true },

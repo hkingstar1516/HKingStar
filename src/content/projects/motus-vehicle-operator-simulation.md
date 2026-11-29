@@ -1,7 +1,7 @@
 ---
 title: "Universal Vehicle-Operator Training Simulation"
 codename: "MOTUS"
-summary: Architecture for one Unreal Engine 5 simulation core that trains operators of any vehicle — car, truck, excavator, aircraft, drone, ship or train — from a desktop or VR trainer up to a full cockpit or motion platform.
+summary: I designed one Unreal Engine 5 simulation core that trains operators of any vehicle, from car and truck to excavator, aircraft, drone, ship or train. It runs from a desktop or VR trainer up to a full cockpit or motion platform.
 category: Simulation & XR
 tags: [Agentic AI]
 status: design
@@ -19,20 +19,20 @@ metrics:
   - value: "< 50 ms"
     label: motion-cue latency
     note: design target
-problem: Full simulators cost millions and cover a single vehicle type, so a training institute buys a different vendor for every domain — while operator and pilot shortages keep growing.
+problem: Full simulators cost millions and cover a single vehicle type. So a training institute buys a different vendor for every domain, while operator and pilot shortages keep growing.
 constraints:
-  - Never claim a certification it does not hold — desktop and VR procedure trainers first
+  - Never claim a certification it does not hold. Start with desktop and VR procedure trainers.
   - Customers’ validated vehicle dynamics stay on their premises
-  - Defence content limited to driving, crew and emergency procedures — no weapons
+  - Defence content is limited to driving, crew and emergency procedures, with no weapons
   - AI stays outside the real-time loop
 built:
-  - A deterministic fixed-step executive (60–1000 Hz) with record and replay, time-warp and multi-node distribution.
-  - An Unreal Engine 5 image generator driven over CIGI — large-world coordinates, volumetric weather, nDisplay, Pixel Streaming and OpenXR VR.
-  - Vehicle dynamics from JSBSim (air), Project Chrono (ground and tracked), PX4 (drones), in-house maritime 6-DoF and rail traction — plus bring-your-own-model as FMI 3.0 FMUs inside an encrypted enclave.
+  - I designed a deterministic fixed-step executive (60–1000 Hz), with record and replay, time-warp and multi-node distribution.
+  - I designed an Unreal Engine 5 image generator driven over CIGI, with large-world coordinates, volumetric weather, nDisplay, Pixel Streaming and OpenXR VR.
+  - Vehicle dynamics come from JSBSim (air), Project Chrono (ground and tracked), PX4 (drones) and in-house maritime 6-DoF and rail traction. Customers can also bring their own model as FMI 3.0 FMUs, run inside an encrypted enclave.
   - An interop fabric for CIGI, DIS, HLA and ROS 2, with OpenSCENARIO and OpenDRIVE scenarios.
-  - An AI spine — an orchestrator over supervisors and specialist agents — for scenario generation, instructor copilots, voice ATC and crew, and performance scoring.
+  - An AI spine that orchestrates supervisors and specialist agents for scenario generation, instructor copilots, voice ATC and crew, and performance scoring.
 layers:
-  caption: Domains sit on editions, powered by one AI spine and one shared core.
+  caption: Domains sit on editions, all powered by one AI spine and one shared core.
   bands:
     - name: Domains
       note: What is being operated
@@ -59,6 +59,6 @@ decisions:
     body: OEMs will not hand over validated dynamics. Their FMUs run inside an encrypted enclave on their own premises.
   - title: AI outside the real-time loop
     body: The executive must stay deterministic and replayable. Agents generate scenarios, voice crew and score performance from outside it.
-boundary: Desktop and VR procedure and part-task trainers first, with no claim of regulator qualification it does not hold. Defence content covers driving, crew, navigation and emergency procedures only — no weapons, targeting or fire control.
-next: "Status: architecture complete. The first build phase stands up the shared core with road and heavy-machine trainers."
+boundary: Desktop and VR procedure and part-task trainers first, with no claim of regulator qualification it does not hold. Defence content covers driving, crew, navigation and emergency procedures only, with no weapons, targeting or fire control.
+next: "Architecture is complete. The first build phase stands up the shared core with road and heavy-machine trainers."
 ---

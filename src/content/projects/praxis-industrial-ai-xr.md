@@ -1,7 +1,7 @@
 ---
 title: "Industrial AI + XR — Inspect, Maintain, Repair"
 codename: "PRAXIS"
-summary: Architecture for a Unity 6 platform that trains frontline technicians and guides live jobs — step-by-step AR work instructions on tablets they already own, remote expert assist, AI visual inspection and a RAG technician copilot.
+summary: I designed the architecture for a Unity 6 platform. It trains frontline technicians and guides live jobs with step-by-step AR work instructions on tablets they already own, plus remote expert assist, AI visual inspection and a RAG technician copilot.
 category: Simulation & XR
 tags: [Agentic AI]
 status: design
@@ -20,18 +20,18 @@ metrics:
     label: one workflow from classroom to live job
 problem: Skilled-worker retirements and slow new-hire ramp-up leave plants short-handed, paper SOPs cause errors and rework, and recent exits of enterprise AR headsets left many teams without a supported path.
 constraints:
-  - Tablet-first — near-zero hardware cost, headsets optional
+  - Tablet first, with near-zero hardware cost and headsets optional
   - On-prem option for sensitive plants
   - AI never clears a safety step on its own
   - Audit trails that support ISO 9001 / AS9100
 built:
-  - One Unity 6 runtime that renders every reality mode — tablet AR, passthrough MR, VR, desktop and web — from one build, hosting a signed procedure state machine.
+  - I designed one Unity 6 runtime that renders every reality mode (tablet AR, passthrough MR, VR, desktop and web) from one build. It hosts a signed procedure state machine.
   - CAD, mesh and point-cloud import with automatic part trees and disassembly, AI drafting of procedures from manuals, and photo-to-twin capture with Gaussian splats.
-  - Vision inspection — RT-DETR / D-FINE detectors, SAM 2 masks and OCR — on-device via Unity Sentis or on an edge GPU, acting as a second reader against manual limits.
-  - A technician copilot — on-prem LLM with RAG over manuals and procedures, LangGraph agents traced in Langfuse.
-  - Connected tools — Bluetooth digital torque wrenches — so measured values are captured, never typed, and checked against each step’s tolerance.
+  - Vision inspection with RT-DETR / D-FINE detectors, SAM 2 masks and OCR. It runs on-device via Unity Sentis or on an edge GPU, acting as a second reader against manual limits.
+  - A technician copilot that runs an on-prem LLM with RAG over manuals and procedures, with LangGraph agents traced in Langfuse.
+  - Connected tools such as Bluetooth digital torque wrenches capture measured values, never typed, and check each one against the step’s tolerance.
 layers:
-  caption: Six layers — every asset and sector is a content pack on the same core.
+  caption: Six layers. Every asset and sector is a content pack on the same core.
   bands:
     - name: Experience
       note: Device-flexible, tablet first
@@ -59,5 +59,5 @@ decisions:
   - title: Inspection AI as a second reader
     body: The model finds and sizes defects; a person clears the part. It supports inspection rather than replacing metrology.
 boundary: AI-generated procedures always need qualified human approval before use on real equipment, and AI inspection never clears an item on its own.
-next: "Status: architecture and specification complete. The first build phase is authoring plus tablet AR work instructions."
+next: "Architecture and specification are complete. The first build phase is authoring and tablet AR work instructions."
 ---

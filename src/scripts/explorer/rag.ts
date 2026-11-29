@@ -57,7 +57,7 @@ export function initRAG(root: HTMLElement, docs: Doc[]) {
     svg('rect', { width: 910, height: 262, fill: hv('--canvas') }, graph);
     svg('rect', { width: 910, height: 262, fill: 'url(#rag-grid)' }, graph);
     const lab = (x: number, y: number, t: string) => { const e = svg('text', { x, y, 'font-size': 9, 'font-family': 'var(--font-mono)', fill: c.text3 }, graph); e.textContent = t; };
-    lab(20, 14, 'INGEST — DOCUMENTS → INDEX'); lab(20, 158, 'QUERY — QUESTION → CONTEXT → LLM');
+    lab(20, 14, 'INGEST · DOCUMENTS → INDEX'); lab(20, 158, 'QUERY · QUESTION → CONTEXT → LLM');
     LINKS.forEach(([a, b]) => {
       const d = edgePath([a, b]);
       const done = stages[a].status === 'done' && stages[b].status !== 'idle';
@@ -81,7 +81,7 @@ export function initRAG(root: HTMLElement, docs: Doc[]) {
       svg('circle', { cx: NW, cy: NH / 2, r: 4, fill: on ? col : c.surface, stroke: col }, g);
       const t = svg('text', { x: 12, y: 26, 'font-size': 12.5, 'font-weight': 600, fill: c.text }, g); t.textContent = s.label;
       const m = svg('text', { x: 12, y: 44, 'font-size': 10, 'font-family': 'var(--font-mono)', fill: s.status === 'error' ? '#e5484d' : on ? col : c.text3 }, g);
-      m.textContent = s.status === 'idle' ? '○ waiting' : s.status === 'active' ? '● running…' : s.status === 'error' ? '✕ failed — retrying' : s.status === 'skipped' ? '– not connected' : `✓ ${(s.ms ?? 0) < 0.1 ? '<0.1' : fmt(s.ms ?? 0, 1)} ms`;
+      m.textContent = s.status === 'idle' ? '○ waiting' : s.status === 'active' ? '● running…' : s.status === 'error' ? '✕ failed, retrying' : s.status === 'skipped' ? '– not connected' : `✓ ${(s.ms ?? 0) < 0.1 ? '<0.1' : fmt(s.ms ?? 0, 1)} ms`;
       const o = svg('text', { x: 12, y: 60, 'font-size': 9.5, fill: c.text3 }, g); o.textContent = (s.out ?? '').split('\n')[0].slice(0, 26);
     });
     detail.innerHTML = '';
@@ -104,7 +104,7 @@ export function initRAG(root: HTMLElement, docs: Doc[]) {
     await new Promise((r) => setTimeout(r, 140)); // let the frame paint so the active state is visible
     const t0 = performance.now();
     try {
-      if (opts.fail) throw new Error('Injected failure (demo toggle) — retrying');
+      if (opts.fail) throw new Error('Failure injected by the demo switch. Retrying.');
       s.out = fn();
       s.ms = performance.now() - t0;
       s.status = 'done';

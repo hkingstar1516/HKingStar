@@ -57,13 +57,13 @@ const edges = [['client', 'api'], ['api', 'guard'], ['guard', 'orchestrator'], [
 const trace = ['client', 'api', 'guard', 'orchestrator', 'agents', 'memory', 'agents', 'rag', 'embed', 'vectordb', 'embed', 'rag', 'rerank', 'rag', 'agents', 'mcp', 'agents', 'llm', 'tok', 'llm', 'kv', 'llm', 'agents', 'orchestrator', 'guard', 'api', 'client'];
 const types = ['client', 'service', 'agents', 'model', 'tools', 'rag', 'data', 'eval'];
 const fineTune = [
-  ['Full fine-tuning', 'All weights', 'Large labelled set', 'Highest — weights, gradients and optimizer states', 'You own a domain and the compute; maximum quality'],
+  ['Full fine-tuning', 'All weights', 'Large labelled set', 'Highest: weights, gradients and optimizer states', 'You have the data and the GPUs, and want the best quality'],
   ['SFT / instruction tuning', 'All or adapter weights', 'Prompt → ideal response pairs', 'Depends on method', 'Teach a format, tone or task'],
-  ['LoRA', 'Low-rank A, B on chosen projections', 'Small to medium', 'Low — base frozen', 'Most domain adaptation on one GPU'],
-  ['QLoRA', 'LoRA on a 4-bit (NF4) frozen base', 'Small to medium', 'Lowest — 4-bit base', 'Large models on a single consumer GPU'],
+  ['LoRA', 'Small A and B matrices on chosen projections', 'Small to medium', 'Low, the base stays frozen', 'Most domain adaptation on one GPU'],
+  ['QLoRA', 'LoRA on a 4-bit (NF4) frozen base', 'Small to medium', 'Lowest, the base is 4-bit', 'Big models on a single consumer GPU'],
   ['PEFT (family)', 'Adapters, prefixes, LoRA, IA³', 'Small', 'Low', 'Many tasks sharing one base model'],
-  ['DPO', 'Policy, against a frozen reference', 'Chosen vs rejected pairs', 'Moderate — two models', 'Align preferences without a reward model'],
-  ['RLHF (PPO)', 'Policy with a learned reward model', 'Human preference rankings', 'High — policy, reference, reward, value', 'Large-scale alignment with online feedback'],
+  ['DPO', 'The policy, compared against a frozen copy', 'Pairs of preferred and rejected answers', 'Moderate, two models in memory', 'Teach preferences without training a reward model'],
+  ['RLHF (PPO)', 'The policy, guided by a learned reward model', 'Human preference rankings', 'High: policy, reference, reward and value models', 'Large-scale alignment with ongoing feedback'],
   ['Distillation', 'A smaller student', 'Teacher outputs / logits', 'Student-sized', 'Ship a fast model that mimics a big one'],
   ['Quantization (PTQ / QAT)', 'Numeric precision of weights', 'Calibration set (PTQ) or training (QAT)', 'Cuts weight memory 2–8×', 'Serve on less memory; QAT keeps accuracy at INT4'],
 ];
@@ -75,8 +75,8 @@ const sections = [
 <Base title="AI Explorer" description="Interactive neural networks, transformer internals, verified LLM configs, training, live RAG and agent-memory pipelines.">
   <section class="xhead container">
     <p class="eyebrow"><span class="idx">AI</span>Explorer</p>
-    <h1>How the systems work — computed live in your browser</h1>
-    <p class="lead">Every panel below runs real maths on this page: a neural network that actually trains, a transformer that computes attention, a RAG pipeline and an agent memory that execute and report their own timings. They use small educational weights and data, and each panel says what is real and what is a stand-in. Model specifications are copied from each model’s published config.</p>
+    <h1>See how it all works, running live in your browser</h1>
+    <p class="lead">Everything here actually runs. The neural network really learns, the transformer really computes attention, and the search pipeline and agent memory really execute and time themselves. I kept the models and data small on purpose, and each section says plainly what is real and what is simplified. The model numbers come straight from each model’s published config.</p>
     <nav class="jump" aria-label="Explorer sections">
       {sections.map(([id, l], i) => <a href={`#${id}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{l}</a>)}
     </nav>
@@ -84,7 +84,7 @@ const sections = [
 
   <!-- 01 NEURAL NETWORK -->
   <section class="xs container" id="nn" aria-labelledby="nn-h" data-nn-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">01</span>Neural network</p><h2 id="nn-h">Train a network and watch it learn</h2><p class="badge-sim">Educational simulation · real gradient descent in your browser · not a production model</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">01</span>Neural network</p><h2 id="nn-h">Train a network and watch it learn</h2><p class="badge-sim">A small teaching network. It really learns, using gradient descent, right here in your browser.</p></div>
     <div class="ctrl">
       <label>Data <select data-nn="data"><option value="circle">Circle</option><option value="xor">XOR</option><option value="spiral">Spiral</option></select></label>
       <label>Activation <select data-nn="act"><option value="tanh">tanh</option><option value="relu">ReLU</option><option value="sigmoid">sigmoid</option></select></label>
@@ -105,7 +105,7 @@ const sections = [
       </div>
     </div>
 
-    <div class="panel nn3d-wrap"><p class="label nn3d-cap">3D view of this network — drag to rotate, double-click to resume · brightness = activation · violet / blue streams = positive / negative weights</p><canvas class="nn3d" role="img" aria-label="Three-dimensional view of the network being trained above"></canvas></div>
+    <div class="panel nn3d-wrap"><p class="label nn3d-cap">The same network in 3D. Drag to rotate, double-click to let it spin again · brightness = activation · violet / blue streams = positive / negative weights</p><canvas class="nn3d" role="img" aria-label="Three-dimensional view of the network being trained above"></canvas></div>
   </section>
 
   <!-- 02 ARCHITECTURES -->
@@ -118,7 +118,7 @@ const sections = [
 
   <!-- 03 TRANSFORMER -->
   <section class="xs container" id="transformer" aria-labelledby="tf-h" data-tf-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">03</span>Transformer & inference</p><h2 id="tf-h">Inside a decoder-only transformer</h2><p class="badge-sim">Real attention maths on a 2-layer, 4-head toy model (untrained attention weights) · the next-token head adds bigram statistics learned in your browser from the 12 case studies · context window 16 tokens</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">03</span>Transformer & inference</p><h2 id="tf-h">Inside a decoder-only transformer</h2><p class="badge-sim">The attention maths is real, run on a tiny 2-layer, 4-head model with untrained attention weights. Its next-word guesses come from word statistics it learns here from my 12 case studies. It holds up to 16 tokens.</p></div>
     <div class="ctrl">
       <label class="grow">Prompt <input class="tf-in" type="text" value="agents verify every request before the answer" /></label>
       <button type="button" class="btn btn-primary" data-tf="run">Run prefill</button>
@@ -131,15 +131,15 @@ const sections = [
         <ol class="tf-steps"></ol>
       </div>
       <div class="tf-main">
-        <div class="panel pad" data-stage="0,1,2"><p class="label">Tokens (id · text) — click one to inspect its attention</p><div class="tf-tokens"></div><p class="tf-gen mono"></p></div>
+        <div class="panel pad" data-stage="0,1,2"><p class="label">Tokens (id · word) · click one to see what it pays attention to</p><div class="tf-tokens"></div><p class="tf-gen mono"></p></div>
         <div class="tf-two">
           <div class="panel pad" data-stage="4,5,6,7,9">
             <div class="ctrl small"><label>Layer <select data-tf="layer"><option value="0">1</option><option value="1">2</option></select></label><label>Head <select data-tf="head"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></label><label>K/V heads <select data-tf="kv"><option value="4">4 · MHA</option><option value="2">2 · GQA</option><option value="1">1 · MQA</option></select></label><label class="chk"><input type="checkbox" data-tf="causal" checked /> Causal mask</label></div>
-            <p class="label">Attention weights softmax(QKᵀ/√d) — rows are queries</p>
+            <p class="label">Attention weights, softmax(QKᵀ/√d) · each row is one query token</p>
             <svg class="tf-heat" role="img" aria-label="Attention heatmap"></svg>
             <p class="tf-cell muted" aria-live="polite">Click a cell to read its weight.</p>
           </div>
-          <div class="panel pad" data-stage="3"><p class="label">Positional encoding (sin / cos) — position × dimension</p><svg class="tf-pe" role="img" aria-label="Sinusoidal positional encoding heatmap"></svg></div>
+          <div class="panel pad" data-stage="3"><p class="label">Positional encoding (sin and cos), position by dimension</p><svg class="tf-pe" role="img" aria-label="Sinusoidal positional encoding heatmap"></svg></div>
         </div>
         <div class="panel pad" data-stage="5,7,8"><p class="label">Who the selected token attends to</p><svg class="tf-arcs" viewBox="0 0 560 100" role="img" aria-label="Attention arcs between tokens"></svg></div>
         <div class="panel pad" data-stage="15,16,17,18">
@@ -152,17 +152,17 @@ const sections = [
     </div>
     <div class="variants">
       <div class="var"><h3>Self vs cross attention</h3><p>Self-attention: Q, K and V all come from the same sequence. Cross-attention (encoder–decoder, e.g. T5): queries come from the decoder, keys and values from the encoder output.</p></div>
-      <div class="var"><h3>MHA · GQA · MQA</h3><p>Multi-head gives every query head its own K/V. GQA shares one K/V head per group — Llama 3.1 8B and Qwen3-8B use 32 query heads with 8 K/V heads (from their configs). MQA shares one K/V across all heads. Fewer K/V heads shrink the KV cache.</p></div>
-      <div class="var"><h3>Causal masking</h3><p>Decoders hide future tokens by setting their scores to −∞ before softmax — the grey upper triangle in the heatmap.</p></div>
+      <div class="var"><h3>MHA · GQA · MQA</h3><p>Multi-head gives every query head its own K/V. GQA shares one K/V head per group of query heads. Llama 3.1 8B and Qwen3-8B both use 32 query heads with 8 K/V heads, according to their configs. MQA shares one K/V across all heads. Fewer K/V heads shrink the KV cache.</p></div>
+      <div class="var"><h3>Causal masking</h3><p>A decoder can’t look ahead, so future tokens get a score of −∞ before softmax. That’s the grey upper triangle in the heatmap.</p></div>
       <div class="var"><h3>FlashAttention</h3><p>Computes exactly the same attention, but in tiles kept in fast on-chip memory, never writing the full T×T matrix to GPU memory. Same result, far less memory traffic.</p></div>
-      <div class="var"><h3>Prefill vs decode</h3><p>Prefill processes the whole prompt in parallel and fills the KV cache. Decode then generates one token per step, reusing cached keys and values — memory-bound rather than compute-bound.</p></div>
+      <div class="var"><h3>Prefill vs decode</h3><p>Prefill processes the whole prompt in parallel and fills the KV cache. Decode then generates one token per step, reusing the cached keys and values. This part is limited by memory speed more than by compute.</p></div>
       <div class="var"><h3>Decoding</h3><p>Greedy takes the top token. Temperature sharpens or flattens the distribution; top-k keeps the k best; top-p keeps the smallest set whose probability reaches p. Beam search keeps several candidate sequences.</p></div>
     </div>
   </section>
 
   <!-- 04 MODELS -->
   <section class="xs container" id="models" aria-labelledby="md-h">
-    <div class="sh"><p class="eyebrow"><span class="idx">04</span>Model configs</p><h2 id="md-h">Ten architectures, from their published configs</h2><p class="muted">Values copied verbatim from each model’s <code>config.json</code> on Hugging Face (fetched {cfg.fetched}). Parameters and KV-cache sizes are computed from those dimensions; “context” is the config’s <code>max_position_embeddings</code>.</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">04</span>Model configs</p><h2 id="md-h">Ten real models, straight from their configs</h2><p class="muted">Values copied verbatim from each model’s <code>config.json</code> on Hugging Face (fetched {cfg.fetched}). Parameters and KV-cache sizes are computed from those dimensions; “context” is the config’s <code>max_position_embeddings</code>.</p></div>
     <div class="tbl panel" tabindex="0" role="region" aria-label="Model configuration table — scrolls sideways">
       <table class="models">
         <thead><tr><th scope="col">Model</th><th scope="col">Family</th><th scope="col">Layers</th><th scope="col">Hidden</th><th scope="col">Heads (Q / KV)</th><th scope="col">Attention</th><th scope="col">FFN</th><th scope="col">Context</th><th scope="col">Vocab</th><th scope="col">Params ≈</th><th scope="col">KV / token</th></tr></thead>
@@ -195,7 +195,7 @@ const sections = [
       {['Dataset', 'Preprocess', 'Tokenize', 'Batch', 'Forward pass', 'Loss', 'Backprop', 'Optimizer step', 'LR schedule', 'Validate', 'Checkpoint', 'Evaluate'].map((s, i) => <li class="tl-stage"><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
     </ol>
     <div class="tr-grid">
-      <div class="panel pad"><p class="label">Learning-rate schedule — linear warm-up, cosine decay</p>
+      <div class="panel pad"><p class="label">Learning-rate schedule · linear warm-up, then cosine decay</p>
         <div class="ctrl small"><label>Steps <input type="range" min="500" max="20000" step="500" value="5000" data-tr="steps" /></label><label>Warm-up % <input type="range" min="0" max="30" step="1" value="5" data-tr="warm" /><span class="mono" data-k="warm"></span></label><label>Peak LR ×1e-4 <input type="range" min="1" max="30" step="1" value="2" data-tr="peak" /><span class="mono" data-k="peak"></span></label></div>
         <svg class="lr-chart" viewBox="0 0 480 140" role="img" aria-label="Learning-rate schedule"></svg>
       </div>
@@ -206,7 +206,7 @@ const sections = [
         <div class="lora-out"></div>
       </div>
     </div>
-    <div class="panel pad"><p class="label">Quantization of real numbers — grey: original FP32 weights · ember: after quantize → dequantize</p>
+    <div class="panel pad"><p class="label">Quantization on real numbers · grey is the original FP32 weight, orange is the same weight after quantizing and back</p>
       <div class="ctrl small"><label>Bits <select data-tr="bits"><option value="8">INT8</option><option value="4">INT4</option></select></label><label>Group size <select data-tr="group"><option value="48">per-tensor</option><option value="16">16</option><option value="8">8</option></select></label></div>
       <svg class="q-chart" viewBox="0 0 480 140" role="img" aria-label="Original vs quantized weights"></svg>
       <div class="q-out"></div>
@@ -219,7 +219,7 @@ const sections = [
 
   <!-- 06 RAG -->
   <section class="xs container" id="rag" aria-labelledby="rag-h" data-rag-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">06</span>RAG pipeline</p><h2 id="rag-h">Retrieval over this site, executed live</h2><p class="badge-sim">Real pipeline on the 12 case studies · TF-IDF hashed vectors + BM25 stand in for a neural embedding model · no LLM is connected</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">06</span>RAG pipeline</p><h2 id="rag-h">Searching this site, live</h2><p class="badge-sim">A real retrieval pipeline over my 12 case studies. It uses simple hashed word vectors and BM25 in place of a neural embedding model, and no LLM is connected.</p></div>
     <div class="ctrl">
       <label class="grow">Question <input class="rag-q" type="text" value="zero false positives on one GPU" /></label>
       <button type="button" class="btn btn-primary" data-rag="query">Run query</button>
@@ -229,16 +229,16 @@ const sections = [
     <div class="panel scroll-x rag-stage"><svg class="rag-graph" viewBox="0 0 910 262" role="group" aria-label="RAG pipeline stages"></svg></div>
     <div class="rag-grid">
       <div class="panel pad rag-detail" aria-live="polite"></div>
-      <div class="panel pad"><p class="label">Vector space — PCA of chunk vectors; ◆ is the query, ember dots the retrieved chunks</p><svg class="rag-space" viewBox="0 0 500 300" role="img" aria-label="Chunks and query in a 2D projection of vector space"></svg></div>
+      <div class="panel pad"><p class="label">Chunk vectors squashed to 2D with PCA. ◆ is your question, orange dots are the chunks it pulled back</p><svg class="rag-space" viewBox="0 0 500 300" role="img" aria-label="Chunks and query in a 2D projection of vector space"></svg></div>
     </div>
     <ol class="rag-results"></ol>
   </section>
 
   <!-- 07 MEMORY -->
   <section class="xs container" id="memory" aria-labelledby="mem-h" data-am-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">07</span>Agent memory</p><h2 id="mem-h">A-MEM, executed call by call</h2>
-      <p class="muted">Follows the reference implementation (<a href="https://github.com/agiresearch/A-mem" rel="noopener" target="_blank">agiresearch/A-mem</a>, <code>memory_system.py</code>): every note is a Zettelkasten-style <code>MemoryNote</code>; <code>process_memory</code> retrieves its 5 nearest neighbours from ChromaDB, asks the LLM whether to evolve, then <em>strengthens</em> links and <em>updates neighbours</em>; <code>search_agentic</code> returns hits plus their linked notes.</p>
-      <p class="badge-sim">Real: note store, links, evolution bookkeeping, L2 vector search · optional real all-MiniLM-L6-v2 embeddings · the two LLM calls use a deterministic stand-in that returns the reference JSON schema</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">07</span>Agent memory</p><h2 id="mem-h">A-MEM, step by step, running for real</h2>
+      <p class="muted">This follows the open-source code line by line (<a href="https://github.com/agiresearch/A-mem" rel="noopener" target="_blank">agiresearch/A-mem</a>, from the NeurIPS 2025 paper <a href="https://arxiv.org/abs/2502.12110" rel="noopener" target="_blank">A-MEM: Agentic Memory for LLM Agents</a>). Each memory becomes a note, like a card in a Zettelkasten. When a new note arrives, the system finds its five closest notes in ChromaDB and asks the LLM whether to link them and update the older ones. Searching returns the best matches plus anything linked to them.</p>
+      <p class="badge-sim">Real: the note store, the links, the evolution bookkeeping and the vector search. You can also switch on the real all-MiniLM-L6-v2 embedding model. The two LLM calls are replaced by simple rules that return the same JSON the real code expects.</p></div>
     <div class="ctrl">
       <label class="grow">New memory <input class="am-in" type="text" placeholder="e.g. Open the sunroof a little when it is sunny" /></label><button type="button" class="btn btn-primary" data-am="add">add_note()</button>
       <label class="grow">Query <input class="am-q" type="text" value="driver feels cold and it is raining" /></label><button type="button" class="btn" data-am="search">search_agentic()</button>
@@ -246,7 +246,7 @@ const sections = [
     <div class="ctrl small">
       <label>evo_threshold <select class="am-thr"><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="100">100 (default)</option></select></label>
       <label>Embeddings <select class="am-emb"><option value="hash">Hashed TF + concepts (instant)</option><option value="mini">all-MiniLM-L6-v2 (real, ~23 MB)</option></select></label>
-      <span class="am-emb-status label">Hashed TF + concept tokens (384-dim) — instant stand-in; choose all-MiniLM-L6-v2 for real semantics.</span>
+      <span class="am-emb-status label">Quick hashed vectors with a few concept words (384-dim). Pick all-MiniLM-L6-v2 for real meaning-based search.</span>
     </div>
     <div class="am-grid">
       <ol class="am-trace panel" aria-label="Call trace" tabindex="0"></ol>
@@ -260,10 +260,10 @@ const sections = [
 
   <!-- 08 KNOWLEDGE GRAPH -->
   <section class="xs container" id="graph" aria-labelledby="kg-h" data-kg-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">08</span>Knowledge graph</p><h2 id="kg-h">Every project, agent, database and tool — connected</h2><p class="badge-sim">Built from the case studies and design documents · {graph.nodes.length} entities · {graph.links.length} links</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">08</span>Knowledge graph</p><h2 id="kg-h">How every project, agent, database and tool connects</h2><p class="badge-sim">Built from the case studies and design documents · {graph.nodes.length} entities · {graph.links.length} links</p></div>
     <div class="kg-bar">
       <div class="ctrl small" role="group" aria-label="Show entity types">{[['project', 'Projects', '--accent'], ['tech', 'Stack', '--viz-blue'], ['agent', 'Agents', '--viz-violet'], ['database', 'Databases', '--viz-cyan'], ['tool', 'Tools', '--viz-amber'], ['model', 'Models', '--viz-green']].map(([t, l, v]) => <button type="button" class="filter-chip" data-kgt={t} aria-pressed="true"><span class="sw" style={`background:var(${v})`}></span>{l}</button>)}</div>
-      <div class="ctrl small"><label class="grow"><span class="visually-hidden">Search entities</span><input class="kg-search" type="text" placeholder="Search — e.g. Neo4j, LangGraph, Verdict" /></label><button type="button" class="btn" data-kgc="in" aria-label="Zoom in">+</button><button type="button" class="btn" data-kgc="out" aria-label="Zoom out">−</button><button type="button" class="btn" data-kgc="fit">Fit</button></div>
+      <div class="ctrl small"><label class="grow"><span class="visually-hidden">Search entities</span><input class="kg-search" type="text" placeholder="Search, e.g. Neo4j, LangGraph, Verdict" /></label><button type="button" class="btn" data-kgc="in" aria-label="Zoom in">+</button><button type="button" class="btn" data-kgc="out" aria-label="Zoom out">−</button><button type="button" class="btn" data-kgc="fit">Fit</button></div>
     </div>
     <div class="kg-grid">
       <div class="kg-stage panel"><canvas class="kg-canvas" role="img" aria-label="Knowledge graph of projects and their agents, databases, tools, models and stack. Drag to pan, Ctrl + scroll to zoom, click a node to inspect it."></canvas><canvas class="kg-mini" aria-label="Minimap — click to move the view"></canvas></div>
@@ -273,9 +273,9 @@ const sections = [
 
   <!-- 09 AGENTS -->
   <section class="xs container" id="agents" aria-labelledby="ag-h" data-ag-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">09</span>Agent orchestration</p><h2 id="ag-h">Agents delegating, in parallel and on condition</h2><p class="badge-sim">Rule-based agents (no LLM) executing live in your browser · real tool calls over this site’s data · real timings</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">09</span>Agent orchestration</p><h2 id="ag-h">Agents handing work to each other</h2><p class="badge-sim">These agents follow simple rules instead of an LLM, but they really run here, call real tools over this site’s data and time every step.</p></div>
     <div class="panel pad rtm" data-rt-root>
-      <div class="rt-head"><p class="label">Workflow routing map — how a batch of real questions actually split</p><button type="button" class="btn" data-rt="run">Re-run batch</button></div>
+      <div class="rt-head"><p class="label">Where a batch of real questions ended up</p><button type="button" class="btn" data-rt="run">Re-run batch</button></div>
       <div class="scroll-x" tabindex="0" role="region" aria-label="Routing map — scrolls sideways on small screens"><svg class="rt-svg" viewBox="0 0 960 320" role="img" aria-label="Sankey diagram of routing paths: intake, classify, retrieve, verify, deliver"></svg></div>
       <div class="rt-legend"></div>
       <div class="rt-samples"></div>
@@ -289,7 +289,7 @@ const sections = [
 
   <!-- 09 SYSTEM -->
   <section class="xs container" id="system" aria-labelledby="sm-h" data-sm-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">10</span>System map</p><h2 id="sm-h">How neural nets, RAG, memory and agents fit together</h2><p class="badge-sim">Reference architecture drawn from my projects — the trace is a walkthrough, not live telemetry</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">10</span>System map</p><h2 id="sm-h">How neural nets, RAG, memory and agents fit together</h2><p class="badge-sim">A reference design drawn from my projects. The trace is a guided walkthrough, not live monitoring.</p></div>
     <div class="ctrl">
       <button type="button" class="btn btn-primary" data-sm="trace">Trace a request</button>
       <button type="button" class="btn" data-sm="detail" aria-pressed="false">Detailed view</button>
@@ -307,7 +307,7 @@ const sections = [
     <details>
       <summary><span class="dot" aria-hidden="true"></span>Live events <span class="mono" data-k="events">0</span></summary>
       <div class="mon-body">
-        <p class="label">Real events from the demos on this page · no production telemetry is connected</p>
+        <p class="label">Real events from the demos on this page. None of this comes from a live production system.</p>
         <dl class="kv4"><div><dt class="label">Stages run</dt><dd class="mono" data-k="stages">0</dd></div><div><dt class="label">Errors</dt><dd class="mono" data-k="errors">0</dd></div><div><dt class="label">Avg duration</dt><dd class="mono" data-k="avg">—</dd></div><div><dt class="label">Updated</dt><dd class="mono" data-k="updated">—</dd></div></dl>
         <svg class="mon-spark" viewBox="0 0 300 40" role="img" aria-label="Recent stage durations"></svg>
         <ol class="mon-stream"></ol>
