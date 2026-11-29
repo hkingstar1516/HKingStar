@@ -13,6 +13,7 @@ import NeuralField from '../components/NeuralField.astro';
 import { heroArt, renderArt } from '../lib/art.mjs';
 import { site, proof, capabilities, experience, awards, certifications, education, skills, CATEGORIES } from '../data/profile';
 import { withBase } from '../lib/url';
+import { buildGraph, subgraph } from '../lib/kgraph-data';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const built = projects.filter((p) => p.data.status !== 'design');
@@ -26,6 +27,7 @@ const job = experience[0];
 const resumePdf = withBase('/resume.pdf');
 const measured = projects.filter((p) => ['ci', 'measured', 'published'].includes(p.data.status)).length;
 const hero = renderArt(heroArt, { uid: 'hero' });
+const fullGraph = buildGraph(projects, withBase('/'), true);
 const proofTiles = [
   { value: '4+ yrs', label: 'Shipping GenAI at Capgemini Engineering', note: 'Jan 2023 – present' },
   { value: '0.00%', label: 'False positives at 91.0% recall', note: 'ARGUS · 1× NVIDIA A2' },
@@ -272,7 +274,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
         </div>
         <div class="cs-body" tabindex="0" role="region" autofocus data-lenis-prevent aria-label={`${p.data.title} — case study`}>
           <div class="cs-inner">
-            <CaseStudy project={p} />
+            <CaseStudy project={p} graph={subgraph(fullGraph, p.id)} />
             {projects[i + 1] && (
               <button type="button" class="next" data-open-cs={projects[i + 1].id}>
                 <span class="label">Next case study</span>
@@ -340,6 +342,10 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
   });
   const m = location.hash.match(/^#project-(.+)$/);
   if (m) openCs(m[1]);
+  window.addEventListener('hashchange', () => {
+    const h = location.hash.match(/^#project-(.+)$/);
+    if (h) openCs(h[1]);
+  });
 
   /* ---- Tabs (system design inside case studies) ---- */
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {

@@ -14,11 +14,14 @@ import Lifecycle from './Lifecycle.astro';
 import DataMap from './DataMap.astro';
 import Pipeline from './Pipeline.astro';
 import { design, failure } from '../data/design';
+import ProjectGraph from './ProjectGraph.astro';
+import type { GNode, GLink } from '../lib/kgraph-data';
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  graph?: { nodes: GNode[]; links: GLink[] };
 }
-const { project } = Astro.props;
+const { project, graph } = Astro.props;
 const p = project.data;
 const d = design[project.id];
 const isDesign = p.status === 'design';
@@ -136,6 +139,18 @@ const idx = () => String(++n).padStart(2, '0');
           <h3 class="h">Which store holds what — and why that type</h3>
         </div>
         <DataMap data={d.data} hub={hub} uid={`dm-${project.id}`} />
+      </section>
+    )
+  }
+
+  {
+    graph && graph.nodes.length > 1 && (
+      <section class="block">
+        <div class="sh">
+          <p class="eyebrow"><span class="idx">{idx()}</span>Connections</p>
+          <h3 class="h">What this system is built from — and what it shares</h3>
+        </div>
+        <ProjectGraph graph={graph} id={project.id} />
       </section>
     )
   }

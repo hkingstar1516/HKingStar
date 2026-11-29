@@ -8,7 +8,7 @@ import { bus, tokenize, hashVec, cosine, svg, colors, onTheme, fmt } from './uti
 type Doc = { id: string; title: string; text: string };
 type Metric = { project: string; value: string; label: string };
 type State = 'idle' | 'waiting' | 'running' | 'done' | 'error' | 'skipped';
-type Node = { id: string; label: string; kind: 'agent' | 'tool' | 'memory'; x: number; y: number; state: State; ms?: number; note?: string };
+type Node = { id: string; label: string; kind: 'agent' | 'tool' | 'memory'; x: number; y: number; state: State; ms?: number; note?: string; out?: string };
 
 export function initAgents(root: HTMLElement, docs: Doc[], metrics: Metric[]) {
   const graph = root.querySelector('svg.ag-graph') as SVGSVGElement;
@@ -29,25 +29,40 @@ export function initAgents(root: HTMLElement, docs: Doc[], metrics: Metric[]) {
   const byId = new Map(N.map((n) => [n.id, n]));
   let hot: [string, string] | null = null;
   const memory: string[] = [];
+  const HUE: Record<string, string> = { planner: '--accent', case: '--viz-blue', metric: '--viz-cyan', analyst: '--viz-amber', critic: '--viz-violet', writer: '--viz-green', tools: '--viz-amber', mem: '--viz-cyan' };
   function draw() {
     const c = colors();
+    const cs = getComputedStyle(document.documentElement);
+    const hv = (v: string) => cs.getPropertyValue(v).trim();
     graph.replaceChildren();
+    const defs = svg('defs', {}, graph);
+    const f = svg('filter', { id: 'ag-glow', x: '-30%', y: '-60%', width: '160%', height: '220%' }, defs);
+    svg('feGaussianBlur', { stdDeviation: 4, result: 'b' }, f);
+    const mg = svg('feMerge', {}, f); svg('feMergeNode', { in: 'b' }, mg); svg('feMergeNode', { in: 'SourceGraphic' }, mg);
+    svg('rect', { x: 0, y: -10, width: 1000, height: 360, fill: hv('--canvas') }, graph);
     for (const [a, b] of E) {
       const A = byId.get(a)!, B = byId.get(b)!;
       const on = hot && ((hot[0] === a && hot[1] === b) || (hot[0] === b && hot[1] === a));
-      const d = a === 'critic' && b === 'case' ? `M${A.x} ${A.y - 22} C${A.x - 60} ${A.y - 150} ${B.x + 60} ${B.y - 80} ${B.x + 60} ${B.y}` : `M${A.x} ${A.y} L${B.x} ${B.y}`;
-      svg('path', { d, fill: 'none', stroke: on ? c.accent : c.strong, 'stroke-width': on ? 2 : 1, 'stroke-dasharray': B.kind !== 'agent' || A.kind !== 'agent' ? '3 4' : a === 'critic' && b === 'case' ? '5 4' : '0' }, graph);
-      if (on) { const p = svg('circle', { r: 4.5, fill: c.accent }, graph); svg('animateMotion', { dur: '0.5s', fill: 'freeze', path: hot![0] === a ? d : d }, p); }
+      const retry = a === 'critic' && b === 'case';
+      const d = retry ? `M${A.x} ${A.y - 32} C${A.x - 60} ${A.y - 160} ${B.x + 60} ${B.y - 90} ${B.x + 75} ${B.y - 10}` : `M${A.x} ${A.y} C${(A.x + B.x) / 2} ${A.y} ${(A.x + B.x) / 2} ${B.y} ${B.x} ${B.y}`;
+      const col = hv(HUE[b] ?? '--accent');
+      const done = A.state === 'done' && (B.state === 'done' || B.state === 'running');
+      svg('path', { d, fill: 'none', stroke: on || done ? col : c.strong, 'stroke-width': on ? 2.4 : done ? 1.6 : 1, 'stroke-opacity': on ? 1 : done ? 0.75 : 0.7, 'stroke-dasharray': retry || B.kind !== 'agent' || A.kind !== 'agent' ? '4 5' : '0', filter: on ? 'url(#ag-glow)' : '' }, graph);
+      if (on) { const p = svg('circle', { r: 5, fill: col, filter: 'url(#ag-glow)' }, graph); svg('animateMotion', { dur: '0.5s', fill: 'freeze', path: hot![0] === a ? d : d, keyPoints: hot![0] === a ? '0;1' : '1;0', keyTimes: '0;1', calcMode: 'linear' }, p); }
     }
-    const lab = svg('text', { x: 560, y: 66, 'font-size': 9.5, 'font-family': 'var(--font-mono)', fill: c.text3 }, graph); lab.textContent = 'retry if ungrounded';
+    const lab = svg('text', { x: 520, y: 46, 'font-size': 9.5, 'font-family': 'var(--font-mono)', fill: c.text3 }, graph); lab.textContent = 'retry if ungrounded';
     for (const n of N) {
-      const w = n.kind === 'agent' ? 132 : 150, h = 46;
-      const col = n.state === 'error' ? '#e5484d' : n.state === 'done' ? c.accent : n.state === 'running' ? c.text : c.strong;
-      const g = svg('g', { transform: `translate(${n.x},${n.y})`, class: `ag-node ag-${n.state}` }, graph);
-      svg('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: n.kind === 'memory' ? 18 : 8, fill: n.state === 'running' || n.state === 'done' ? c.accentSub : c.raised, stroke: col, 'stroke-width': n.state === 'running' ? 2 : 1 }, g);
-      const t = svg('text', { 'text-anchor': 'middle', y: -3, 'font-size': 11.5, 'font-weight': 500, fill: c.text }, g); t.textContent = n.label;
-      const s = svg('text', { 'text-anchor': 'middle', y: 12, 'font-size': 9, 'font-family': 'var(--font-mono)', fill: n.state === 'error' ? '#e5484d' : c.text3 }, g);
-      s.textContent = n.state === 'done' && n.ms != null ? `done · ${n.ms < 0.1 ? '<0.1' : fmt(n.ms, 1)} ms` : n.kind === 'tool' && n.state === 'idle' ? '3 tools' : n.state;
+      const w = n.kind === 'agent' ? 150 : 160, h = n.kind === 'agent' ? 62 : 48;
+      const col = n.state === 'error' ? '#e5484d' : hv(HUE[n.id] ?? '--accent');
+      const on = n.state === 'running' || n.state === 'done';
+      const g = svg('g', { transform: `translate(${n.x - w / 2},${n.y - h / 2})`, class: `ag-node ag-${n.state}` }, graph);
+      svg('rect', { width: w, height: h, rx: n.kind === 'memory' ? 22 : 10, fill: c.surface, stroke: col, 'stroke-opacity': on || n.state === 'error' ? 1 : 0.4, 'stroke-width': n.state === 'running' ? 2 : 1.2, filter: n.state === 'running' ? 'url(#ag-glow)' : '' }, g);
+      if (n.kind === 'agent') svg('rect', { width: w, height: 4, rx: 2, fill: col, 'fill-opacity': on ? 1 : 0.35 }, g);
+      svg('circle', { cx: 12, cy: 18, r: 4, fill: on ? col : 'none', stroke: col }, g);
+      const t = svg('text', { x: 22, y: 22, 'font-size': 12, 'font-weight': 600, fill: c.text }, g); t.textContent = n.label;
+      const s = svg('text', { x: 12, y: 40, 'font-size': 9.5, 'font-family': 'var(--font-mono)', fill: n.state === 'error' ? '#e5484d' : on ? col : c.text3 }, g);
+      s.textContent = n.state === 'done' && n.ms != null ? `✓ done · ${n.ms < 0.1 ? '<0.1' : fmt(n.ms, 1)} ms` : n.kind === 'tool' && n.state === 'idle' ? '3 tools registered' : n.state === 'running' ? '● running…' : n.state === 'error' ? '✕ rejected' : n.state === 'skipped' ? '– branch skipped' : `○ ${n.state}`;
+      if (n.kind === 'agent' && n.out) { const o = svg('text', { x: 12, y: 54, 'font-size': 9, fill: c.text3 }, g); o.textContent = n.out.slice(0, 28); }
     }
   }
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -69,7 +84,8 @@ export function initAgents(root: HTMLElement, docs: Doc[], metrics: Metric[]) {
     const r = fn();
     n.ms = performance.now() - t0;
     n.state = 'done';
-    entry(n.label, msg(r), n.ms);
+    n.out = msg(r);
+    entry(n.label, n.out, n.ms);
     draw();
     return r;
   }
@@ -91,7 +107,7 @@ export function initAgents(root: HTMLElement, docs: Doc[], metrics: Metric[]) {
   const idf = new Map([...df].map(([t, n]) => [t, Math.log((docs.length + 1) / (n + 1)) + 1]));
   const docVecs = docs.map((d, i) => ({ d, v: hashVec(docTerms[i], 1024, idf) }));
   async function run() {
-    N.forEach((n) => { n.state = n.kind === 'agent' ? 'waiting' : 'idle'; n.ms = undefined; });
+    N.forEach((n) => { n.state = n.kind === 'agent' ? 'waiting' : 'idle'; n.ms = undefined; n.out = undefined; });
     log.replaceChildren();
     answer.textContent = '';
     draw();

@@ -1,6 +1,8 @@
 ---
-// A pipeline as a horizontal track of stages with a light pulse running along
-// the rail and each stage lighting up in turn. Scrolls sideways on narrow screens.
+// A pipeline drawn as a node-based flow (reference: node editors). Each step is
+// a card with input/output ports; glowing bezier edges carry a moving data
+// packet from step to step, in order. Rows wrap after four steps.
+// Motion is SMIL and runs only while visible (src/scripts/motion.ts).
 import type { Step } from '../data/design';
 interface Props {
   title: string;
@@ -8,29 +10,83 @@ interface Props {
   steps: Step[];
 }
 const { title, caption, steps } = Astro.props;
-const n = steps.length;
+const uid = 'pl' + Math.abs([...title].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)).toString(36);
+const per = 4, CW = 200, CH = 84, GX = 52, GY = 56, PAD = 20;
+const rows = Math.ceil(steps.length / per);
+const W = PAD * 2 + per * CW + (per - 1) * GX;
+const H = PAD * 2 + rows * CH + (rows - 1) * GY;
+const hues = ['--viz-blue', '--viz-violet', '--viz-cyan', '--viz-amber', '--viz-green'];
+const wrap = (s: string, n: number) => {
+  const out: string[] = [];
+  let line = '';
+  for (const w of s.split(' ')) {
+    if ((line + ' ' + w).trim().length > n) { out.push(line.trim()); line = w; } else line += ' ' + w;
+  }
+  if (line.trim()) out.push(line.trim());
+  return out.slice(0, 2).map((l, i) => (i === 1 && out.length > 2 ? l.replace(/\s*\S*$/, '') + '…' : l));
+};
+const pos = steps.map((_, i) => {
+  const r = Math.floor(i / per), c = i % per;
+  const col = r % 2 === 0 ? c : per - 1 - c; // snake so edges stay short
+  return { x: PAD + col * (CW + GX), y: PAD + r * (CH + GY), dir: r % 2 === 0 ? 1 : -1 };
+});
+const edges = steps.slice(1).map((_, k) => {
+  const a = pos[k], b = pos[k + 1];
+  if (a.y === b.y) {
+    const x1 = a.dir === 1 ? a.x + CW : a.x, x2 = a.dir === 1 ? b.x : b.x + CW, y = a.y + CH / 2;
+    const m = (x1 + x2) / 2;
+    return `M${x1} ${y} C${m} ${y} ${m} ${y} ${x2} ${y}`;
+  }
+  const x = a.x + CW / 2, y1 = a.y + CH, y2 = b.y;
+  return `M${x} ${y1} C${x} ${y1 + GY / 2} ${x} ${y2 - GY / 2} ${x} ${y2}`;
+});
+const dur = 0.7;
 ---
 
-<figure class="pl" style={`--n:${n}`}>
+<figure class="pl">
   <figcaption>
     <span class="ttl">{title}</span>
     {caption && <span class="cap">{caption}</span>}
   </figcaption>
   <div class="track" tabindex="0" role="region" aria-label={`${title} — scrollable`} data-lenis-prevent>
-    <div class="inner">
-      <span class="rail" aria-hidden="true"></span>
-      <ol class="nodes">
-        {
-          steps.map((s, i) => (
-            <li class="node" style={`--i:${i}`}>
-              <span class="idx mono">{String(i + 1).padStart(2, '0')}</span>
-              <span class="step">{s.step}</span>
-              <span class="detail">{s.detail}</span>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
+    <svg class="art flow" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}: ${steps.map((s) => s.step).join(' → ')}`} style={`--w:${W}`}>
+      <defs>
+        <filter id={`${uid}-glow`} x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        <pattern id={`${uid}-grid`} width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" style="stroke:var(--border);stroke-width:1" /></pattern>
+      </defs>
+      <rect width={W} height={H} style={`fill:url(#${uid}-grid)`} />
+      {
+        edges.map((d, k) => (
+          <g>
+            <path d={d} style={`fill:none;stroke:var(${hues[(k + 1) % hues.length]});stroke-width:2;stroke-opacity:.35`} filter={`url(#${uid}-glow)`} />
+            <path d={d} class="fl" style={`fill:none;stroke:var(${hues[(k + 1) % hues.length]});stroke-width:1.4;stroke-dasharray:4 8`} />
+            <circle r="3.4" class="pk" style={`fill:var(${hues[(k + 1) % hues.length]})`} filter={`url(#${uid}-glow)`}>
+              <animateMotion dur={`${dur}s`} begin={`${k * dur};pl${uid}e${steps.length - 2}.end+0.6`} path={d} fill="freeze" id={k === steps.length - 2 ? `pl${uid}e${k}` : undefined} />
+            </circle>
+          </g>
+        ))
+      }
+      {
+        steps.map((s, i) => {
+          const p = pos[i];
+          const hue = hues[i % hues.length];
+          const lines = wrap(s.detail, 30);
+          return (
+            <g class="pn" transform={`translate(${p.x},${p.y})`}>
+              <rect width={CW} height={CH} rx="10" style={`fill:var(--surface);stroke:var(${hue});stroke-opacity:.7`} />
+              <rect width={CW} height="4" rx="2" style={`fill:var(${hue})`} />
+              <circle cx="0" cy={CH / 2} r="4" style={`fill:var(--surface);stroke:var(${hue})`} />
+              <circle cx={CW} cy={CH / 2} r="4" style={`fill:var(${hue});stroke:var(${hue})`} />
+              <text x="14" y="26" style={`font:500 10px var(--font-mono);fill:var(${hue})`}>{String(i + 1).padStart(2, '0')}</text>
+              <text x="36" y="27" style="font:600 13px var(--font-sans);fill:var(--text)">{s.step.length > 24 ? s.step.slice(0, 23) + '…' : s.step}</text>
+              {lines.map((l, j) => (
+                <text x="14" y={50 + j * 15} style="font:400 11px var(--font-sans);fill:var(--text-2)">{l}</text>
+              ))}
+            </g>
+          );
+        })
+      }
+    </svg>
   </div>
 </figure>
 
@@ -45,111 +101,21 @@ const n = steps.length;
     gap: 4px;
   }
   .ttl {
-    font-weight: 650;
+    font-weight: 500;
     font-size: 16px;
   }
   .cap {
-    font-size: 13.5px;
-    color: var(--muted);
+    font-size: 14px;
+    color: var(--text-2);
   }
   .track {
     overflow-x: auto;
-    overscroll-behavior-x: contain;
-    padding: 8px 2px 14px;
-    scrollbar-width: thin;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--canvas);
   }
-  .inner {
-    position: relative;
-    min-width: max-content;
-  }
-  .rail {
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    top: 21px;
-    height: 2px;
-    border-radius: 2px;
-    background:
-      linear-gradient(90deg, transparent, var(--accent), var(--accent-3), transparent) 0 0 / 22% 100% no-repeat,
-      color-mix(in srgb, var(--accent) 30%, var(--border-strong));
-  }
-  .nodes {
-    position: relative;
-    list-style: none;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(150px, 180px);
-    gap: 14px;
-  }
-  .node {
-    display: grid;
-    align-content: start;
-    gap: 6px;
-    padding: 0 2px;
-  }
-  .idx {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    margin-left: 6px;
-    border-radius: 10px;
-    border: 1px solid var(--accent);
-    background: var(--glass-strong);
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 600;
-    position: relative;
-    z-index: 1;
-  }
-  .step {
-    font-weight: 600;
-    font-size: 14.5px;
-    margin-top: 4px;
-  }
-  .detail {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.45;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .rail {
-      animation: rail calc(var(--n) * 0.55s) linear infinite;
-    }
-    .idx {
-      animation: idx-on calc(var(--n) * 0.55s) linear infinite;
-      animation-delay: calc(var(--i) * 0.55s);
-    }
-  }
-  @keyframes rail {
-    from {
-      background-position:
-        -30% 0,
-        0 0;
-    }
-    to {
-      background-position:
-        130% 0,
-        0 0;
-    }
-  }
-  @keyframes idx-on {
-    0%,
-    100% {
-      background: var(--glass-strong);
-      color: var(--accent);
-      box-shadow: none;
-    }
-    3%,
-    12% {
-      background: var(--accent);
-      color: var(--bg);
-      box-shadow: 0 0 0 3px var(--accent-subtle);
-    }
-    18% {
-      background: var(--glass-strong);
-      color: var(--accent);
-      box-shadow: none;
-    }
+  .flow {
+    min-width: 680px;
+    max-width: calc(var(--w) * 1px);
   }
 </style>

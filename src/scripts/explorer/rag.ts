@@ -35,31 +35,54 @@ export function initRAG(root: HTMLElement, docs: Doc[]) {
   let qvec: Float32Array | null = null;
   let hits: { c: Chunk; dense: number; sparse: number; rrf: number; rerank: number }[] = [];
   let packet = -1;
-  const W = 900, gap = W / stages.length;
 
+  // node-editor layout: ingest row on top, query row below; Index feeds retrieval
+  const POS = [[16, 24], [200, 24], [384, 24], [568, 24], [16, 168], [200, 168], [384, 168], [568, 168], [752, 168]];
+  const LINKS: [number, number][] = [[0, 1], [1, 2], [2, 3], [4, 5], [3, 5], [5, 6], [6, 7], [7, 8]];
+  const HUE = ['--viz-blue', '--viz-blue', '--viz-violet', '--viz-cyan', '--viz-violet', '--viz-cyan', '--viz-amber', '--viz-green', '--accent'];
+  const NW = 140, NH = 72;
+  const edgePath = ([a, b]: [number, number]) => { const [x1, y1] = [POS[a][0] + NW, POS[a][1] + NH / 2], [x2, y2] = [POS[b][0], POS[b][1] + NH / 2]; const m = Math.max(40, (x2 - x1) / 2); return `M${x1} ${y1} C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`; };
   function drawGraph() {
     const c = colors();
+    const cs = getComputedStyle(document.documentElement);
+    const hv = (v: string) => cs.getPropertyValue(v).trim();
     graph.replaceChildren();
-    for (let i = 0; i < stages.length - 1; i++) {
-      const x1 = i * gap + gap / 2 + 42, x2 = (i + 1) * gap + gap / 2 - 42;
-      const done = stages[i].status === 'done' && stages[i + 1].status !== 'idle';
-      svg('line', { x1, y1: 46, x2, y2: 46, stroke: done ? c.accent : c.strong, 'stroke-width': done ? 1.6 : 1, 'stroke-dasharray': i === 3 ? '3 4' : '0' }, graph);
-      if (packet === i) {
-        const p = svg('circle', { r: 4, fill: c.accent, cy: 46 }, graph);
-        const a = svg('animate', { attributeName: 'cx', from: x1, to: x2, dur: '0.35s', fill: 'freeze' }, p);
-        (a as unknown as SVGAnimationElement).beginElement?.();
+    graph.setAttribute('viewBox', '0 0 910 262');
+    const defs = svg('defs', {}, graph);
+    const f = svg('filter', { id: 'rag-glow', x: '-20%', y: '-50%', width: '140%', height: '200%' }, defs);
+    svg('feGaussianBlur', { stdDeviation: 3, result: 'b' }, f);
+    const mg = svg('feMerge', {}, f); svg('feMergeNode', { in: 'b' }, mg); svg('feMergeNode', { in: 'SourceGraphic' }, mg);
+    const pat = svg('pattern', { id: 'rag-grid', width: 22, height: 22, patternUnits: 'userSpaceOnUse' }, defs);
+    svg('path', { d: 'M22 0H0V22', fill: 'none', stroke: c.border }, pat);
+    svg('rect', { width: 910, height: 262, fill: hv('--canvas') }, graph);
+    svg('rect', { width: 910, height: 262, fill: 'url(#rag-grid)' }, graph);
+    const lab = (x: number, y: number, t: string) => { const e = svg('text', { x, y, 'font-size': 9, 'font-family': 'var(--font-mono)', fill: c.text3 }, graph); e.textContent = t; };
+    lab(20, 14, 'INGEST — DOCUMENTS → INDEX'); lab(20, 158, 'QUERY — QUESTION → CONTEXT → LLM');
+    LINKS.forEach(([a, b]) => {
+      const d = edgePath([a, b]);
+      const done = stages[a].status === 'done' && stages[b].status !== 'idle';
+      const col = hv(HUE[b]);
+      svg('path', { d, fill: 'none', stroke: done ? col : c.strong, 'stroke-width': done ? 2 : 1.2, 'stroke-opacity': done ? 0.9 : 0.8, filter: done ? 'url(#rag-glow)' : '' }, graph);
+      if (packet === a) {
+        const p = svg('circle', { r: 4, fill: col, filter: 'url(#rag-glow)' }, graph);
+        const am = svg('animateMotion', { dur: '0.35s', fill: 'freeze', path: d }, p);
+        (am as unknown as SVGAnimationElement).beginElement?.();
       }
-    }
+    });
     stages.forEach((s, i) => {
-      const x = i * gap + gap / 2;
-      const g = svg('g', { class: `rag-node st-${s.status}`, transform: `translate(${x},46)`, tabindex: 0, role: 'button' }, graph);
+      const [x, y] = POS[i];
+      const col = s.status === 'error' ? '#e5484d' : hv(HUE[i]);
+      const on = s.status === 'active' || s.status === 'done';
+      const g = svg('g', { class: `rag-node st-${s.status}`, transform: `translate(${x},${y})`, tabindex: 0, role: 'button' }, graph);
       g.dataset.i = String(i);
-      const col = s.status === 'error' ? '#e5484d' : s.status === 'done' ? c.accent : s.status === 'active' ? c.text : c.strong;
-      svg('rect', { x: -42, y: -20, width: 84, height: 40, rx: 8, fill: s.status === 'done' || s.status === 'active' ? c.accentSub : c.raised, stroke: i === selected ? c.text : col, 'stroke-width': i === selected ? 1.6 : 1 }, g);
-      const t = svg('text', { 'text-anchor': 'middle', y: -2, 'font-size': 11, 'font-weight': 500, fill: c.text }, g); t.textContent = s.label;
-      const m = svg('text', { 'text-anchor': 'middle', y: 12, 'font-size': 9, 'font-family': 'var(--font-mono)', fill: s.status === 'error' ? '#e5484d' : c.text3 }, g);
-      m.textContent = s.status === 'idle' ? 'waiting' : s.status === 'active' ? 'running…' : s.status === 'error' ? 'failed' : s.status === 'skipped' ? 'not connected' : `${(s.ms ?? 0) < 0.1 ? '<0.1' : fmt(s.ms ?? 0, 1)} ms`;
-      const ix = svg('text', { 'text-anchor': 'middle', y: 36, 'font-size': 8.5, 'font-family': 'var(--font-mono)', fill: c.text3 }, g); ix.textContent = i < 4 ? 'INGEST' : 'QUERY';
+      svg('rect', { width: NW, height: NH, rx: 10, fill: c.surface, stroke: i === selected ? c.text : col, 'stroke-opacity': on || i === selected ? 1 : 0.45, 'stroke-width': i === selected ? 1.8 : 1.2, filter: s.status === 'active' ? 'url(#rag-glow)' : '' }, g);
+      svg('rect', { width: NW, height: 4, rx: 2, fill: col, 'fill-opacity': on ? 1 : 0.35 }, g);
+      svg('circle', { cx: 0, cy: NH / 2, r: 4, fill: c.surface, stroke: col }, g);
+      svg('circle', { cx: NW, cy: NH / 2, r: 4, fill: on ? col : c.surface, stroke: col }, g);
+      const t = svg('text', { x: 12, y: 26, 'font-size': 12.5, 'font-weight': 600, fill: c.text }, g); t.textContent = s.label;
+      const m = svg('text', { x: 12, y: 44, 'font-size': 10, 'font-family': 'var(--font-mono)', fill: s.status === 'error' ? '#e5484d' : on ? col : c.text3 }, g);
+      m.textContent = s.status === 'idle' ? '○ waiting' : s.status === 'active' ? '● running…' : s.status === 'error' ? '✕ failed — retrying' : s.status === 'skipped' ? '– not connected' : `✓ ${(s.ms ?? 0) < 0.1 ? '<0.1' : fmt(s.ms ?? 0, 1)} ms`;
+      const o = svg('text', { x: 12, y: 60, 'font-size': 9.5, fill: c.text3 }, g); o.textContent = (s.out ?? '').split('\n')[0].slice(0, 26);
     });
     detail.innerHTML = '';
     const s = stages[selected];

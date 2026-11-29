@@ -14,6 +14,13 @@
   --accent-subtle: #2a1710;
   --ok: #4ade80;
   --data-muted: #3f3f46;
+  /* visualisation canvas + categorical palette (graphs, flows, networks) */
+  --canvas: #07070a;
+  --viz-blue: #5b8cff;
+  --viz-violet: #a78bfa;
+  --viz-cyan: #22d3ee;
+  --viz-amber: #f5a524;
+  --viz-green: #34d399;
 
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -51,6 +58,12 @@
   --accent-subtle: #fdede5;
   --ok: #15803d;
   --data-muted: #d6d3d1;
+  --canvas: #f3f3f1;
+  --viz-blue: #2f6fe4;
+  --viz-violet: #7356e8;
+  --viz-cyan: #0b8fb0;
+  --viz-amber: #b97b00;
+  --viz-green: #0f8f63;
   color-scheme: light;
 }
 

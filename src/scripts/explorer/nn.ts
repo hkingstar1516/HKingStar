@@ -252,6 +252,7 @@ export function initNN(root: HTMLElement) {
     return `Update: W ← W − η·∂L/∂W with η = ${lr}. Every weight moved against its gradient.`;
   }
   function render(full = true) {
+    root.dispatchEvent(new CustomEvent('nn-state', { detail: { sizes: sizes(), acts: (trace ?? forward(data[sample].x, data[sample].y)).a, W } }));
     drawNet();
     if (full) drawBoard();
     drawLoss();

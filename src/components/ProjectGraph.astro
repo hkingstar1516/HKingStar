@@ -1,0 +1,181 @@
+---
+// This project's neighbourhood in the portfolio knowledge graph: its agents,
+// data stores, tools, models and stack, plus the other projects that share
+// them. Initialised when the case study opens.
+import type { GNode, GLink } from '../lib/kgraph-data';
+interface Props {
+  graph: { nodes: GNode[]; links: GLink[] };
+  id: string;
+}
+const { graph, id } = Astro.props;
+const legend: [string, string][] = [['Project', '--accent'], ['Stack', '--viz-blue'], ['Agent', '--viz-violet'], ['Database', '--viz-cyan'], ['Tool', '--viz-amber'], ['Model', '--viz-green']];
+---
+
+<div class="pg" data-pg data-focus={`p:${id}`}>
+  <div class="pg-bar">
+    <ul class="pg-legend">{legend.map(([l, v]) => <li><span class="sw" style={`background:var(${v})`}></span>{l}</li>)}</ul>
+    <div class="pg-ctrl">
+      <label><span class="visually-hidden">Search this graph</span><input class="kg-search" type="text" placeholder="Search" /></label>
+      <button type="button" class="btn" data-kgc="in" aria-label="Zoom in">+</button><button type="button" class="btn" data-kgc="out" aria-label="Zoom out">−</button><button type="button" class="btn" data-kgc="fit">Fit</button>
+    </div>
+  </div>
+  <div class="pg-grid">
+    <div class="pg-stage"><canvas class="kg-canvas" role="img" aria-label={`Knowledge graph: ${graph.nodes.length} entities connected to this project. Drag to pan, Ctrl + scroll to zoom, click a node to inspect it.`}></canvas><canvas class="kg-mini" aria-label="Minimap — click to move the view"></canvas></div>
+    <div class="kg-panel pg-panel" aria-live="polite"></div>
+  </div>
+  <script type="application/json" set:html={JSON.stringify(graph)} />
+</div>
+
+<style>
+  .pg {
+    display: grid;
+    gap: 10px;
+  }
+  .pg-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .pg-legend {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+  .pg-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sw {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+  .pg-ctrl {
+    display: flex;
+    gap: 8px;
+  }
+  .pg-ctrl input {
+    min-height: 36px;
+    width: 180px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+  }
+  .pg-ctrl .btn {
+    min-height: 36px;
+  }
+  .pg-grid {
+    display: grid;
+    gap: 12px;
+  }
+  @media (min-width: 960px) {
+    .pg-grid {
+      grid-template-columns: 1fr 280px;
+    }
+  }
+  .pg-stage {
+    position: relative;
+    height: 460px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--canvas);
+  }
+  .pg-stage canvas.kg-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .pg-stage canvas.kg-mini {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 130px;
+    height: 90px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+  .pg-panel {
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    max-height: 460px;
+    overflow: auto;
+  }
+  .pg-panel :global(h4) {
+    font-size: 17px;
+    font-weight: 500;
+    margin: 4px 0 8px;
+  }
+  .pg-panel :global(ul) {
+    list-style: none;
+    display: grid;
+    gap: 4px;
+    margin: 6px 0 12px;
+  }
+  .pg-panel :global(.kg-types li) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+  .pg-panel :global(.kg-types .mono),
+  .pg-panel :global(.kg-list .mono) {
+    margin-left: auto;
+    color: var(--text-3);
+  }
+  .pg-panel :global(.kg-list button) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 30px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--raised);
+    color: var(--text);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pg-panel :global(.kg-list button .label) {
+    margin-left: auto;
+  }
+  .pg-panel :global(.sw) {
+    display: inline-block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+</style>
+
+<script>
+  import { initKGraph } from '../scripts/explorer/kgraph';
+  document.querySelectorAll<HTMLElement>('[data-pg]').forEach((root) => {
+    const dlg = root.closest('dialog');
+    let done = false;
+    const go = () => {
+      if (done || (dlg && !dlg.open)) return;
+      done = true;
+      const g = JSON.parse(root.querySelector('script[type="application/json"]')!.textContent!);
+      requestAnimationFrame(() => initKGraph(root, g.nodes, g.links, root.dataset.focus));
+    };
+    if (dlg) new MutationObserver(go).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+    go();
+  });
+</script>

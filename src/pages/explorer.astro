@@ -7,6 +7,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import cfg from '../data/model-configs.json';
 import { withBase } from '../lib/url';
+import { buildGraph } from '../lib/kgraph-data';
 
 type M = (typeof cfg.models)[number];
 const dense = new Set(['llama', 'qwen3', 'mistral', 'phi3', 'gemma2']);
@@ -27,6 +28,7 @@ const kvCfg = rows.filter((r) => r.kvTok && r.params).map((r) => ({ name: r.name
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const docs = projects.map((p) => ({ id: p.id, title: p.data.codename ?? p.data.title, text: [p.data.summary, p.data.problem, ...p.data.built].join(' ') }));
+const graph = buildGraph(projects, withBase('/'));
 const metrics = projects.flatMap((p) => p.data.metrics.map((m) => ({ project: p.data.codename ?? p.data.title, value: m.value, label: m.label })));
 const P = (id: string) => [id, projects.find((p) => p.id === id)?.data.codename ?? projects.find((p) => p.id === id)?.data.title ?? id] as [string, string];
 
@@ -66,7 +68,7 @@ const fineTune = [
   ['Quantization (PTQ / QAT)', 'Numeric precision of weights', 'Calibration set (PTQ) or training (QAT)', 'Cuts weight memory 2–8×', 'Serve on less memory; QAT keeps accuracy at INT4'],
 ];
 const sections = [
-  ['nn', 'Neural network'], ['architectures', 'Architectures'], ['transformer', 'Transformer'], ['models', 'Model configs'], ['training', 'Training'], ['rag', 'RAG pipeline'], ['memory', 'Agent memory'], ['agents', 'Agent orchestration'], ['system', 'System map'],
+  ['nn', 'Neural network'], ['architectures', 'Architectures'], ['transformer', 'Transformer'], ['models', 'Model configs'], ['training', 'Training'], ['rag', 'RAG pipeline'], ['memory', 'Agent memory'], ['graph', 'Knowledge graph'], ['agents', 'Agent orchestration'], ['system', 'System map'],
 ];
 ---
 
@@ -102,6 +104,8 @@ const sections = [
         <div class="panel pad"><p class="label">Training loss</p><svg class="nn-loss" viewBox="0 0 300 90" role="img" aria-label="Loss over epochs"></svg><dl class="nn-info kv4"></dl></div>
       </div>
     </div>
+
+    <div class="panel nn3d-wrap"><p class="label nn3d-cap">3D view of this network — drag to rotate, double-click to resume · brightness = activation · violet / blue streams = positive / negative weights</p><canvas class="nn3d" role="img" aria-label="Three-dimensional view of the network being trained above"></canvas></div>
   </section>
 
   <!-- 02 ARCHITECTURES -->
@@ -222,7 +226,7 @@ const sections = [
       <button type="button" class="btn" data-rag="ingest">Re-ingest</button>
       <label class="chk"><input type="checkbox" class="rag-fail" /> Inject an embed failure (shows retry)</label>
     </div>
-    <div class="panel pad scroll-x"><svg class="rag-graph" viewBox="0 0 900 100" role="group" aria-label="RAG pipeline stages"></svg></div>
+    <div class="panel scroll-x rag-stage"><svg class="rag-graph" viewBox="0 0 910 262" role="group" aria-label="RAG pipeline stages"></svg></div>
     <div class="rag-grid">
       <div class="panel pad rag-detail" aria-live="polite"></div>
       <div class="panel pad"><p class="label">Vector space — PCA of chunk vectors; ◆ is the query, ember dots the retrieved chunks</p><svg class="rag-space" viewBox="0 0 500 300" role="img" aria-label="Chunks and query in a 2D projection of vector space"></svg></div>
@@ -241,9 +245,28 @@ const sections = [
     </div>
   </section>
 
-  <!-- 08 AGENTS -->
+  <!-- 08 KNOWLEDGE GRAPH -->
+  <section class="xs container" id="graph" aria-labelledby="kg-h" data-kg-root>
+    <div class="sh"><p class="eyebrow"><span class="idx">08</span>Knowledge graph</p><h2 id="kg-h">Every project, agent, database and tool — connected</h2><p class="badge-sim">Built from the case studies and design documents · {graph.nodes.length} entities · {graph.links.length} links</p></div>
+    <div class="kg-bar">
+      <div class="ctrl small" role="group" aria-label="Show entity types">{[['project', 'Projects', '--accent'], ['tech', 'Stack', '--viz-blue'], ['agent', 'Agents', '--viz-violet'], ['database', 'Databases', '--viz-cyan'], ['tool', 'Tools', '--viz-amber'], ['model', 'Models', '--viz-green']].map(([t, l, v]) => <button type="button" class="filter-chip" data-kgt={t} aria-pressed="true"><span class="sw" style={`background:var(${v})`}></span>{l}</button>)}</div>
+      <div class="ctrl small"><label class="grow"><span class="visually-hidden">Search entities</span><input class="kg-search" type="text" placeholder="Search — e.g. Neo4j, LangGraph, Verdict" /></label><button type="button" class="btn" data-kgc="in" aria-label="Zoom in">+</button><button type="button" class="btn" data-kgc="out" aria-label="Zoom out">−</button><button type="button" class="btn" data-kgc="fit">Fit</button></div>
+    </div>
+    <div class="kg-grid">
+      <div class="kg-stage panel"><canvas class="kg-canvas" role="img" aria-label="Knowledge graph of projects and their agents, databases, tools, models and stack. Drag to pan, Ctrl + scroll to zoom, click a node to inspect it."></canvas><canvas class="kg-mini" aria-label="Minimap — click to move the view"></canvas></div>
+      <div class="panel pad kg-panel" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 09 AGENTS -->
   <section class="xs container" id="agents" aria-labelledby="ag-h" data-ag-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">08</span>Agent orchestration</p><h2 id="ag-h">Agents delegating, in parallel and on condition</h2><p class="badge-sim">Rule-based agents (no LLM) executing live in your browser · real tool calls over this site’s data · real timings</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">09</span>Agent orchestration</p><h2 id="ag-h">Agents delegating, in parallel and on condition</h2><p class="badge-sim">Rule-based agents (no LLM) executing live in your browser · real tool calls over this site’s data · real timings</p></div>
+    <div class="panel pad rtm" data-rt-root>
+      <div class="rt-head"><p class="label">Workflow routing map — how a batch of real questions actually split</p><button type="button" class="btn" data-rt="run">Re-run batch</button></div>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Routing map — scrolls sideways on small screens"><svg class="rt-svg" viewBox="0 0 960 320" role="img" aria-label="Sankey diagram of routing paths: intake, classify, retrieve, verify, deliver"></svg></div>
+      <div class="rt-legend"></div>
+      <div class="rt-samples"></div>
+    </div>
     <div class="ctrl"><label class="grow">Task <input class="ag-q" type="text" value="Which project cut diagnosis time, and by how much?" /></label><button type="button" class="btn btn-primary" data-ag="run">Run agents</button></div>
     <div class="ag-grid">
       <div class="panel pad scroll-x" tabindex="0" role="region" aria-label="Agent graph — scrolls sideways on small screens"><svg class="ag-graph" viewBox="0 -10 1000 360" role="img" aria-label="Agent graph: planner, parallel retrievers, analyst, grounding critic with a retry path, writer, tool registry and session memory"></svg></div>
@@ -253,7 +276,7 @@ const sections = [
 
   <!-- 09 SYSTEM -->
   <section class="xs container" id="system" aria-labelledby="sm-h" data-sm-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">09</span>System map</p><h2 id="sm-h">How neural nets, RAG, memory and agents fit together</h2><p class="badge-sim">Reference architecture drawn from my projects — the trace is a walkthrough, not live telemetry</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">10</span>System map</p><h2 id="sm-h">How neural nets, RAG, memory and agents fit together</h2><p class="badge-sim">Reference architecture drawn from my projects — the trace is a walkthrough, not live telemetry</p></div>
     <div class="ctrl">
       <button type="button" class="btn btn-primary" data-sm="trace">Trace a request</button>
       <button type="button" class="btn" data-sm="detail" aria-pressed="false">Detailed view</button>
@@ -279,11 +302,12 @@ const sections = [
     </details>
   </aside>
 
-  <script type="application/json" id="x-data" set:html={JSON.stringify({ docs, metrics, nodes, edges, trace, kvCfg, llmDims, base: withBase('/') })} />
+  <script type="application/json" id="x-data" set:html={JSON.stringify({ docs, metrics, graph, nodes, edges, trace, kvCfg, llmDims, base: withBase('/') })} />
 </Base>
 
 <script>
   import { initNN } from '../scripts/explorer/nn';
+  import { initNN3D } from '../scripts/explorer/nn3d';
   import { initArch } from '../scripts/explorer/arch';
   import { initTransformer } from '../scripts/explorer/transformer';
   import { initTraining } from '../scripts/explorer/training';
@@ -292,15 +316,20 @@ const sections = [
   import { initSystemMap } from '../scripts/explorer/systemmap';
   import { initMonitor } from '../scripts/explorer/monitor';
   import { initAgents } from '../scripts/explorer/agents';
+  import { initKGraph } from '../scripts/explorer/kgraph';
+  import { initRouting } from '../scripts/explorer/routing';
   const data = JSON.parse(document.getElementById('x-data')!.textContent!);
   const q = (s: string) => document.querySelector<HTMLElement>(s)!;
   initMonitor(q('[data-mon-root]'));
+  initNN3D(q('canvas.nn3d') as HTMLCanvasElement, q('[data-nn-root]'));
   initNN(q('[data-nn-root]'));
   initArch(q('[data-arch-root]'));
   initTransformer(q('[data-tf-root]'), data.kvCfg);
   initTraining(q('[data-tr-root]'), data.llmDims);
   initRAG(q('[data-rag-root]'), data.docs);
   initMemory(q('[data-mem-root]'));
+  initKGraph(q('[data-kg-root]'), data.graph.nodes, data.graph.links);
+  initRouting(q('[data-rt-root]'), data.docs, data.metrics);
   initAgents(q('[data-ag-root]'), data.docs, data.metrics);
   initSystemMap(q('[data-sm-root]'), data.nodes, data.edges, data.trace, data.base);
 </script>
@@ -336,6 +365,9 @@ const sections = [
     .sm-grid { grid-template-columns: 1fr 300px; }
   }
   .side { display: grid; gap: 16px; }
+  .nn3d-wrap { position: relative; overflow: hidden; background: var(--canvas); }
+  .nn3d { display: block; width: 100%; height: 380px; cursor: grab; touch-action: none; }
+  .nn3d-cap { position: absolute; left: 16px; top: 12px; right: 16px; pointer-events: none; }
   .nn-board { width: 100%; max-width: 300px; aspect-ratio: 1; border-radius: var(--radius-sm); margin-top: 8px; }
   .nn-layers { display: flex; flex-wrap: wrap; gap: 8px; }
   :global(.nn-layer) { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
@@ -395,6 +427,7 @@ const sections = [
   :global(.tl-stage.on) { border-color: var(--accent); background: var(--accent-subtle); color: var(--text); }
   :global(.lora-out p), :global(.q-out p) { font-size: 14px; margin-top: 6px; }
   .scroll-x { overflow-x: auto; }
+  .rag-stage { overflow-x: auto; background: var(--canvas); }
   .rag-graph { min-width: 760px; }
   :global(.rag-node) { cursor: pointer; }
   :global(.rag-node.st-active rect) { animation: pulse-s 0.9s ease-in-out infinite; }
@@ -414,6 +447,31 @@ const sections = [
   :global(.mem-stages li.done) { border-color: var(--border-strong); }
   :global(.mem-stages li.done .nm::before) { content: '✓ '; color: var(--ok); }
   .mem-ctx { white-space: pre-wrap; font-size: 12.5px; color: var(--text-2); margin: 0; min-height: 200px; }
+  .kg-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .kg-bar .ctrl { flex-wrap: nowrap; }
+  .kg-search { width: min(280px, 60vw); }
+  .kg-grid { display: grid; gap: 16px; }
+  @media (min-width: 1040px) { .kg-grid { grid-template-columns: 1fr 300px; } }
+  .kg-stage { position: relative; overflow: hidden; height: min(72vh, 620px); background: var(--canvas); }
+  .kg-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .kg-mini { position: absolute; right: 12px; bottom: 12px; width: 160px; height: 110px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer; }
+  .kg-panel :global(h4) { font-size: 18px; font-weight: 500; margin: 4px 0 8px; }
+  .kg-panel :global(.kg-big) { font-size: 15px; margin: 6px 0 12px; }
+  .kg-panel :global(ul) { list-style: none; display: grid; gap: 4px; margin: 6px 0 14px; }
+  .kg-panel :global(.kg-types li) { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .kg-panel :global(.kg-types .mono), .kg-panel :global(.kg-list .mono) { margin-left: auto; color: var(--text-3); }
+  .kg-panel :global(.kg-list button) { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--raised); color: var(--text); font-size: 13.5px; text-align: left; cursor: pointer; }
+  .kg-panel :global(.kg-list button .label) { margin-left: auto; }
+  :global(.sw) { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; }
+  .filter-chip .sw { margin-right: 6px; }
+  .rtm { display: grid; gap: 12px; }
+  .rt-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .rt-svg { min-width: 760px; background: var(--canvas); border-radius: var(--radius); }
+  .rt-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13.5px; }
+  .rt-legend :global(span) { display: inline-flex; align-items: center; gap: 8px; }
+  .rt-legend :global(i) { width: 22px; height: 6px; border-radius: 3px; }
+  .rt-samples { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); font-size: 13px; color: var(--text-2); }
+  .rt-samples :global(ul) { list-style: none; display: grid; gap: 4px; margin-top: 4px; }
   .ag-grid { display: grid; gap: 16px; }
   @media (min-width: 1040px) { .ag-grid { grid-template-columns: 1.6fr 1fr; } }
   .ag-graph { min-width: 720px; }
