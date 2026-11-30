@@ -173,7 +173,7 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
     </div>
     <div class="at-grid">
       <div class="panel pad"><p class="label">Attention weights · each row is a query word, each column a key · click a row</p><svg class="at-heat" role="img" aria-label="Attention weight matrix"></svg></div>
-      <div class="panel pad at-calc" aria-live="polite"></div>
+      <div class="panel pad at-calc" tabindex="0" role="region" aria-label="The working for the selected word" aria-live="polite"></div>
     </div>
     <div class="at-grid">
       <div class="panel pad">
@@ -506,7 +506,10 @@ Write the compliance report for the device fault</textarea></label>
   .jump a { display: inline-flex; gap: 8px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); text-decoration: none; font-size: 14px; color: var(--text-2); transition: color .15s, border-color .15s; }
   .jump a:hover { color: var(--text); border-color: var(--border-strong); }
   .jump .mono { color: var(--accent); font-size: 12px; }
-  .xs { display: grid; gap: 16px; padding-block: 40px 72px; }
+  .xs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 40px 72px; }
+  /* grid children may shrink below their content, so wide charts scroll inside their panel */
+  .at-grid > *, .inf-grid > *, .em-grid > *, .em-grid2 > *, .dl-grid > *, .mcp-grid > *, .mcp-grid2 > *, .nn-grid > *, .rag-grid > *, .tr-grid > *, .sm-grid > *, .tf-grid > *, .tf-main > *, .tf-two > *, .kg-grid > *, .ag-grid > *, .fa-wrap > *, .side > *, .ar-body > * { min-width: 0; }
+  .at-calc { overflow-x: auto; }
   .sh { display: grid; gap: 10px; padding-top: 20px; border-top: 1px solid var(--border); }
   .sh h2 { font-size: clamp(24px, 3.4vw, 36px); letter-spacing: -0.025em; }
   .xlink { font-size: 14px; max-width: 80ch; }
@@ -641,8 +644,10 @@ Write the compliance report for the device fault</textarea></label>
   :global(.mem-stages li.done .nm::before) { content: '✓ '; color: var(--ok); }
   .mem-ctx { white-space: pre-wrap; font-size: 12.5px; color: var(--text-2); margin: 0; min-height: 200px; }
   .kg-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-  .kg-bar .ctrl { flex-wrap: nowrap; }
-  .kg-search { width: min(280px, 60vw); }
+  @media (min-width: 900px) { .kg-bar .ctrl { flex-wrap: nowrap; } }
+  .kg-bar .ctrl.small { flex-wrap: wrap; }
+  @media (min-width: 900px) { .kg-bar .ctrl.small { flex-wrap: nowrap; } }
+  .kg-search { width: min(280px, 100%); }
   .kg-grid { display: grid; gap: 16px; }
   @media (min-width: 1040px) { .kg-grid { grid-template-columns: 1fr 300px; } }
   .kg-stage { position: relative; overflow: hidden; height: min(72vh, 620px); background: var(--canvas); }

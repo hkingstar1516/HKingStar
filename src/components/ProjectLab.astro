@@ -35,13 +35,22 @@ const stores = (fromDesign.length ? fromDesign : fromStack).slice(0, 7);
 
 const components = {
   agents: d?.agents ? [{ name: d.agents.orchestrator.name, note: d.agents.orchestrator.role }, ...d.agents.groups.map((g) => ({ name: g.name, note: g.role }))] : [],
-  databases: stores.map((s) => ({ name: s.name, tech: s.tech, note: s.note })),
+  databases: stores.filter((s) => s.kind !== 'Service').map((s) => ({ name: s.name, tech: s.tech, note: s.note })),
   tools: (d?.tools?.items ?? []).map((t) => ({ name: t.name, tech: t.tech, note: t.note })),
   models: (d?.models?.items ?? []).map((m) => ({ name: m.name, tech: m.tech, note: m.note })),
 };
 const steps = d?.walkthrough?.steps ?? (p.flow?.steps ?? []).map((s) => ({ actor: s.step, action: 'step', detail: s.detail }));
 const firstWords = (s: string, n = 7) => s.replace(/[“”"]/g, '').split(/\s+/).slice(0, n).join(' ').replace(/[,.;:]$/, '');
 const questions = [p.decisions[0]?.title, p.built[0] && firstWords(p.built[0]), firstWords(p.problem), p.constraints[0] && firstWords(p.constraints[0])].filter(Boolean) as string[];
+const tasks = [
+  components.databases.length ? `What databases does ${title} use, and why?` : null,
+  p.metrics.length ? `What did ${title} achieve?` : null,
+  steps.length ? `How does a request flow through ${title}?` : null,
+  components.agents.length ? `Which agents does ${title} have?` : null,
+  components.models.length ? `Which models does ${title} run on?` : null,
+  components.tools.length ? `Which tools does ${title} use?` : null,
+].filter(Boolean) as string[];
+if (!tasks.length) tasks.push(`What problem does ${title} solve?`);
 const lid = (x: unknown) => (typeof x === 'string' ? x : (x as { id: string }).id);
 const cfg = {
   id: project.id,
@@ -54,6 +63,7 @@ const cfg = {
   nodes: (graph?.nodes ?? []).map((n) => ({ id: n.id, label: n.label, type: n.type })),
   links: (graph?.links ?? []).map((l) => ({ source: lid(l.source), target: lid(l.target) })),
   questions: questions.length ? questions : [title],
+  tasks,
 };
 const kinds = [...new Set(stores.map((s) => s.tech))];
 ---
@@ -85,7 +95,7 @@ const kinds = [...new Set(stores.map((s) => s.tech))];
     </div>
     <div class="pl-ctrl">
       <label>Protocol <select class="mcp-mode"><option value="handshake">2025-11-25 · handshake</option><option value="stateless">2026-07-28 · stateless</option></select></label>
-      <label class="grow">Task <input class="mcp-task" type="text" value={`What databases does ${title} use?`} /></label>
+      <label class="grow">Task <input class="mcp-task" type="text" value={tasks[0]} /></label>
       <button type="button" class="btn btn-primary" data-mcp="task">Run task</button>
       <button type="button" class="btn" data-mcp="connect">Connect</button>
       <button type="button" class="btn btn-ghost" data-mcp="reset">New session</button>
@@ -130,8 +140,9 @@ const kinds = [...new Set(stores.map((s) => s.tech))];
 </script>
 
 <style>
-  .pl { display: grid; gap: 28px; }
-  .pl-data, .pl-mcp { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .pl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .pl-data > *, .pl-mcp > *, .pl-grid > *, .pl-mgrid > *, .pl-mgrid2 > *, .pl-side > * { min-width: 0; }
+  .pl-data, .pl-mcp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
   .pl-head h4 { font-size: 17px; font-weight: 500; }
   .pl-head p { font-size: 14px; margin-top: 4px; max-width: 80ch; }
   .pl-ctrl { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; }

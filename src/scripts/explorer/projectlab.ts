@@ -8,7 +8,7 @@ import { tokenize, hashVec, cosine, svg, colors, onTheme, fmt, autoplay, packet 
 import { initMCP, type ProjectBoot } from './mcp';
 
 type Store = { name: string; tech: string; kind: string; note: string };
-type Cfg = ProjectBoot & { stores: Store[]; nodes: { id: string; label: string; type: string }[]; links: { source: string; target: string }[]; questions: string[] };
+type Cfg = ProjectBoot & { tasks: string[]; stores: Store[]; nodes: { id: string; label: string; type: string }[]; links: { source: string; target: string }[]; questions: string[] };
 type Op = 'counter' | 'cache' | 'sql' | 'vector' | 'keyword' | 'graph' | 'log' | 'ts' | 'object' | 'idle';
 const OP: Record<string, Op> = { 'Key-value': 'cache', Relational: 'sql', 'Vector DB': 'vector', 'Search engine': 'keyword', 'Graph DB': 'graph', 'Event stream': 'log', 'Time series': 'ts', 'Object store': 'object' };
 
@@ -242,5 +242,5 @@ export function initProjectLab(root: HTMLElement, cfg: Cfg) {
   autoplay(root.querySelector('.pl-data') as HTMLElement, 7000, async () => { qIn.value = cfg.questions[k++ % cfg.questions.length]; await run(); });
 
   // MCP session scoped to this project
-  initMCP(root.querySelector('.pl-mcp') as HTMLElement, [], [], { nodes: [], links: [] }, { project: cfg, tasks: [`What databases does ${cfg.title} use?`, `What did ${cfg.title} achieve?`, `How does a request flow through ${cfg.title}?`, 'Which agents and tools does it have?'] });
+  initMCP(root.querySelector('.pl-mcp') as HTMLElement, [], [], { nodes: [], links: [] }, { project: cfg, tasks: cfg.tasks });
 }
