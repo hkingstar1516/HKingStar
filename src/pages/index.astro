@@ -4,7 +4,7 @@
 // from a case study; every diagram is generated from src/lib/art.mjs.
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProjectLibrary, { type LibraryProject } from '../components/astryx/ProjectLibrary';
 import CaseStudy from '../components/CaseStudy.astro';
 import Metric from '../components/Metric.astro';
 import Icon from '../components/Icon.astro';
@@ -20,7 +20,19 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 const built = projects.filter((p) => p.data.status !== 'design');
 const designed = projects.filter((p) => p.data.status === 'design');
 const featured = built.slice(0, 4);
-const more = built.slice(4);
+// Props for the Astryx projects library (search, filters, cards).
+const libProjects: LibraryProject[] = [...built, ...designed].map((p) => ({
+  id: p.id,
+  codename: p.data.codename,
+  title: p.data.title,
+  summary: p.data.summary,
+  category: p.data.category,
+  tags: p.data.tags,
+  status: p.data.status,
+  stack: p.data.stack,
+  group: p.data.status === 'design' ? 'design' : 'built',
+  size: featured.includes(p) ? 'l' : 'c',
+}));
 const used = new Set(projects.flatMap((p) => [p.data.category, ...p.data.tags]));
 const filters = CATEGORIES.filter((c) => used.has(c));
 const research = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
@@ -96,30 +108,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
         <h2 id="proj-h">What I’ve built, and how well it works</h2>
         <p>Each card shows how the system is actually wired. Open one to see how a request moves through it, where the data lives and which agents do the work.</p>
       </div>
-      <div class="filters" role="group" aria-label="Filter projects">
-        <button type="button" class="filter" data-filter="all" aria-pressed="true">All · {projects.length}</button>
-        {
-          filters.map((f) => (
-            <button type="button" class="filter" data-filter={f} aria-pressed="false">
-              {f}
-            </button>
-          ))
-        }
-      </div>
-      <p id="filter-status" class="visually-hidden" role="status" aria-live="polite"></p>
-
-      <div data-group="built" class="group">
-        <div class="grid-l">{featured.map((p) => <ProjectCard project={p} size="l" />)}</div>
-        <div class="grid-c">{more.map((p) => <ProjectCard project={p} />)}</div>
-      </div>
-      <div data-group="design" class="group">
-        <div class="group-head">
-          <h3>Platform architecture</h3>
-          <span class="label">Fully designed, not built yet</span>
-        </div>
-        <div class="grid-c">{designed.map((p) => <ProjectCard project={p} />)}</div>
-      </div>
-      <p class="empty muted" hidden>No projects match this filter.</p>
+      <ProjectLibrary client:visible={{ rootMargin: "600px" }} projects={libProjects} filters={filters} />
     </div>
   </section>
 
@@ -302,29 +291,6 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
 </Base>
 
 <script>
-  /* ---- Project filter ---- */
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter'));
-  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'));
-  const empty = document.querySelector<HTMLElement>('.empty');
-  const status = document.getElementById('filter-status');
-  function applyFilter(filter: string) {
-    let shown = 0;
-    groups.forEach((g) => {
-      let inGroup = 0;
-      g.querySelectorAll<HTMLElement>('[data-filters]').forEach((card) => {
-        const match = filter === 'all' || (card.dataset.filters ?? '').split('|').includes(filter);
-        card.hidden = !match;
-        if (match) inGroup++;
-      });
-      g.hidden = inGroup === 0;
-      shown += inGroup;
-    });
-    if (empty) empty.hidden = shown > 0;
-    if (status) status.textContent = `${shown} project${shown === 1 ? '' : 's'} shown`;
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
-  }
-  buttons.forEach((b) => b.addEventListener('click', () => applyFilter(b.dataset.filter ?? 'all')));
-
   /* ---- Case study dialogs (deep-linkable as #project-<id>) ---- */
   let opener: HTMLElement | null = null;
   function openCs(id: string, trigger?: HTMLElement | null) {
@@ -352,6 +318,11 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
       if (location.hash.startsWith('#project-')) history.replaceState(null, '', location.pathname + '#projects');
       opener?.focus();
     });
+  });
+  // Cards in the Astryx projects library open their case study this way.
+  window.addEventListener('cs:open', (e) => {
+    const { id, trigger } = (e as CustomEvent<{ id: string; trigger: EventTarget | null }>).detail;
+    openCs(id, trigger instanceof HTMLElement ? trigger : null);
   });
   const m = location.hash.match(/^#project-(.+)$/);
   if (m) openCs(m[1]);
@@ -504,76 +475,6 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
     display: grid;
     gap: 24px 32px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  }
-
-  /* ---------- Work ---------- */
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 24px;
-  }
-  .filter {
-    min-height: 34px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-2);
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .filter:hover {
-    color: var(--text);
-  }
-  .filter[aria-pressed='true'] {
-    border-color: var(--text);
-    background: var(--raised);
-    color: var(--text);
-  }
-  .group {
-    display: grid;
-    gap: 16px;
-  }
-  .group + .group {
-    margin-top: 56px;
-  }
-  .group[hidden] {
-    display: none;
-  }
-  .group-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 12px;
-  }
-  .group-head h3 {
-    font-size: 18px;
-    font-weight: 500;
-  }
-  .grid-l,
-  .grid-c {
-    display: grid;
-    gap: 16px;
-  }
-  @media (min-width: 760px) {
-    .grid-l {
-      grid-template-columns: 1fr 1fr;
-    }
-    .grid-c {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (min-width: 1040px) {
-    .grid-c {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  .grid-c:empty {
-    display: none;
-  }
-  .empty {
-    margin-top: 24px;
   }
 
   /* ---------- Experience ---------- */

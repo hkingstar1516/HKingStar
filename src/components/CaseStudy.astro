@@ -4,10 +4,8 @@
 // → how a request flows (with its failure path) → data architecture → agents,
 // pipelines, tools and models → key decisions.
 import type { CollectionEntry } from 'astro:content';
-import StatusBadge from './StatusBadge.astro';
-import Metric from './Metric.astro';
+import { CsHeader, CsMetrics, CsStory, CsProblemSolution, CsDecisions, CsBoundary } from './astryx/CaseStudyParts';
 import Diagram from './Diagram.astro';
-import Icon from './Icon.astro';
 import ProjectArt from './ProjectArt.astro';
 import SystemDesign from './SystemDesign.astro';
 import Lifecycle from './Lifecycle.astro';
@@ -35,25 +33,17 @@ const idx = () => String(++n).padStart(2, '0');
 
 <article class="cs">
   <header class="head">
-    <div class="meta">
-      <span class="label">{p.category}{p.client ? ` · ${p.client}` : ''}</span>
-      <StatusBadge status={p.status} />
-    </div>
-    <h2 id={tid} class="title">
-      {p.codename && <span class="cn">{p.codename}</span>}
-      <span class={p.codename ? 'tt' : 'cn'}>{p.title}</span>
-    </h2>
-    <p class="summary">{p.summary}</p>
-    <ul class="chips" aria-label="Technologies">
-      {p.stack.map((s) => <li class="chip">{s}</li>)}
-    </ul>
-    {
-      project.id === 'a-mem-vehicle-climate-agents' && (
-        <a class="btn live" href={`#amem-live-${project.id}`}>
-          Watch A-MEM run live below: notes, links, evolution and search <Icon name="arrow-right" size={16} />
-        </a>
-      )
-    }
+    <CsHeader
+      titleId={tid}
+      category={p.category}
+      client={p.client}
+      status={p.status}
+      codename={p.codename}
+      title={p.title}
+      summary={p.summary}
+      stack={p.stack}
+      liveHref={project.id === 'a-mem-vehicle-climate-agents' ? `#amem-live-${project.id}` : undefined}
+    />
   </header>
 
   <div class="arch panel">
@@ -63,9 +53,7 @@ const idx = () => String(++n).padStart(2, '0');
   {
     p.metrics.length > 0 && (
       <section class="metrics" aria-label={isDesign ? 'Design scope' : 'Measured results'}>
-        {p.metrics.map((m) => (
-          <Metric value={m.value} label={m.label} note={m.note} />
-        ))}
+        <CsMetrics metrics={p.metrics} />
       </section>
     )
   }
@@ -77,70 +65,14 @@ const idx = () => String(++n).padStart(2, '0');
           <p class="eyebrow"><span class="idx">{idx()}</span>In plain words</p>
           <h3 class="h">Who it helps, what was going wrong, and how it works</h3>
         </div>
-        <div class="st-grid">
-          <div class="st-card"><p class="label">Who it’s for</p><p>{p.story.who}</p></div>
-          <div class="st-card"><p class="label">The situation</p><p>{p.story.situation}</p></div>
-          <div class="st-card"><p class="label">What was going wrong</p><p>{p.story.problem}</p></div>
-        </div>
-        <div class="st-how">
-          <p class="label">How it works, step by step</p>
-          <ol>
-            {p.story.how.map((h, i) => (
-              <li>
-                <span class="st-n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <span>{h}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        {p.story.example && (
-          <div class="st-ex">
-            <p class="label">An example</p>
-            <p>{p.story.example}</p>
-          </div>
-        )}
-        <div class="st-res">
-          <p class="label">What changed</p>
-          <p>{p.story.result}</p>
-        </div>
+        <CsStory story={p.story} />
       </section>
     )
   }
 
   <section class="block">
     <div class="sh"><p class="eyebrow"><span class="idx">{idx()}</span>Problem → solution</p></div>
-    <div class="ps">
-      <div class="card">
-        <p class="label">The problem</p>
-        <p class="lead">{p.problem}</p>
-        {
-          p.constraints.length > 0 && (
-            <ul class="list">
-              {p.constraints.map((c) => (
-                <li>
-                  <span class="mk mono" aria-hidden="true">—</span>
-                  {c}
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      </div>
-      <span class="arrow" aria-hidden="true"><Icon name="arrow-right" size={20} /></span>
-      <div class="card sol">
-        <p class="label acc">{isDesign ? 'What I designed' : 'What I built'}</p>
-        <ol class="list">
-          {
-            p.built.map((b, i) => (
-              <li>
-                <span class="mk mono acc" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                {b}
-              </li>
-            ))
-          }
-        </ol>
-      </div>
-    </div>
+    <CsProblemSolution problem={p.problem} constraints={p.constraints} built={p.built} isDesign={isDesign} />
   </section>
 
   {
@@ -228,33 +160,15 @@ const idx = () => String(++n).padStart(2, '0');
     p.decisions.length > 0 && (
       <section class="block">
         <div class="sh"><p class="eyebrow">Key decisions</p></div>
-        <div class="decisions">
-          {p.decisions.map((x) => (
-            <div class="decision">
-              <h4>{x.title}</h4>
-              <p>{x.body}</p>
-            </div>
-          ))}
-        </div>
+        <CsDecisions decisions={p.decisions} />
       </section>
     )
   }
 
   {
     (p.boundary || p.next) && (
-      <section class="block two">
-        {p.boundary && (
-          <div class="fail">
-            <span class="label">Safety boundary</span>
-            <p>{p.boundary}</p>
-          </div>
-        )}
-        {p.next && (
-          <div class="fail next">
-            <span class="label">{isDesign ? 'Status' : 'Next'}</span>
-            <p>{p.next}</p>
-          </div>
-        )}
+      <section class="block" aria-label={isDesign ? 'Boundary and status' : 'Boundary and next steps'}>
+        <CsBoundary boundary={p.boundary} next={p.next} isDesign={isDesign} />
       </section>
     )
   }
@@ -267,38 +181,6 @@ const idx = () => String(++n).padStart(2, '0');
   }
   .head {
     display: grid;
-    gap: 14px;
-  }
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 16px;
-  }
-  .title {
-    display: grid;
-    gap: 8px;
-  }
-  .cn {
-    font-size: clamp(36px, 6vw, 56px);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
-  }
-  .tt {
-    font-size: clamp(19px, 2.4vw, 24px);
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    color: var(--text-2);
-  }
-  .live {
-    justify-self: start;
-    border-color: var(--accent);
-  }
-  .summary {
-    max-width: 70ch;
-    font-size: clamp(16px, 1.8vw, 18px);
-    color: var(--text-2);
   }
   .arch {
     overflow: hidden;
@@ -307,21 +189,15 @@ const idx = () => String(++n).padStart(2, '0');
     max-width: 900px;
     margin-inline: auto;
   }
-  .story { display: grid; gap: 16px; }
-  .st-grid { display: grid; gap: 12px; }
-  @media (min-width: 860px) { .st-grid { grid-template-columns: repeat(3, 1fr); } }
-  .st-card, .st-how, .st-ex, .st-res { padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-  .st-card p:not(.label), .st-ex p:not(.label), .st-res p:not(.label) { margin-top: 6px; font-size: 15.5px; line-height: 1.6; color: var(--text); }
-  .st-how ol { list-style: none; display: grid; gap: 10px; margin-top: 10px; padding: 0; }
-  .st-how li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; font-size: 15.5px; line-height: 1.55; }
-  .st-n { color: var(--accent); font-size: 12px; padding-top: 4px; }
-  .st-ex { border-left: 3px solid var(--accent); }
-  .st-res { background: var(--accent-subtle); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
-  .lab-note { font-size: 14.5px; color: var(--text-2); max-width: 80ch; margin-bottom: 14px; }
-  .metrics {
+  .story {
     display: grid;
-    gap: 24px 32px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 16px;
+  }
+  .lab-note {
+    font-size: 14.5px;
+    color: var(--text-2);
+    max-width: 80ch;
+    margin-bottom: 14px;
   }
   .block {
     display: grid;
@@ -338,68 +214,7 @@ const idx = () => String(++n).padStart(2, '0');
     letter-spacing: -0.02em;
     max-width: 36ch;
   }
-  .ps {
-    display: grid;
-    gap: 16px;
-  }
-  @media (min-width: 960px) {
-    .ps {
-      grid-template-columns: 1fr auto 1fr;
-      align-items: stretch;
-    }
-  }
-  .card {
-    display: grid;
-    align-content: start;
-    gap: 14px;
-    padding: 24px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-  .sol {
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-  }
-  .acc {
-    color: var(--accent);
-  }
-  .lead {
-    font-size: 16px;
-  }
-  .list {
-    list-style: none;
-    display: grid;
-  }
-  .list li {
-    display: grid;
-    grid-template-columns: 28px 1fr;
-    gap: 4px;
-    padding-block: 10px;
-    border-top: 1px solid var(--border);
-    font-size: 14.5px;
-    color: var(--text-2);
-  }
-  .sol .list li {
-    color: var(--text);
-  }
-  .mk {
-    font-size: 12.5px;
-    padding-top: 2px;
-    color: var(--text-3);
-  }
-  .mk.acc {
-    color: var(--accent);
-  }
-  .arrow {
-    display: none;
-    align-self: center;
-    color: var(--accent);
-  }
-  @media (min-width: 960px) {
-    .arrow {
-      display: block;
-    }
-  }
+  /* Failure / safety path under the flow diagrams (not yet an Astryx part). */
   .fail {
     display: grid;
     gap: 6px;
@@ -412,38 +227,7 @@ const idx = () => String(++n).padStart(2, '0');
   .fail .label {
     color: var(--ok);
   }
-  .fail.next {
-    border-left-color: var(--accent);
-  }
-  .fail.next .label {
-    color: var(--accent);
-  }
   .fail p {
     font-size: 14.5px;
-  }
-  .two {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  }
-  .decisions {
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  }
-  .decision {
-    display: grid;
-    align-content: start;
-    gap: 8px;
-    padding: 20px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-  .decision h4 {
-    font-size: 16px;
-    font-weight: 500;
-  }
-  .decision p {
-    font-size: 14.5px;
-    color: var(--text-2);
   }
 </style>

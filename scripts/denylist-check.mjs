@@ -18,7 +18,7 @@ if (terms.length === 0) {
 }
 
 const roots = process.argv.slice(2).length ? process.argv.slice(2) : ['src', 'dist', 'public'];
-const TEXT = new Set(['.html', '.xml', '.txt', '.md', '.mdx', '.astro', '.ts', '.js', '.mjs', '.json', '.css', '.svg']);
+const TEXT = new Set(['.html', '.xml', '.txt', '.md', '.mdx', '.astro', '.ts', '.tsx', '.jsx', '.js', '.mjs', '.json', '.css', '.svg']);
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const patterns = terms.map((t) => ({ t, re: new RegExp(`(^|[^\\p{L}\\p{N}])${escape(t)}(?=$|[^\\p{L}\\p{N}])`, 'iu') }));
 

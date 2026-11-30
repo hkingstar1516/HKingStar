@@ -1,0 +1,54 @@
+{
+  "name": "portfolio",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "--color-accent",
+      "value": "#c2410c",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-accent",
+      "value": "#f0652f",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "background-color",
+      "value": "#f38154",
+      "source": "property",
+      "on": "progress-bar-fill",
+      "mode": "dark"
+    },
+    {
+      "thing": "--font-family-body",
+      "value": "'Geist Variable', ui-sans-serif, system-ui, sans-serif",
+      "source": "token"
+    },
+    {
+      "thing": "--font-family-heading",
+      "value": "'Geist Variable', ui-sans-serif, system-ui, sans-serif",
+      "source": "token"
+    },
+    {
+      "thing": "--font-family-code",
+      "value": "'Geist Mono Variable', ui-monospace, Menlo, Consolas, monospace",
+      "source": "token"
+    },
+    {
+      "thing": "--color-text-accent",
+      "value": "#c2410c",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-accent",
+      "value": "#f0652f",
+      "source": "token",
+      "mode": "dark"
+    }
+  ],
+  "lifted": []
+}

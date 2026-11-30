@@ -14,6 +14,12 @@ async function setTheme(page: Page, theme: 'dark' | 'light') {
   }, theme);
 }
 
+/** The projects library is an Astryx React island that hydrates near the viewport. */
+async function libraryReady(page: Page) {
+  await page.locator('#projects').scrollIntoViewIfNeeded();
+  await page.locator('astro-island[component-url*="ProjectLibrary"]:not([ssr])').waitFor({ state: 'attached' });
+}
+
 for (const theme of ['dark', 'light'] as const) {
   for (const route of ['', 'resume/', 'explorer/']) {
     test(`${theme} /${route} renders and passes axe`, async ({ page }) => {
@@ -36,7 +42,9 @@ for (const theme of ['dark', 'light'] as const) {
     await setTheme(page, theme);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('');
-    await page.getByRole('button', { name: 'ARGUS Autonomous Agentic-AI Cyber-Defence Platform' }).click();
+    await libraryReady(page);
+    // Astryx ClickableCard: the whole card surface opens the case study.
+    await page.locator('#projects').getByRole('heading', { name: 'ARGUS', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'ARGUS Autonomous Agentic-AI Cyber-Defence Platform' });
     await expect(dialog).toBeVisible();
     await expect(page).toHaveURL(/#project-argus-agentic-cyber-defence$/);
@@ -82,12 +90,41 @@ test('every internal link and the resume PDF resolve', async ({ page, request })
 
 test('project filter narrows the grid', async ({ page }) => {
   await page.goto('');
-  const all = await page.locator('[data-filters]:visible').count();
+  await libraryReady(page);
+  const cards = page.locator('#projects svg.art');
+  const all = await cards.count();
+  expect(all).toBe(13);
   await page.getByRole('button', { name: 'AI Security' }).click();
-  const filtered = await page.locator('[data-filters]:visible').count();
+  await expect(page.getByRole('button', { name: 'AI Security' })).toHaveAttribute('aria-pressed', 'true');
+  const filtered = await cards.count();
   expect(filtered).toBeGreaterThan(0);
   expect(filtered).toBeLessThan(all);
-  await expect(page.getByRole('button', { name: 'AI Security' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#projects output')).toHaveText(`${filtered} project${filtered === 1 ? '' : 's'} shown`);
+});
+
+test('project search finds projects by technology and clears', async ({ page }) => {
+  await page.goto('');
+  await libraryReady(page);
+  const cards = page.locator('#projects svg.art');
+  await page.getByRole('searchbox', { name: 'Search projects' }).fill('Neo4j');
+  await expect(page.locator('#projects').getByRole('button', { name: /^ARGUS / })).toBeAttached();
+  const hits = await cards.count();
+  expect(hits).toBeGreaterThan(0);
+  expect(hits).toBeLessThan(13);
+  await page.getByRole('searchbox', { name: 'Search projects' }).fill('zzz-no-such-thing');
+  await expect(cards).toHaveCount(0);
+  await page.getByRole('button', { name: 'Clear search and filters' }).click();
+  await expect(cards).toHaveCount(13);
+});
+
+test('a project card opens its case study from the keyboard', async ({ page }) => {
+  await page.goto('');
+  await libraryReady(page);
+  await page.locator('#projects').getByRole('button', { name: /^MOP Agent / }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: /^MOP Agent/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#projects').getByRole('button', { name: /^MOP Agent / })).toBeFocused();
 });
 
 test('theme toggle switches and persists', async ({ page }) => {
@@ -149,6 +186,9 @@ for (const theme of ['dark', 'light'] as const) {
 }
 
 test('explorer demos execute for real', async ({ page }) => {
+  // Ten real demos in one test, one of them loading an embedding model from a
+  // CDN: under a full parallel run the default 30 s budget is too tight.
+  test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('explorer/');
   // Neural network: training lowers the loss.

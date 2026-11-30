@@ -25,10 +25,12 @@ if (!reduce && intro.length) {
 }
 
 /* ---------- Diagrams: run SMIL + CSS motion only while visible ---------- */
-const arts = Array.from(document.querySelectorAll<SVGSVGElement>('svg.art'));
-arts.forEach((s) => s.pauseAnimations?.());
+// Diagrams that mount later (project cards re-rendered by a filter) announce
+// themselves with an `art:scan` event and are picked up the same way.
+const seen = new WeakSet<SVGSVGElement>();
+let artIO: IntersectionObserver | null = null;
 if (!reduce && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver(
+  artIO = new IntersectionObserver(
     (entries) =>
       entries.forEach((e) => {
         const svg = e.target as SVGSVGElement;
@@ -42,8 +44,17 @@ if (!reduce && 'IntersectionObserver' in window) {
       }),
     { threshold: 0.15 },
   );
-  arts.forEach((s) => io.observe(s));
 }
+function scanArt() {
+  document.querySelectorAll<SVGSVGElement>('svg.art').forEach((s) => {
+    if (seen.has(s)) return;
+    seen.add(s);
+    s.pauseAnimations?.();
+    artIO?.observe(s);
+  });
+}
+scanArt();
+window.addEventListener('art:scan', scanArt);
 
 /* ---------- Bar charts draw in on arrival ---------- */
 const bars = document.querySelectorAll<HTMLElement>('[data-bars]');
