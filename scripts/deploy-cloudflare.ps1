@@ -52,8 +52,11 @@ cmd /c "npx --yes wrangler@4 pages project create $Project --production-branch m
   Tee-Object -Variable createLog | Out-Host
 $createExit = $LASTEXITCODE
 if ($createExit -ne 0) {
-  if (($createLog | Out-String) -match 'already exists|\b8000002\b') {
+  $createText = $createLog | Out-String
+  if ($createText -match 'already exists|\b8000002\b') {
     Write-Host "The Cloudflare project $Project already exists: uploading to it."
+  } elseif ($createText -match 'CLOUDFLARE_API_TOKEN|wrangler login') {
+    throw "Wrangler is not logged in on this computer (or its login expired). Run 'npx wrangler@4 login --scopes account:read user:read pages:write' once, then run this script again: nothing was published."
   } else {
     throw "Could not create the Cloudflare project $Project (Wrangler exit code $createExit, output above): nothing was published."
   }
