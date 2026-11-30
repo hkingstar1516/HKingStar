@@ -60,6 +60,8 @@ layers:
 decisions:
   - title: Agents decide, and deterministic code can veto
     body: LLM verdicts vary with sampling, so a threat vote counts only if the agent quotes the attack from the request and the quote is really there. Signatures are evidence, never the decision. Over its lifetime the platform has had 5 false positives against 29,251 confirmed detections, and a blocked visitor can be unblocked with one click.
+  - title: A request cannot give the agents orders
+    body: Request content is fenced off as untrusted input, so text inside a request cannot instruct the agents, and a vote without evidence found in the request does not count. The platform also attacks its own model layer with adversarial prompts to check this holds.
   - title: One local model instead of seventy-five
     body: The roadmap named 75 specialist models. One local open-weight model on vLLM, with deterministic code and tools around it, delivers those capabilities on a single 16 GB GPU, which keeps the system small enough to run air-gapped.
   - title: Hold and verify, rather than block or pass inline

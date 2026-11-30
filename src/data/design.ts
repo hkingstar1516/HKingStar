@@ -104,6 +104,17 @@ export const design: Record<string, Design> = {
         ],
       },
       {
+        title: 'Protecting a new application',
+        caption: 'The application itself does not change.',
+        steps: [
+          { step: 'Register', detail: 'a name, its address and a security contact' },
+          { step: 'Lock the origin', detail: 'a firewall change: accept traffic only from ARGUS' },
+          { step: 'Point users', detail: 'DNS or links move to the protected address' },
+          { step: 'Monitor', detail: 'every request judged and recorded, nothing blocked' },
+          { step: 'Block', detail: 'switched on per application, and reversible' },
+        ],
+      },
+      {
         title: 'Response with a person in charge',
         steps: [
           { step: 'Verdict', detail: 'from the triage gate or the deep swarm' },
@@ -211,6 +222,24 @@ export const design: Record<string, Design> = {
           { step: 'Section by section', detail: 'drafted from the client’s documents' },
           { step: 'Cite', detail: 'every passage to a source document and page' },
           { step: 'Label', detail: 'drafting input, not a filed or audited disclosure' },
+        ],
+      },
+      {
+        title: 'How long an answer takes',
+        steps: [
+          { step: 'Look-up', detail: 'pre-loaded data, under a second' },
+          { step: 'One scene', detail: 'fetch and analyse imagery, about 3–35 s' },
+          { step: 'Generated work', detail: 'a compliance draft or 12-month projection, 1–3 min' },
+          { step: 'Area sweep', detail: '576 tiles in 22 min 55 s, every tile accounted for' },
+        ],
+      },
+      {
+        title: 'Connecting to other systems',
+        steps: [
+          { step: 'One gateway', detail: '143 documented HTTP/JSON endpoints' },
+          { step: 'Formats', detail: 'GeoJSON, GeoTIFF, NetCDF, CSV, PNG' },
+          { step: 'Alerts', detail: 'webhook, e-mail or chat' },
+          { step: 'Your copilot', detail: 'can call 27 platform tools' },
         ],
       },
       {

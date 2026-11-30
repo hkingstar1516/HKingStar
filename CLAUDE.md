@@ -28,6 +28,9 @@ Build any new or changed UI with Astryx components (https://github.com/meta/astr
 ## Content rules
 
 - All content is real: numbers come from the project's own measurements. Never invent metrics, clients or results.
+- Sources, newest first: each product's fact sheet and catalogue records in the Sales Engine repo (`docs/products/*-facts.md`, `backend/seed/catalogue/*.json`, blueprint §07), then the project's own repo. Use only facts the sheets mark **public**; leave NDA and internal facts out of the site.
+- ARGUS: the 91.0% is of 3,551 *known* attacks (1 Jul 2026, earlier test estate). Never write "zero false positives" for the platform; the lifetime figure is 5 false positives in 29,251 confirmed detections.
+- MOTUS, VITA and PRAXIS have only their catalogue one-liners as product documents; their architecture detail comes from the owner's design documents.
 - Projects are presented as the owner's own work. `npm run denylist` (with `CONTENT_DENYLIST` set) must pass.
 - Write copy in plain, human language.
 
