@@ -179,7 +179,7 @@ function layers(bands, accent) {
 
 export const art = {
   'argus-agentic-cyber-defence': {
-    title: 'ARGUS request path: clients, edge gateway, analyst swarm, zero-false-positive guard, origin',
+    title: 'ARGUS request path: clients, edge gateway, analyst swarm, guardrails, origin',
     edges: [
       { d: 'M96 80 H128', flow: true },
       { d: 'M244 80 H380', flow: true, dur: 2.2, label: { t: 'fast lane', at: [312, 70, 'middle'] } },
@@ -192,13 +192,13 @@ export const art = {
       { x: 16, y: 58, w: 80, h: 44, t: 'Clients', s: 'HTTP / API' },
       { x: 128, y: 52, w: 116, h: 56, t: 'Edge gateway', s: 'verify-before-serve', tone: 'accent' },
       { x: 380, y: 58, w: 84, h: 44, t: 'Origin', s: 'protected' },
-      { x: 16, y: 166, w: 80, h: 56, t: 'MCP tools', s: '15 servers' },
+      { x: 16, y: 166, w: 80, h: 56, t: 'MCP tools', s: '20 servers' },
       { x: 128, y: 166, w: 116, h: 56, t: 'Analyst swarm', s: '26 agents' },
-      { x: 264, y: 166, w: 104, h: 56, t: 'Zero-FP guard', s: 'grounded only' },
+      { x: 264, y: 166, w: 104, h: 56, t: 'Guardrails', s: 'grounded only' },
     ],
     stats: [
-      { x: 464, y: 186, v: '0.00%', l: 'false positives', anchor: 'end' },
-      { x: 464, y: 230, v: '91.0%', l: 'recall', anchor: 'end' },
+      { x: 464, y: 186, v: '26', l: 'agents live', anchor: 'end' },
+      { x: 464, y: 230, v: '91.0%', l: 'unseen attacks caught', anchor: 'end' },
     ],
     over: (k) => k.text(16, 30, 'on-prem · 1× NVIDIA A2 · Qwen3-8B on vLLM', { size: 8.5, mono: true, upper: true, role: 'text-3' }),
   },
@@ -291,7 +291,7 @@ export const art = {
   },
 
   'gsa-sip-climate-geo-intelligence': {
-    title: 'GSA-SIP value loop: observe, twin, simulate, quantify, decide around a sovereign digital twin',
+    title: 'GSA-SIP decision loop: observe, simulate, quantify, explain, decide, on the customer’s own servers',
     under: (k) => {
       const loop = 'M150 43 A110 92 0 1 1 149.9 43 Z';
       let o = `<path d="${loop}" ${k.stroke('border-strong', 1)}/>`;
@@ -308,15 +308,15 @@ export const art = {
     },
     nodes: [
       { x: 108, y: 29, w: 84, h: 28, t: 'Observe', kind: 'pill' },
-      { x: 218, y: 85, w: 84, h: 28, t: 'Twin', kind: 'pill' },
-      { x: 194, y: 193, w: 84, h: 28, t: 'Simulate', kind: 'pill', tone: 'accent' },
-      { x: 22, y: 193, w: 84, h: 28, t: 'Quantify', kind: 'pill' },
+      { x: 218, y: 85, w: 84, h: 28, t: 'Simulate', kind: 'pill', tone: 'accent' },
+      { x: 194, y: 193, w: 84, h: 28, t: 'Quantify', kind: 'pill' },
+      { x: 22, y: 193, w: 84, h: 28, t: 'Explain', kind: 'pill' },
       { x: 6, y: 85, w: 84, h: 28, t: 'Decide', kind: 'pill' },
     ],
     stats: [
-      { x: 322, y: 62, v: '< 5 min', l: 'flood sim · 10 km²' },
-      { x: 322, y: 126, v: '< 2 s', l: 'what-if · FNO surrogate' },
-      { x: 322, y: 190, v: '1,000/day', l: 'runs · zero failures' },
+      { x: 322, y: 62, v: '2', l: 'flood solvers · Delft3D FM, SFINCS' },
+      { x: 322, y: 126, v: '6', l: 'backend workstreams' },
+      { x: 322, y: 190, v: '15', l: 'screens designed' },
     ],
     over: (k) => k.text(322, 248, 'on-prem or air-gapped', { size: 8.5, mono: true, upper: true, role: 'text-3' }),
   },
@@ -359,39 +359,61 @@ export const art = {
   },
 
   'bioai-multi-agent-bioinformatics': {
-    title: 'BioAI research swarm: inputs to gatekeeper, verdict, fold, evidence, scribe and auditor, sharing a four-type agentic memory',
+    title: 'BioAI research workflow: question, safety gate, planner, parallel specialist agents, evidence validator, critic, scientist review and report, with every tool call through one MCP gateway',
     edges: [
-      { d: 'M116 50 H132', flow: true },
-      { d: 'M232 50 H248', flow: true },
-      { d: 'M348 50 H364', flow: true },
-      { d: 'M414 72 V112', flow: true },
-      { d: 'M364 134 H348', flow: true },
-      { d: 'M248 134 H232', flow: true },
-      { d: 'M132 134 H116', flow: true },
-      { d: 'M182 156 V196', dash: true, arrow: false },
-      { d: 'M298 156 V196', dash: true, arrow: false },
-      { d: 'M414 156 V196', dash: true, arrow: false },
+      { d: 'M108 50 H124', flow: true },
+      { d: 'M224 50 H240', flow: true },
+      { d: 'M340 50 H356', flow: true },
+      { d: 'M410 124 V150', flow: true },
+      { d: 'M356 172 H340', flow: true },
+      { d: 'M240 172 H224', flow: true },
+      { d: 'M124 172 H108', flow: true },
+      { d: 'M410 194 V210', dash: true, arrow: false },
     ],
     nodes: [
-      { x: 16, y: 28, w: 100, h: 44, t: 'Inputs', s: 'VCF · FASTA' },
-      { x: 132, y: 28, w: 100, h: 44, t: 'Gatekeeper', s: 'scope · PII' },
-      { x: 248, y: 28, w: 100, h: 44, t: 'Verdict', s: 'ACMG / AMP' },
-      { x: 364, y: 28, w: 100, h: 44, t: 'Fold', s: 'structure' },
-      { x: 364, y: 112, w: 100, h: 44, t: 'Evidence', s: 'graph · papers' },
-      { x: 248, y: 112, w: 100, h: 44, t: 'Scribe', s: 'report' },
-      { x: 132, y: 112, w: 100, h: 44, t: 'Auditor', s: 'claim check' },
-      { x: 16, y: 112, w: 100, h: 44, t: 'Cited report', tone: 'accent' },
+      { x: 16, y: 28, w: 92, h: 44, t: 'Question', s: 'plain English' },
+      { x: 124, y: 28, w: 100, h: 44, t: 'Safety gate', s: 'research only' },
+      { x: 240, y: 28, w: 100, h: 44, t: 'Planner', s: 'parallel lanes' },
+      ...['Literature', 'Genomics', 'Protein', 'Clinical trials'].map((t, i) => ({ x: 356, y: 16 + i * 27, w: 108, h: 23, t, kind: 'pill', size: 10 })),
+      { x: 356, y: 150, w: 108, h: 44, t: 'Validator', s: 'citations · E1–E6' },
+      { x: 240, y: 150, w: 100, h: 44, t: 'Critic', s: 'objections · gaps' },
+      { x: 124, y: 150, w: 100, h: 44, t: 'Scientist', s: 'review gate H2', tone: 'accent' },
+      { x: 16, y: 150, w: 92, h: 44, t: 'Report', s: 'release gate H3' },
     ],
     over: (k) => {
-      let o = `<rect x="132" y="196" width="332" height="44" rx="6" ${k.both('accent-subtle', 'accent')}/>`;
-      ['Episodic', 'Semantic', 'Procedural', 'Working'].forEach((m, i) => {
-        const x = 132 + i * 83;
-        if (i) o += `<line x1="${x}" y1="204" x2="${x}" y2="232" ${k.stroke('accent', 0.6)}/>`;
-        o += k.text(x + 41.5, 222, m, { size: 10.5, weight: 500, anchor: 'middle' });
-      });
-      o += k.text(16, 214, 'agentic', { size: 8.5, mono: true, upper: true, role: 'accent' });
-      o += k.text(16, 227, 'memory', { size: 8.5, mono: true, upper: true, role: 'accent' });
-      o += k.text(16, 260, '8 LangGraph agents · MCP tools · model tiers T0–T5', { size: 8.5, mono: true, upper: true, role: 'text-3' });
+      let o = `<rect x="16" y="210" width="448" height="30" rx="6" ${k.both('accent-subtle', 'accent')}/>`;
+      o += k.text(240, 229, 'MCP gateway · 26 servers · 130+ tools · provenance on every result', { size: 10.5, weight: 500, anchor: 'middle' });
+      o += k.text(16, 260, 'LangGraph · Postgres checkpoints · Qdrant + full-text · Neo4j', { size: 8.5, mono: true, upper: true, role: 'text-3' });
+      return o;
+    },
+  },
+
+  'agentic-sales-outreach-platform': {
+    title: 'Sales Engine loop: catalogue, signals, research, draft, human approval, outreach and deals, with lessons fed back to the sales kit',
+    edges: [
+      { d: 'M108 50 H124', flow: true },
+      { d: 'M224 50 H240', flow: true },
+      { d: 'M340 50 H356', flow: true },
+      { d: 'M410 72 V150', flow: true, label: { t: 'draft', at: [418, 114] } },
+      { d: 'M356 172 H340', flow: true },
+      { d: 'M240 172 H224', flow: true },
+      { d: 'M124 172 H108', flow: true },
+      { d: 'M62 150 V72', dash: true, label: { t: 'lessons', at: [70, 114] } },
+    ],
+    nodes: [
+      { x: 16, y: 28, w: 92, h: 44, t: 'Catalogue', s: 'sales kit' },
+      { x: 124, y: 28, w: 100, h: 44, t: 'Signals', s: 'tenders · news' },
+      { x: 240, y: 28, w: 100, h: 44, t: 'Research', s: 'MCP tools' },
+      { x: 356, y: 28, w: 108, h: 44, t: 'Dossier', s: 'one offer' },
+      { x: 356, y: 150, w: 108, h: 44, t: 'Approval', s: 'a person decides', tone: 'accent' },
+      { x: 240, y: 150, w: 100, h: 44, t: 'Outreach', s: 'working hours' },
+      { x: 124, y: 150, w: 100, h: 44, t: 'Replies', s: 'drafted' },
+      { x: 16, y: 150, w: 92, h: 44, t: 'Deal', s: 'proposal' },
+    ],
+    over: (k) => {
+      let o = `<rect x="16" y="210" width="448" height="30" rx="6" ${k.both('accent-subtle', 'accent')}/>`;
+      o += k.text(240, 229, '70 agents · own MCP server · local Qwen3.5-9B on vLLM', { size: 10.5, weight: 500, anchor: 'middle' });
+      o += k.text(16, 260, 'self-hosted · no outside AI by default · every send approved', { size: 8.5, mono: true, upper: true, role: 'text-3' });
       return o;
     },
   },

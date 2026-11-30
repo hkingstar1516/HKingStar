@@ -43,6 +43,17 @@ const projects = defineCollection({
     decisions: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
     boundary: z.string().optional(),
     next: z.string().optional(),
+    // The project in everyday words: who it helps, the situation, what went wrong, how it works.
+    story: z
+      .object({
+        who: z.string(),
+        situation: z.string(),
+        problem: z.string(),
+        how: z.array(z.string()),
+        example: z.string().optional(),
+        result: z.string(),
+      })
+      .optional(),
   }),
 });
 

@@ -71,13 +71,12 @@ const charts: Chart[] = [
     title: 'Detection quality, air-gapped',
     project: 'ARGUS',
     slug: 'argus-agentic-cyber-defence',
-    note: '1× NVIDIA A2 · blind test',
-    headline: '0.00% FP',
+    note: '3,551 blind attacks · live edge · one 16 GB GPU',
+    headline: '91.0%',
     max: 100,
     rows: [
-      { label: 'Recall', value: 91, text: '91.0%', after: true },
-      { label: 'Prompt injection', value: 98.6, text: '98.6%', after: true },
-      { label: 'False positives', value: 0, text: '0.00%' },
+      { label: 'Attacks caught', value: 91, text: '91.0%', after: true },
+      { label: 'Benign test set blocked by signatures', value: 0, text: '0%' },
     ],
   },
   {

@@ -60,4 +60,15 @@ decisions:
     body: Virtual patients, surgery and imaging share physiology, assets and scoring, so each new module is content on the same engine rather than a new product.
 boundary: Education software only. Imaging and pathology AI are labelled for teaching and are never used for real-patient diagnosis.
 next: "Architecture and specification are complete. The first build phase is the immersive clinical-simulation foundation, covering virtual patients, OSCE and core VR."
+story:
+  who: Medical and nursing colleges.
+  situation: Students need a lot of hands-on practice before they treat real patients.
+  problem: Realistic manikins are expensive, each VR tool covers only one slice of training, and diagnostic AI on real patients counts as a regulated medical device, so most tools either overreach or stay narrow.
+  how:
+  - Students practise on virtual patients whose bodies respond realistically, driven by a physiology engine with more than 750 parameters.
+  - AI virtual patients talk back for exam-style (OSCE) and clinical-reasoning practice.
+  - Procedures can be trained in VR, AR or a web browser from the same scenario.
+  - Instructors get scoring and feedback, and every session can be replayed exactly.
+  example: For example, a student takes a history from an AI virtual patient at an exam-style station, and the instructor replays the session afterwards to give feedback.
+  result: This is a design. 28 components are specified and ready to build, and it is education software, not a clinical device.
 ---

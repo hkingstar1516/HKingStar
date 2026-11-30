@@ -120,7 +120,7 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
 
   <!-- 03 TRANSFORMER -->
   <section class="xs container" id="transformer" aria-labelledby="tf-h" data-tf-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('transformer')}</span>Transformer</p><h2 id="tf-h">Inside a decoder-only transformer</h2><p class="badge-sim">The attention maths is real, run on a tiny 2-layer, 4-head model with untrained attention weights. Its next-word guesses come from word statistics it learns here from my 12 case studies. It holds up to 16 tokens.</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('transformer')}</span>Transformer</p><h2 id="tf-h">Inside a decoder-only transformer</h2><p class="badge-sim">The attention maths is real, run on a tiny 2-layer, 4-head model with untrained attention weights. Its next-word guesses come from word statistics it learns here from my case studies. It holds up to 16 tokens.</p></div>
     <div class="ctrl">
       <label class="grow">Prompt <input class="tf-in" type="text" value="agents verify every request before the answer" /></label>
       <button type="button" class="btn btn-primary" data-tf="run">Run prefill</button>
@@ -317,7 +317,7 @@ Write the compliance report for the device fault</textarea></label>
 
   <!-- 06 RAG -->
   <section class="xs container" id="rag" aria-labelledby="rag-h" data-rag-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('rag')}</span>RAG pipeline</p><h2 id="rag-h">Searching this site, live</h2><p class="badge-sim">A real retrieval pipeline over my 12 case studies. It uses simple hashed word vectors and BM25 in place of a neural embedding model, and no LLM is connected.</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('rag')}</span>RAG pipeline</p><h2 id="rag-h">Searching this site, live</h2><p class="badge-sim">A real retrieval pipeline over my case studies. It uses simple hashed word vectors and BM25 in place of a neural embedding model, and no LLM is connected.</p></div>
     <div class="ctrl">
       <label class="grow">Question <input class="rag-q" type="text" value="zero false positives on one GPU" /></label>
       <button type="button" class="btn btn-primary" data-rag="query">Run query</button>

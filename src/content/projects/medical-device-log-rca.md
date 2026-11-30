@@ -51,4 +51,16 @@ flow:
 decisions:
   - title: A stateful chain, not one big prompt
     body: Each agent passes its findings to the next. The chain carries state forward, with redundancy pruning. That is the method published at RASSE 2025.
+story:
+  who: Service engineers at a company that makes surgical devices.
+  situation: When a surgical device stops, engineers must find out why before it can be used again.
+  problem: The answer is buried in logs of more than 10,000 lines. Reading them by hand took 3 to 4 days, and surgeries had to wait.
+  how:
+  - A parser agent reads the logs, whatever their format, and puts them into one shape.
+  - A detection agent picks out the unusual events.
+  - An analysis agent compares the error patterns with past incidents.
+  - A root-cause agent reasons over everything found so far to name the fault and the fix.
+  - The finding is written up in the report format regulators expect.
+  example: For example, a fault that turns out to be a brief power cut shows up as a handful of lines among thousands. The agents find those lines, link them to similar past cases and name the cause.
+  result: Diagnosis went from 3 to 4 days to about 10 minutes, and the method was peer-reviewed and published at RASSE 2025.
 ---

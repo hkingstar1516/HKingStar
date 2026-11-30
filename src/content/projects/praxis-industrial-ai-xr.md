@@ -60,4 +60,16 @@ decisions:
     body: The model finds and sizes defects; a person clears the part. It supports inspection rather than replacing metrology.
 boundary: AI-generated procedures always need qualified human approval before use on real equipment, and AI inspection never clears an item on its own.
 next: "Architecture and specification are complete. The first build phase is authoring and tablet AR work instructions."
+story:
+  who: Factories and plants that train technicians and guide them on the job.
+  situation: Experienced workers are retiring, new hires take a long time to get up to speed, and paper instructions lead to mistakes and rework.
+  problem: Several enterprise AR headsets were discontinued, which left many teams without a supported way to give step-by-step visual guidance.
+  how:
+  - One app runs on the tablets workers already have, and also in VR or on a desktop.
+  - Procedures come from CAD models and manuals, with AI drafting the steps.
+  - AR shows each step on the real machine, and a remote expert can join.
+  - AI vision checks the work for defects as a second pair of eyes.
+  - A technician copilot answers questions from the manuals.
+  example: For example, a new technician replacing a pump follows the AR steps on a tablet. The camera checks each part, and if they are unsure they ask the copilot or call a remote expert.
+  result: 'This is a design: one workflow from classroom training to the live job, with a defect-detection target of mAP@0.5 of 0.85 or better.'
 ---

@@ -54,7 +54,7 @@ test('single page has every section', async ({ page }) => {
   for (const id of ['top', 'projects', 'results', 'experience', 'skills', 'research', 'contact']) {
     await expect(page.locator(`section#${id}`)).toHaveCount(1);
   }
-  await expect(page.locator('dialog.cs-dialog')).toHaveCount(12);
+  await expect(page.locator('dialog.cs-dialog')).toHaveCount(13);
 });
 
 test('deep link opens a case study', async ({ page }) => {
@@ -120,8 +120,8 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(dlg.getByText('If it fails')).toBeVisible();
     // Data architecture lists every store with its database type.
     const dm = dlg.locator('figure.dm');
-    await expect(dm.locator('svg.art')).toHaveAttribute('aria-label', /Neo4j.*OpenSearch.*Qdrant.*Valkey.*Kafka.*SeaweedFS/);
-    await expect(dm.locator('.db-row')).toHaveCount(6);
+    await expect(dm.locator('svg.art')).toHaveAttribute('aria-label', /OpenSearch.*Qdrant.*Neo4j.*OpenCTI/);
+    await expect(dm.locator('.db-row')).toHaveCount(4);
     const results = await new AxeBuilder({ page }).include('dialog[open]').withTags(TAGS).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
   });
@@ -239,7 +239,7 @@ test('each case study runs its own data path and MCP server', async ({ page }) =
   await lab.scrollIntoViewIfNeeded();
   await expect(lab.locator('.pl-arch')).toContainText('Neo4j');
   await expect(lab.locator('.pl-ans li').first()).toBeVisible({ timeout: 20000 });
-  await expect(lab.locator('.pl-ops')).toContainText('rate-limit counter');
+  await expect(lab.locator('.pl-ops')).toContainText('BM25 keyword search');
   await lab.locator('.mcp-task').fill('What databases does ARGUS use?');
   await lab.getByRole('button', { name: 'Run task' }).click();
   await expect(lab.locator('.mcp-answer')).toContainText('Threat graph (Neo4j)', { timeout: 30000 });

@@ -1,60 +1,71 @@
 ---
 title: "Sovereign Climate & Geo-Intelligence Platform"
 codename: "GSA-SIP"
-summary: A sovereign platform that simulates floods, wildfires, cyclones, earthquakes, drought and heat on GPUs. It shows the results on a live 3D globe and digital twin, and turns the numbers into decision support. It can run on-prem or fully air-gapped.
+summary: One platform for climate and natural-hazard risk. It brings flood physics solvers, satellite image analysis, weather and climate data and AI agents together on the customer's own servers. I designed the architecture, wrote the phase plans and designed the interface, and an engineering team built it to that blueprint.
 category: Climate & Geo
 tags: [Agentic AI, ML Systems]
-status: measured
+status: built
 context: Independent
+role: Architecture, phase plans and UI design, for an engineering team of 15+
+period: Mar 2026 – Jul 2026
 order: 4
 featured: true
-stack: [Delft3D FM / SFINCS, Fourier Neural Operator, TensorRT, CesiumJS, Eclipse Ditto, Kafka, QuestDB, LangGraph, vLLM, Kubernetes]
+stack: [Delft3D FM, SFINCS, HydroMT, CesiumJS, MapLibre, Detectron2, Argo Workflows, KEDA, Kubernetes, vLLM, STAC / COG / Zarr]
 metrics:
-  - value: "< 5 min"
-    label: flood simulation, 10 km² at 10 m
-    note: P10 / P50 / P90 rasters, A100 pods
-  - value: "< 2 s"
-    label: what-if inundation update
-    note: FNO surrogate, TensorRT p99 < 1 s
-  - value: "1,000 / day"
-    label: simulation runs, zero failures
-    note: sustained over 24 h
-  - value: "60 fps"
-    label: 3D globe with 15 live layers
-    note: CesiumJS, 4K video export
-problem: Physical-climate risk, hazard screening and asset monitoring usually come as separate tools hosted in a foreign cloud. Teams that hold sensitive asset locations, such as infrastructure owners, utilities and public agencies, need the physics, the twin and the reporting in one place. They need it on infrastructure they control.
+  - value: "2"
+    label: hydraulic solvers wired in
+    note: Delft3D FM and SFINCS, producing P10 / P50 / P90 flood-depth maps
+  - value: "6"
+    label: backend workstreams built to my blueprint
+    note: weather & climate, satellite vision, flood simulation, orchestration, agents, security
+  - value: "15"
+    label: product screens designed
+    note: 3D globe, 2D map, simulation, twin & IoT, portfolio, satellite data and more
+problem: Physical-climate risk, hazard screening and asset monitoring usually come as separate tools hosted in a foreign cloud. Teams that hold sensitive asset locations, such as infrastructure owners, utilities and public agencies, need the physics, the data and the reporting in one place that they control.
 constraints:
-  - Sovereign deployment, in the customer’s cloud or fully air-gapped
+  - Sovereign deployment, in the customer’s own cloud or fully air-gapped
   - Physics stays physics. No hazard number may depend on an LLM
-  - Interactive what-if analysis on top of solvers that take minutes per run
   - Open formats (STAC, COG, Zarr) so results never get locked in
+  - The simulation scheduling has to be testable without GPUs
 built:
-  - "I built a GPU hazard engine with seven hazard models live. They cover riverine and pluvial flood (Delft3D FM, SFINCS, SCHISM), wildfire spread with SAM 2 burn-scar mapping from Sentinel-2, seismic PSHA (OpenQuake as an isolated service), 100-member cyclone track ensembles in under 10 minutes, drought and groundwater stress, urban heat, and coastal sea-level rise to 2100 across four SSP scenarios."
-  - I trained a Fourier Neural Operator surrogate on 50,000 SFINCS runs. Sea-level, rainfall and wind sliders update the inundation map in under two seconds. The surrogate is physics-checked against the solver.
-  - I built a digital-twin foundation on Eclipse Ditto. Twins are created automatically from a portfolio’s asset register. Anomaly-to-alert takes under 60 seconds, and offline edge sync works.
-  - I built IoT and edge ingestion (MQTT, OPC-UA, Modbus, AIS) into Kafka and QuestDB at 10K messages per second. The twin updates in under 1 s. The globe updates in under 2 s from ingestion.
-  - I built a CesiumJS globe that runs at 60 fps with 15 simultaneous layers. The layers cover imagery, hazards, risk heat-maps, IoT and live simulation streams.
-  - I built a LangGraph agent layer (FastAPI, vLLM, Langfuse, OPA policies). It routes analysis tasks and drafts reports. A human approves every warning and report.
+  - I wrote the architecture blueprint and the phase plans the team builds against, from the Phase 1 blueprint to the step-by-step simulation plans.
+  - I designed the interface across 15 screens, including the 3D Cesium globe, the 2D MapLibre map, analytics, agent chat, simulation results, portfolio and regulatory reporting, digital twin and IoT, satellite (STAC) data, climate AI, load testing, system architecture, billing and the API platform.
+  - The flood simulation core, built by the team to that design, runs the Delft3D FM and SFINCS solvers, builds model domains with HydroMT, handles terrain models and adds catastrophe-loss and confidence scoring. It produces P10, P50 and P90 flood-depth maps.
+  - Weather and climate data comes from NOAA HRRR forecasts every three hours and CMIP6 climate scenarios. The daily AI weather ensemble is still a stub until GPU runtimes are connected.
+  - Satellite image analysis runs on CPU, with segmentation, change detection and Detectron2 damage detection.
+  - Simulations are orchestrated on Kubernetes with Argo Workflows and KEDA autoscaling, and the scheduling logic can be tested without GPUs. Hazard, flood, wildfire, water, change-detection and data-fusion agents sit on a vLLM endpoint.
 flow:
-  caption: The value loop runs from observation to decision, and observed outcomes feed back into the models.
+  caption: The loop the platform is designed around, from observation to decision.
   steps:
     - step: Observe
       detail: Satellite, sensor and weather feeds land as STAC / COG / Zarr
-    - step: Twin
-      detail: The affected asset’s digital twin updates live
     - step: Simulate
-      detail: GPU physics, or the AI surrogate for instant what-ifs
+      detail: Delft3D FM or SFINCS physics for the affected area
     - step: Quantify
-      detail: Exposure scored per site and per portfolio
+      detail: Flood depth, loss and confidence per site and portfolio
+    - step: Explain
+      detail: Agents summarise and draft, never compute the numbers
     - step: Decide
-      detail: Agents draft; an analyst approves alerts and reports
+      detail: An analyst approves alerts and reports
 decisions:
-  - title: An AI surrogate on top of the physics, not instead of it
-    body: Solvers give defensible numbers but take minutes. The FNO surrogate gives instant what-if exploration. Any surrogate result can be re-run through the solver, so the speed does not cost the audit trail.
   - title: Keep LLM agents out of the numbers
     body: Agents orchestrate, explain and draft; they never compute a hazard value or issue a warning. That keeps every figure reproducible and keeps the platform firmly in decision support.
   - title: Copyleft solvers run in isolated containers
-    body: Several leading solvers are GPL or AGPL. I run them unmodified behind file and API boundaries, never linked. That keeps the platform licence-clean for on-prem delivery.
-boundary: Decision support only. Public hazard warnings are issued by the authorised agency. The platform never issues them autonomously. Every figure carries provenance back to its data and model.
-next: "Next phase (design target): a complete digital-twin fabric, with export to 60+ formats and live OGC / STAC services. It would add an analysis workbench and new hazards, including severe convective storms, volcanic hazard and glacial-lake outburst floods."
+    body: Several leading solvers are GPL or AGPL. They run unmodified behind file and API boundaries, never linked, so the platform stays licence-clean for on-prem delivery.
+  - title: Simulation-first orchestration
+    body: GPU time is expensive and scarce, so the scheduling, retries, checkpoints and credit checks were built to run and be tested on ordinary machines first. The same workflows then run on GPU nodes.
+boundary: Decision support only. Public hazard warnings are issued by the authorised agency, never by the platform. Parts of the blueprint are still targets, not measurements.
+next: "Still to build from the blueprint: GPU runtimes for the AI weather models, a neural-operator surrogate for instant what-if maps, live digital twins, and the globe's performance target of 60 fps with 15 layers."
+story:
+  who: Infrastructure owners, utilities, insurers and public agencies that need to understand flood and climate risk at their sites.
+  situation: They hold sensitive asset locations and want answers based on physics, not guesses, without sending their data to a foreign cloud.
+  problem: Today the physics models, the satellite data and the reporting are separate tools, often hosted abroad, and they need experts to run.
+  how:
+  - Weather forecasts, climate scenarios and satellite data arrive in open formats.
+  - Proven flood models (SFINCS and Delft3D FM) work out how deep the water would get, with a low, a likely and a high estimate.
+  - Those depths are turned into expected loss and a confidence score for each site.
+  - AI agents explain the results and draft the report, but they never compute the numbers.
+  - An analyst approves anything that goes out.
+  example: For example, a utility asks how deep a 1-in-100-year flood would be at its substations. The platform builds the model area from terrain data, runs the flood model and returns low, likely and high depths per site, with a draft summary for the analyst to check.
+  result: The engineering team built the flood core, the orchestration, the data feeds and the agent services to my blueprint. The AI weather models, instant what-if maps and live digital twins are still to come.
 ---

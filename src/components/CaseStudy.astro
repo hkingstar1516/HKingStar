@@ -70,6 +70,43 @@ const idx = () => String(++n).padStart(2, '0');
     )
   }
 
+  {
+    p.story && (
+      <section class="block story">
+        <div class="sh">
+          <p class="eyebrow"><span class="idx">{idx()}</span>In plain words</p>
+          <h3 class="h">Who it helps, what was going wrong, and how it works</h3>
+        </div>
+        <div class="st-grid">
+          <div class="st-card"><p class="label">Who it’s for</p><p>{p.story.who}</p></div>
+          <div class="st-card"><p class="label">The situation</p><p>{p.story.situation}</p></div>
+          <div class="st-card"><p class="label">What was going wrong</p><p>{p.story.problem}</p></div>
+        </div>
+        <div class="st-how">
+          <p class="label">How it works, step by step</p>
+          <ol>
+            {p.story.how.map((h, i) => (
+              <li>
+                <span class="st-n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span>{h}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {p.story.example && (
+          <div class="st-ex">
+            <p class="label">An example</p>
+            <p>{p.story.example}</p>
+          </div>
+        )}
+        <div class="st-res">
+          <p class="label">What changed</p>
+          <p>{p.story.result}</p>
+        </div>
+      </section>
+    )
+  }
+
   <section class="block">
     <div class="sh"><p class="eyebrow"><span class="idx">{idx()}</span>Problem → solution</p></div>
     <div class="ps">
@@ -270,6 +307,16 @@ const idx = () => String(++n).padStart(2, '0');
     max-width: 900px;
     margin-inline: auto;
   }
+  .story { display: grid; gap: 16px; }
+  .st-grid { display: grid; gap: 12px; }
+  @media (min-width: 860px) { .st-grid { grid-template-columns: repeat(3, 1fr); } }
+  .st-card, .st-how, .st-ex, .st-res { padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .st-card p:not(.label), .st-ex p:not(.label), .st-res p:not(.label) { margin-top: 6px; font-size: 15.5px; line-height: 1.6; color: var(--text); }
+  .st-how ol { list-style: none; display: grid; gap: 10px; margin-top: 10px; padding: 0; }
+  .st-how li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; font-size: 15.5px; line-height: 1.55; }
+  .st-n { color: var(--accent); font-size: 12px; padding-top: 4px; }
+  .st-ex { border-left: 3px solid var(--accent); }
+  .st-res { background: var(--accent-subtle); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
   .lab-note { font-size: 14.5px; color: var(--text-2); max-width: 80ch; margin-bottom: 14px; }
   .metrics {
     display: grid;

@@ -60,4 +60,15 @@ decisions:
     body: Code-only pushes skip the AI tests. Prompt changes run only the affected suites. That keeps the full suite affordable on every push.
 boundary: Tests run at temperature 0, with retries and a 2% error tolerance. Every verdict comes with its reason in the merge request.
 next: I presented the proof of concept to leadership for adoption.
+story:
+  who: The developers of an AI assistant that writes network-upgrade procedures for a telecom company.
+  situation: The assistant's behaviour lives in prompt and instruction files, and those files change often.
+  problem: Normal code tests cannot check prompts, so a small wording change could quietly change what the assistant writes. Problems only showed up after release, when someone tested by hand.
+  how:
+  - Every push runs 672 test cases against the assistant automatically.
+  - A second AI acts as a judge and grades each answer against a written rubric.
+  - A checker makes sure each test really loads the prompt it is meant to test.
+  - The results, with the judge's reasons, appear in the merge request, so reviewers see what broke and why.
+  example: For example, a developer rewords one instruction about formatting. On the next push two summary tests fail, and the merge request shows the judge's reason before anything reaches users.
+  result: The suite grew from 83 to 672 tests, a full run fell from 45 to 6 minutes with 83% less memory, and the share of tests loading their intended prompt went from about 40% to 100%.
 ---

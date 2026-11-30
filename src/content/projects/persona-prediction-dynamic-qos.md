@@ -43,4 +43,14 @@ flow:
       detail: DSCP marks and dynamic queues allocate bandwidth
     - step: Monitor
       detail: Drift triggers retraining through MLflow
+story:
+  who: Network teams running shared business networks.
+  situation: Work apps, learning tools and entertainment all share the same bandwidth.
+  problem: Fixed rules let entertainment and background traffic slow down work-critical apps, and network teams have to tune those rules by hand.
+  how:
+  - A model watches more than 15 live signals per user and decides whether they are learning, working or being entertained.
+  - The network then gives priority to the apps that matter for that mode.
+  - The model is retrained automatically when behaviour drifts.
+  example: For example, during a video meeting the call and the work apps get priority over a video stream playing in the background on the same network.
+  result: More than 120 business apps are prioritised automatically, validated across more than 50 client scenarios.
 ---

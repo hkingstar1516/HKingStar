@@ -61,4 +61,14 @@ decisions:
     body: The executive must stay deterministic and replayable. Agents generate scenarios, voice crew and score performance from outside it.
 boundary: Desktop and VR procedure and part-task trainers first, with no claim of regulator qualification it does not hold. Defence content covers driving, crew, navigation and emergency procedures only, with no weapons, targeting or fire control.
 next: "Architecture is complete. The first build phase stands up the shared core with road and heavy-machine trainers."
+story:
+  who: Training institutes for drivers, machine operators and pilots.
+  situation: They train people on many kinds of vehicle, from cars and trucks to excavators, aircraft, drones, ships and trains.
+  problem: Full simulators cost millions and each one covers a single vehicle, so institutes buy a different system for every domain.
+  how:
+  - One simulation core runs every vehicle type, using proven physics engines for air, ground, drones, ships and rail.
+  - It scales from a desktop or VR trainer up to a full cockpit on a motion platform.
+  - Scenarios use industry standards, so they can be shared and replayed exactly.
+  example: For example, an institute uses the same software to train excavator operators in VR one day and drone pilots at a desk the next.
+  result: 'This is a design: seven vehicle domains on one core, with motion cues under 50 ms.'
 ---

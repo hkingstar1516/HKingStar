@@ -23,7 +23,7 @@ export const nav = [
 export const proof = [
   { value: '4+ yrs', label: 'shipping GenAI at Capgemini Engineering' },
   { value: 'RASSE 2025', label: 'peer-reviewed paper on agentic reasoning for surgical robotics' },
-  { value: '0.00% FP', label: 'at 91.0% recall. Air-gapped agentic WAF on one NVIDIA A2.' },
+  { value: '91.0%', label: 'of 3,551 unseen attacks caught by an air-gapped agentic WAF on one GPU' },
   { value: '45 → 6 min', label: '672-test LLM regression suite in CI, 83% less memory' },
   { value: '4× GEM', label: '+ 2× WOW awards; rank 56 of 10,000+ in a global DS challenge' },
 ] as const;
@@ -50,7 +50,7 @@ export const capabilities: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'check',
     title: 'LLM evaluation & guardrails',
-    body: 'Promptfoo regression suites in CI, LLM-as-a-judge rubrics, NeMo Guardrails and deterministic checks that keep false positives at zero.',
+    body: 'Promptfoo regression suites in CI, LLM-as-a-judge rubrics, NeMo Guardrails and deterministic checks that keep invented citations and unsafe output out.',
   },
   {
     icon: 'cpu',

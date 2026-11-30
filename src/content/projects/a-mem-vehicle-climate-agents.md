@@ -46,4 +46,15 @@ flow:
     - step: Act & learn
       detail: The Rust layer applies it. The outcome is written back to memory.
 boundary: Agents propose. Deterministic limits decide what reaches the vehicle.
+story:
+  who: Drivers, through an in-car assistant built for an automotive company.
+  situation: People keep reaching for the temperature, fan, vents and windows while they drive.
+  problem: That is distracting, and standard automatic climate control treats everyone the same, ignoring each person's health and habits.
+  how:
+  - The driver simply says how they feel, for example “I'm feeling cold”.
+  - Four AI agents, for memory, blower, ventilation and windows, agree on one action together.
+  - A memory system remembers each driver's preferences and links related moments over time.
+  - A safety check keeps every action between 18 and 32 °C and sends anything outside that back to the agent.
+  example: For example, on a rainy morning the driver says they are cold. The system remembers that this driver likes 22 °C and keeps the windows shut in rain, so it raises the heat and adjusts the vents instead of opening a window.
+  result: One spoken sentence replaces several manual adjustments, and the car learns each driver's comfort the more it is used.
 ---

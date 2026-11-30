@@ -40,4 +40,15 @@ flow:
     - step: HR approval
       detail: Every recommendation is reviewed
 boundary: Agents recommend; HR decides. No candidate decision is made without a person.
+story:
+  who: HR teams.
+  situation: They spend hours writing job descriptions, screening CVs, scheduling interviews and answering the same policy questions.
+  problem: This repetitive work slows hiring down and takes time away from the people side of HR.
+  how:
+  - HR types a request in plain language, such as “hire a senior backend developer”.
+  - 'A coordinator sends it to the right specialist agents: recruitment, CV parsing, candidate matching, interview scheduling, onboarding, performance and an HR chatbot.'
+  - The agents share a memory, so context carries across the whole hiring cycle.
+  - Every recommendation goes to HR for review before anything happens.
+  example: For example, from one request the agents draft the job description, rank the applicants against it and propose interview slots, and HR approves each step.
+  result: Seven agents take on the repetitive steps, and HR still reviews every recommendation.
 ---

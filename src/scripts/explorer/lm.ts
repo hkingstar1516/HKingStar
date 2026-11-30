@@ -1,5 +1,5 @@
 // A real, deliberately tiny language model: word bigram counts learned from
-// the 12 case studies when the page loads. For a word it has never seen in
+// the case studies when the page loads. For a word it has never seen in
 // first position it backs off to plain word frequency. "." ends a sentence.
 export type LM = { vocab: string[]; next: (prev: string) => [string, number][]; id: (w: string) => number; words: number };
 

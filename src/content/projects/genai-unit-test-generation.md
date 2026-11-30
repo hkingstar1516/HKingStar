@@ -42,4 +42,15 @@ flow:
       detail: Compile and run
     - step: Optimizer
       detail: Failures and retrieved fixes go back to the LLM
+story:
+  who: Software developers working in Go, Python or Java.
+  situation: Every code change needs unit tests.
+  problem: Writing, compiling and debugging those tests by hand takes a large share of a developer's time.
+  how:
+  - The tool reads the source code and works out what needs testing.
+  - An AI writes the tests.
+  - The tests are compiled and run for real.
+  - Any failure goes back to the AI with the error message, and it fixes the test until it passes.
+  example: For example, pointed at a Go package, it writes the tests. One fails to compile, the error goes back to the AI, and the corrected version passes.
+  result: Tests get written and debugged with no manual steps, across three languages.
 ---
