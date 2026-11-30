@@ -38,11 +38,13 @@ export function initKGraph(root: HTMLElement, nodes: KNode[], links: KLink[], fo
   let raf = 0, alive = false;
 
   const spread = nodes.length < 150 ? 1.8 : 1;
+  // On a tall phone canvas, spread the graph vertically so it fills the space.
+  const portrait = canvas.clientHeight > canvas.clientWidth * 1.15;
   const sim = forceSimulation<KNode>(nodes)
     .force('link', forceLink<KNode, KLink>(links).id((d) => d.id).distance((l) => { const a = l.source as KNode, b = l.target as KNode; if (a.type === 'agent' && b.type === 'agent') return 30 * spread; if (a.type === 'project' && b.type === 'agent') return 70 * spread; return ((b.pdeg ?? 0) > 1 || (a.pdeg ?? 0) > 1 ? 150 : 55) * spread; }).strength(0.6))
     .force('charge', forceManyBody<KNode>().strength((d) => (d.type === 'project' ? -700 : -70) * spread))
-    .force('x', forceX<KNode>(0).strength(0.035))
-    .force('y', forceY<KNode>(0).strength(0.05))
+    .force('x', forceX<KNode>(0).strength(portrait ? 0.08 : 0.035))
+    .force('y', forceY<KNode>(0).strength(portrait ? 0.02 : 0.05))
     .force('center', forceCenter(0, 0))
     .force('collide', forceCollide<KNode>((d) => (d.r ?? 4) + 3))
     .alphaDecay(0.035)
@@ -59,6 +61,7 @@ export function initKGraph(root: HTMLElement, nodes: KNode[], links: KLink[], fo
   const visible = (n: KNode) => !hidden.has(n.type);
   const toScreen = (n: KNode) => [view.x + (n.x ?? 0) * view.k, view.y + (n.y ?? 0) * view.k];
   function draw() {
+    const placed: number[][] = [];
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = col['--canvas'];
     ctx.fillRect(0, 0, W, H);
@@ -113,9 +116,14 @@ export function initKGraph(root: HTMLElement, nodes: KNode[], links: KLink[], fo
       if (showLabel) {
         ctx.globalAlpha = dim ? 0.75 : 1;
         ctx.font = `${n.type === 'project' ? 600 : 400} ${n.type === 'project' ? 12 : 10.5}px Geist Variable, system-ui, sans-serif`;
-        ctx.fillStyle = n.type === 'project' ? col['--text'] : col['--text-2'];
-        ctx.textAlign = 'center';
-        ctx.fillText(n.label, x, y - r - 5);
+        // Skip a label that would overlap one already drawn; the selected node always keeps its label.
+        const w = ctx.measureText(n.label).width, lx = Math.min(W - w / 2 - 4, Math.max(w / 2 + 4, x)), box = [lx - w / 2 - 2, y - r - 17, lx + w / 2 + 2, y - r - 3];
+        if (n === sel || !placed.some((q) => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) {
+          placed.push(box);
+          ctx.fillStyle = n.type === 'project' ? col['--text'] : col['--text-2'];
+          ctx.textAlign = 'center';
+          ctx.fillText(n.label, lx, y - r - 5);
+        }
       }
       ctx.globalAlpha = 1;
     }

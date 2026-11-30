@@ -116,6 +116,11 @@ import { XButton } from './astryx/ExplorerParts';
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
   }
+  @media (max-width: 600px) {
+    .pg-stage canvas.kg-mini {
+      display: none;
+    }
+  }
   .pg-panel {
     padding: 14px;
     border: 1px solid var(--border);
