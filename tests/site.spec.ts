@@ -150,15 +150,15 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(dlg).toBeVisible();
     const lc = dlg.locator('[data-lifecycle]');
     await expect(lc.locator('.d.on')).toContainText('Request');
-    await lc.getByRole('button', { name: /^04 Agent mesh/ }).click();
-    await expect(lc.locator('.d.on')).toContainText('Reason');
+    await lc.getByRole('button', { name: /^04 Fusion/ }).click();
+    await expect(lc.locator('.d.on')).toContainText('Veto');
     await expect(lc.locator('.sl-step.on')).toHaveAttribute('data-step', '3');
     await expect(lc.locator('.sl-step.done')).toHaveCount(3);
     await expect(dlg.getByText('If it fails')).toBeVisible();
     // Data architecture lists every store with its database type.
     const dm = dlg.locator('figure.dm');
-    await expect(dm.locator('svg.art')).toHaveAttribute('aria-label', /OpenSearch.*Qdrant.*Neo4j.*OpenCTI/);
-    await expect(dm.locator('.db-row')).toHaveCount(4);
+    await expect(dm.locator('svg.art')).toHaveAttribute('aria-label', /OpenSearch.*Kafka.*Neo4j.*Qdrant.*Redis.*OpenCTI/);
+    await expect(dm.locator('.db-row')).toHaveCount(6);
     const results = await new AxeBuilder({ page }).include('dialog[open]').withTags(TAGS).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
   });
@@ -282,7 +282,7 @@ test('each case study runs its own data path and MCP server', async ({ page }) =
   await expect(lab.locator('.pl-ops')).toContainText('BM25 keyword search');
   await lab.locator('.mcp-task').fill('What databases does ARGUS use?');
   await lab.getByRole('button', { name: 'Run task' }).click();
-  await expect(lab.locator('.mcp-answer')).toContainText('Threat graph (Neo4j)', { timeout: 30000 });
+  await expect(lab.locator('.mcp-answer')).toContainText('Attack graph (Neo4j)', { timeout: 30000 });
   const results = await new AxeBuilder({ page }).include('dialog[open] [data-pl-root]').withTags(TAGS).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });

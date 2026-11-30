@@ -12,15 +12,15 @@ order: 2.5
 featured: false
 stack: [PydanticAI, LangGraph, FastMCP, FastAPI, PostgreSQL + pgvector, Procrastinate, Next.js, Refine, vLLM (Qwen3.5-9B), bge-m3, Playwright]
 metrics:
-  - value: "70"
-    label: AI agents
-    note: 64 product agents and 6 platform agents, all with typed output
-  - value: "42"
-    label: agents research first through the platform's own MCP server
-    note: read-only tools, also usable by outside MCP clients with a personal token
-  - value: "8 hubs"
-    label: 30 screens, 101 database tables
-    note: catalogue to deals, plus autopilot and control
+  - value: "107"
+    label: AI agents in 9 hubs
+    note: each with its own tools, data scopes, approval gate and highest autonomy level
+  - value: "58"
+    label: read-only tools on the platform's own MCP server
+    note: 43 agents research through them before they write; outside MCP clients can use them with a personal token
+  - value: "40"
+    label: screens, on 177 database tables
+    note: catalogue, signals and tenders through to deals, autopilot and control
 problem: Selling specialised AI services means spotting the right moment, such as a tender, a funding round or a new hire, at the right company, understanding what that company needs and reaching the right person with something specific. Done by hand that takes hours per account. Generic AI tools are faster, but they write generic emails and make claims nobody approved.
 constraints:
   - No outside AI service by default. The agents run on a local model on the company's own server
@@ -28,9 +28,9 @@ constraints:
   - No mock data. Anything that lacks a model or credential says "not configured" instead of inventing output
   - Email stays blocked until the legal settings (representative, address, privacy page) are complete
 built:
-  - I designed and built the whole platform on my own. It has 8 hubs (catalogue, company data, creators and media, signal radar, outreach, deals and partners, autopilot and insights, and control), 30 screens and 101 database tables.
-  - I built 70 AI agents on PydanticAI with typed output and versioned prompts. They go through a cost-capped model router that uses a local Qwen3.5-9B on vLLM by default, with Claude or Mistral only if switched on and under a monthly spend limit.
-  - I built the platform's own MCP server with FastMCP. 42 agents research through its read-only tools before they write anything.
+  - I designed and built the whole platform on my own. It has 9 hubs (catalogue, company data, creators and media, signal radar, tenders, outreach, deals and partners, autopilot and insights, and control), 40 screens and 177 database tables.
+  - I built 107 AI agents on PydanticAI with typed output and versioned prompts. They go through a cost-capped model router that uses a local Qwen3.5-9B on vLLM by default, with Claude or Mistral only if switched on and under a monthly spend limit.
+  - I built the platform's own MCP server with FastMCP. Its 58 read-only tools are what 43 agents use to research before they write anything.
   - I built approval gates in LangGraph with a Postgres checkpointer. Routine items are approved automatically only up to the autonomy level an admin sets, and a sample still goes to a person.
   - I made client documents evidence-bound. Every sentence in a brief or proposal must rest on the client's own request, an approved claim or the product's own documents. Code removes anything else, checks the brief for gaps and sends it back to the writer once with the gaps named.
   - I built self-repair. Every five minutes an ops job restarts frozen services and silent workers, checks the model server and renews the public link, then tells the admins what it fixed.

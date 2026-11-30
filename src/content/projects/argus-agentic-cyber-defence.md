@@ -9,7 +9,7 @@ context: Independent
 role: Lead engineer — architecture, agents, detection engine and SOC console
 order: 1
 featured: true
-stack: [LangGraph, Qwen3-8B-AWQ, vLLM, MCP, OpenSearch, Qdrant, Neo4j, OpenCTI, Suricata, Falco]
+stack: [LangGraph, Qwen3-8B-AWQ, vLLM, MCP, OpenSearch, Kafka, Neo4j, Qdrant, OpenCTI, Zeek, Falco]
 metrics:
   - value: "91.0%"
     label: of unseen attacks caught
@@ -32,31 +32,31 @@ constraints:
 built:
   - I built a verify-before-serve edge gateway. The protected website has no public port, so every request must pass the edge first. Novel requests are held until they are judged, and overload turns into queuing and retries rather than unchecked traffic.
   - I built a 26-agent LangGraph mesh of specialist analyst roles (web app, API, identity, threat intel, forensics, cloud, OT and more). They run on one local Qwen3-8B-AWQ served by vLLM, hand work to each other within bounds and end in one verdict.
-  - I built a deterministic detection engine with 99 live signatures, recursive decoding and behavioural baselines. The agents use its output as evidence; it never blocks on its own. On the benign test set the signatures block nothing.
-  - I built 20 MCP tool servers that give the agents real security tooling, from threat intel (MISP, OpenCTI) and network sensors (Suricata) to host runtime events (Falco), sandboxing and AI-attack defence.
+  - I built a deterministic detection engine with 78 signature classes, recursive decoding and behavioural baselines, plus a closed loop that adds learned signatures (102 so far) only after they pass ReDoS, zero-false-positive and recall gates. The agents use its output as evidence; it never blocks on its own. On the benign test set the signatures block nothing.
+  - I built 20 MCP tool servers with 265 tool endpoints that give the agents real security tooling, from threat intel (MISP, OpenCTI) and network sensors (Zeek, Suricata) to endpoint telemetry (osquery, Velociraptor, Falco), malware sandboxing, vulnerability scanning and AI-attack defence.
   - I built AI self-defence. A dedicated MCP server scans prompts, outputs and model files for injection and poisoning, and in testing it flagged the attacks while passing the clean inputs.
   - I built the SOC console and 13 dashboards on live data, with MITRE-tagged incident reports, and a compliance engine that maps each incident to 1,227 controls across 26 frameworks.
 layers:
   caption: Requests move from top to bottom. Every layer runs on the operator’s own hardware.
   bands:
-    - name: Edge gateway
-      note: Every request passes here; the website itself is not reachable directly
-      items: [Verify-before-serve proxy, Fail-closed queue, Rate limits]
-    - name: Agent mesh
-      note: Specialist analysts reason, call tools and hand off to one verdict
-      items: [LangGraph, 26 analyst agents, Structured decoding, Human approval for irreversible actions]
-    - name: Guardrails
-      note: A block needs an indicator taken from the request and corroborated
-      items: [Deterministic guard functions, Grammar-constrained output, Risk fusion]
-    - name: Detection engines
-      note: They supply evidence, never verdicts
-      items: [99 signatures + recursive decode, Behavioural baselines, YARA / Sigma]
+    - name: Edge proxy
+      note: Every request passes here; the protected app has no public port
+      items: [Token bucket, Reflex patterns, Enforce 403 or serve]
+    - name: Triage gate
+      note: Seven stages per request, ending in a zero-false-positive veto
+      items: [Signature sensor, MCP evidence, 7 specialist personas]
+    - name: Agent swarm
+      note: Deep investigation in the background, plus a session behaviour analyst
+      items: [LangGraph router, 27 specialists, Risk aggregator]
+    - name: Learning
+      note: Missed attacks become signatures only after strict gates
+      items: [ReDoS check, Zero-FP gate, Hot reload]
     - name: Tool grid
       note: Real security tools exposed to agents over MCP
-      items: [20 MCP tool servers, Suricata, Falco, MISP / OpenCTI]
+      items: [20 MCP servers, 265 tools, Airflow playbooks]
     - name: Data & models
       note: Search, memory and threat intelligence all run on the box
-      items: [Qwen3-8B-AWQ on vLLM, OpenSearch, Qdrant, Neo4j]
+      items: [Qwen3-8B on vLLM, OpenSearch, Neo4j, Qdrant]
 decisions:
   - title: Agents decide, and deterministic code can veto
     body: LLM verdicts vary with sampling, so a block must rest on an indicator taken from the request itself and corroborated by the evidence. The signatures alone block nothing on the benign test set. Keeping legitimate traffic unblocked on the live path is the main open work.

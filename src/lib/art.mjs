@@ -179,28 +179,37 @@ function layers(bands, accent) {
 
 export const art = {
   'argus-agentic-cyber-defence': {
-    title: 'ARGUS request path: clients, edge gateway, analyst swarm, guardrails, origin',
+    title: 'ARGUS request path: clients, edge proxy, triage gate with a zero-false-positive veto, origin; a behaviour analyst, a deep LangGraph swarm over MCP security tools, response and a SOC console; a closed loop that learns new signatures and hot-loads them into the triage gate',
     edges: [
-      { d: 'M96 80 H128', flow: true },
-      { d: 'M244 80 H380', flow: true, dur: 2.2, label: { t: 'fast lane', at: [312, 70, 'middle'] } },
-      { d: 'M186 108 V166', flow: true, dur: 3.2, label: { t: 'hold & verify', at: [194, 141] } },
-      { d: 'M244 194 H264', flow: true },
-      { d: 'M316 166 V84', flow: true, dur: 3.2, label: { t: 'allow / block', at: [324, 141] } },
-      { d: 'M96 194 H128', dash: true },
+      { d: 'M116 52 H132', flow: true },
+      { d: 'M236 52 H252', flow: true },
+      { d: 'M356 52 H372', flow: true, label: { t: 'serve', at: [364, 26, 'middle'] } },
+      { d: 'M160 74 V90 H66 V108', flow: true, dur: 3.2, label: { t: 'session', at: [74, 101] } },
+      { d: 'M200 74 V108', flow: true, dur: 3.4, label: { t: 'async', at: [206, 95] } },
+      { d: 'M304 74 V108', dash: true, label: { t: 'evidence', at: [310, 95] } },
+      { d: 'M236 130 H252', dash: true },
+      { d: 'M66 152 V186', flow: true, dur: 3.6, label: { t: 'incidents', at: [72, 173] } },
+      { d: 'M184 152 V186', flow: true, dur: 3.2, label: { t: 'contain', at: [178, 173, 'end'] } },
+      { d: 'M224 152 V170 H304 V186', dash: true, label: { t: 'missed', at: [264, 166, 'middle'] } },
+      { d: 'M356 208 H364 V64 H358', flow: true, dur: 4.2, label: { t: 'hot-load', at: [370, 96] } },
     ],
     nodes: [
-      { x: 16, y: 58, w: 80, h: 44, t: 'Clients', s: 'HTTP / API' },
-      { x: 128, y: 52, w: 116, h: 56, t: 'Edge gateway', s: 'verify-before-serve', tone: 'accent' },
-      { x: 380, y: 58, w: 84, h: 44, t: 'Origin', s: 'protected' },
-      { x: 16, y: 166, w: 80, h: 56, t: 'MCP tools', s: '20 servers' },
-      { x: 128, y: 166, w: 116, h: 56, t: 'Analyst swarm', s: '26 agents' },
-      { x: 264, y: 166, w: 104, h: 56, t: 'Guardrails', s: 'grounded only' },
+      { x: 16, y: 30, w: 100, h: 44, t: 'Clients', s: 'HTTP / API' },
+      { x: 132, y: 30, w: 104, h: 44, t: 'Edge proxy', s: 'reflex · rate' },
+      { x: 252, y: 30, w: 104, h: 44, t: 'Triage gate', s: '0-FP veto', tone: 'accent' },
+      { x: 372, y: 30, w: 92, h: 44, t: 'Origin', s: 'no public port' },
+      { x: 16, y: 108, w: 100, h: 44, t: 'Behaviour', s: 'session patterns' },
+      { x: 132, y: 108, w: 104, h: 44, t: 'Deep swarm', s: 'LangGraph' },
+      { x: 252, y: 108, w: 104, h: 44, t: 'MCP tools', s: '265 tools' },
+      { x: 16, y: 186, w: 100, h: 44, t: 'SOC console', s: 'MITRE-tagged' },
+      { x: 132, y: 186, w: 104, h: 44, t: 'Response', s: 'contain · playbooks' },
+      { x: 252, y: 186, w: 104, h: 44, t: 'Closed loop', s: 'learn · 0-FP gate', tone: 'accent' },
     ],
     stats: [
-      { x: 464, y: 186, v: '26', l: 'agents live', anchor: 'end' },
-      { x: 464, y: 230, v: '91.0%', l: 'unseen attacks caught', anchor: 'end' },
+      { x: 464, y: 132, v: '26', l: 'agents live', anchor: 'end' },
+      { x: 464, y: 210, v: '91.0%', l: 'attacks caught', anchor: 'end' },
     ],
-    over: (k) => k.text(16, 30, 'on-prem · 1× NVIDIA A2 · Qwen3-8B on vLLM', { size: 8.5, mono: true, upper: true, role: 'text-3' }),
+    over: (k) => k.text(16, 258, 'on-prem · 1× NVIDIA A2 · Qwen3-8B-AWQ on vLLM · nothing leaves the box', { size: 8.5, mono: true, upper: true, role: 'text-3' }),
   },
 
   'mop-agent-llm-evaluation': {
@@ -291,34 +300,34 @@ export const art = {
   },
 
   'gsa-sip-climate-geo-intelligence': {
-    title: 'GSA-SIP decision loop: observe, simulate, quantify, explain, decide, on the customer’s own servers',
-    under: (k) => {
-      const loop = 'M150 43 A110 92 0 1 1 149.9 43 Z';
-      let o = `<path d="${loop}" ${k.stroke('border-strong', 1)}/>`;
-      if (k.web) {
-        o += `<path d="${loop}" class="fl" ${k.stroke('accent', 1.25, 'stroke-dasharray:4 8')}/>`;
-        o += `<circle r="3" ${k.fill('accent')}><animateMotion dur="7s" repeatCount="indefinite" path="${loop}"/></circle>`;
-      }
-      o += `<circle cx="150" cy="135" r="40" ${k.both('raised', 'border-strong')}/>`;
-      o += `<ellipse cx="150" cy="135" rx="40" ry="12" ${k.stroke('border-strong')}/>`;
-      o += `<ellipse cx="150" cy="135" rx="16" ry="40" class="mer" ${k.stroke('accent', 1)}/>`;
-      o += `<line x1="110" y1="135" x2="190" y2="135" ${k.stroke('border-strong')}/>`;
-      o += `<circle cx="164" cy="122" r="3" ${k.fill('accent')}/><circle cx="164" cy="122" r="3" class="ping" ${k.stroke('accent', 1)}/>`;
+    title: 'GSA-SIP flood pipeline: weather and climate feeds, HydroMT model domain, Argo Workflows and KEDA, SFINCS or Delft3D FM solvers, P10 P50 P90 results, loss and confidence, agents that explain, and an analyst who approves; satellite imagery feeds the agents',
+    edges: [
+      { d: 'M116 52 H132', flow: true },
+      { d: 'M236 52 H252', flow: true },
+      { d: 'M356 52 H372', flow: true },
+      { d: 'M418 74 V108', flow: true, label: { t: 'depth', at: [424, 95] } },
+      { d: 'M372 130 H356', flow: true },
+      { d: 'M252 130 H236', flow: true },
+      { d: 'M132 130 H116', flow: true },
+      { d: 'M66 186 V170 H184 V152', dash: true, label: { t: 'change · damage', at: [74, 166] } },
+    ],
+    nodes: [
+      { x: 16, y: 30, w: 100, h: 44, t: 'Data feeds', s: 'HRRR · CMIP6' },
+      { x: 132, y: 30, w: 104, h: 44, t: 'HydroMT', s: 'model domain' },
+      { x: 252, y: 30, w: 104, h: 44, t: 'Argo + KEDA', s: 'queue · scale' },
+      { x: 372, y: 30, w: 92, h: 44, t: 'Solvers', s: 'SFINCS · D3D FM', tone: 'accent' },
+      { x: 372, y: 108, w: 92, h: 44, t: 'Results', s: 'P10 · P50 · P90' },
+      { x: 252, y: 108, w: 104, h: 44, t: 'Loss', s: 'confidence / site' },
+      { x: 132, y: 108, w: 104, h: 44, t: 'Agents', s: 'explain · draft' },
+      { x: 16, y: 108, w: 100, h: 44, t: 'Analyst', s: 'approves', tone: 'accent' },
+      { x: 16, y: 186, w: 100, h: 44, t: 'Satellite', s: 'STAC · on CPU' },
+    ],
+    over: (k) => {
+      let o = `<rect x="132" y="192" width="332" height="32" rx="6" ${k.both('accent-subtle', 'accent')}/>`;
+      o += k.text(298, 212, 'My part: architecture, phase plans, 15 UI screens', { size: 10, weight: 500, anchor: 'middle' });
+      o += k.text(16, 258, 'built by a 15+ team · STAC / COG / Zarr · Cesium + MapLibre · vLLM', { size: 8.5, mono: true, upper: true, role: 'text-3' });
       return o;
     },
-    nodes: [
-      { x: 108, y: 29, w: 84, h: 28, t: 'Observe', kind: 'pill' },
-      { x: 218, y: 85, w: 84, h: 28, t: 'Simulate', kind: 'pill', tone: 'accent' },
-      { x: 194, y: 193, w: 84, h: 28, t: 'Quantify', kind: 'pill' },
-      { x: 22, y: 193, w: 84, h: 28, t: 'Explain', kind: 'pill' },
-      { x: 6, y: 85, w: 84, h: 28, t: 'Decide', kind: 'pill' },
-    ],
-    stats: [
-      { x: 322, y: 62, v: '2', l: 'flood solvers · Delft3D FM, SFINCS' },
-      { x: 322, y: 126, v: '6', l: 'backend workstreams' },
-      { x: 322, y: 190, v: '15', l: 'screens designed' },
-    ],
-    over: (k) => k.text(322, 248, 'on-prem or air-gapped', { size: 8.5, mono: true, upper: true, role: 'text-3' }),
   },
 
   'a-mem-vehicle-climate-agents': {
@@ -412,7 +421,7 @@ export const art = {
     ],
     over: (k) => {
       let o = `<rect x="16" y="210" width="448" height="30" rx="6" ${k.both('accent-subtle', 'accent')}/>`;
-      o += k.text(240, 229, '70 agents · own MCP server · local Qwen3.5-9B on vLLM', { size: 10.5, weight: 500, anchor: 'middle' });
+      o += k.text(240, 229, '107 agents · 58 MCP tools · local Qwen3.5-9B on vLLM', { size: 10.5, weight: 500, anchor: 'middle' });
       o += k.text(16, 260, 'self-hosted · no outside AI by default · every send approved', { size: 8.5, mono: true, upper: true, role: 'text-3' });
       return o;
     },
