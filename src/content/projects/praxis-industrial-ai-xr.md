@@ -1,7 +1,7 @@
 ---
-title: "Industrial AI + XR — Inspect, Maintain, Repair"
+title: "Practical Reality & AI for eXtended Inspection & Servicing"
 codename: "PRAXIS"
-summary: I designed the architecture for a Unity 6 platform. It trains frontline technicians and guides live jobs with step-by-step AR work instructions on tablets they already own, plus remote expert assist, AI visual inspection and a RAG technician copilot.
+summary: AI and XR for maintenance, repair and overhaul (MRO). It trains technicians, guides live work in AR and verifies it with on-device vision, on Unity 6. I designed the architecture, with step-by-step AR work instructions on tablets teams already own, remote expert assist, AI visual inspection and a RAG technician copilot.
 category: Simulation & XR
 tags: [Agentic AI]
 status: design
@@ -61,7 +61,7 @@ decisions:
 boundary: AI-generated procedures always need qualified human approval before use on real equipment, and AI inspection never clears an item on its own.
 next: "Architecture and specification are complete. The first build phase is authoring and tablet AR work instructions."
 story:
-  who: Factories and plants that train technicians and guide them on the job.
+  who: MRO directors and heads of maintenance training in aviation, energy, rail and heavy industry.
   situation: Experienced workers are retiring, new hires take a long time to get up to speed, and paper instructions lead to mistakes and rework.
   problem: Several enterprise AR headsets were discontinued, which left many teams without a supported way to give step-by-step visual guidance.
   how:

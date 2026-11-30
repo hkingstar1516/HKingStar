@@ -1,7 +1,7 @@
 ---
-title: "Universal Vehicle-Operator Training Simulation"
+title: "Multi-domain Operations, Training & Unified Simulation"
 codename: "MOTUS"
-summary: I designed one Unreal Engine 5 simulation core that trains operators of any vehicle, from car and truck to excavator, aircraft, drone, ship or train. It runs from a desktop or VR trainer up to a full cockpit or motion platform.
+summary: A sovereign synthetic-world platform for training, validation, rehearsal and synthetic data in seven domains, including space, on Unreal Engine 5. I designed the architecture, one deterministic simulation core that trains operators of any vehicle, from car and truck to excavator, aircraft, drone, ship or train, and runs from a desktop or VR trainer up to a full cockpit or motion platform.
 category: Simulation & XR
 tags: [Agentic AI]
 status: design
@@ -59,11 +59,11 @@ decisions:
     body: OEMs will not hand over validated dynamics. Their FMUs run inside an encrypted enclave on their own premises.
   - title: AI outside the real-time loop
     body: The executive must stay deterministic and replayable. Agents generate scenarios, voice crew and score performance from outside it.
-boundary: Desktop and VR procedure and part-task trainers first, with no claim of regulator qualification it does not hold. Defence content covers driving, crew, navigation and emergency procedures only, with no weapons, targeting or fire control.
+boundary: Desktop and VR procedure and part-task trainers first, with no claim of regulator qualification it does not hold. Defence content covers driving, crew, navigation and emergency procedures only, with no weapons, targeting or fire control, and defence use is subject to an export-control check.
 next: "Architecture is complete. The first build phase stands up the shared core with road and heavy-machine trainers."
 story:
-  who: Training institutes for drivers, machine operators and pilots.
-  situation: They train people on many kinds of vehicle, from cars and trucks to excavators, aircraft, drones, ships and trains.
+  who: Training and simulation leads at training institutes, defence and security agencies, space organisations and their prime contractors.
+  situation: They train, validate and rehearse people on many kinds of vehicle, from cars and trucks to excavators, aircraft, drones, ships, trains and spacecraft, and they need synthetic data for testing too.
   problem: Full simulators cost millions and each one covers a single vehicle, so institutes buy a different system for every domain.
   how:
   - One simulation core runs every vehicle type, using proven physics engines for air, ground, drones, ships and rail.

@@ -1,7 +1,7 @@
 ---
-title: "AI + VR/AR Medical Simulation & Healthcare-AI Training"
+title: "Virtual Intelligence & Twin Architecture for Medicine"
 codename: "VITA"
-summary: I designed the architecture for one Unreal Engine 5 platform where medical and nursing students practise on AI virtual patients, run OSCE scenarios, train procedures in VR and learn from imaging AI. It is education software, not a clinical device.
+summary: Human-body simulation on the Pulse engine for clinical training, with lab and bioprocess twins, imaging and discovery support in the platform's scope. I designed the architecture for one Unreal Engine 5 platform where medical and nursing students practise on AI virtual patients, run OSCE scenarios, train procedures in VR and learn from imaging AI. It is education software, not a clinical device.
 category: Simulation & XR
 tags: [Bio & Health, Agentic AI]
 status: design
@@ -61,7 +61,7 @@ decisions:
 boundary: Education software only. Imaging and pathology AI are labelled for teaching and are never used for real-patient diagnosis.
 next: "Architecture and specification are complete. The first build phase is the immersive clinical-simulation foundation, covering virtual patients, OSCE and core VR."
 story:
-  who: Medical and nursing colleges.
+  who: Heads of medical education, simulation-centre leads and R&D leads in med-tech.
   situation: Students need a lot of hands-on practice before they treat real patients.
   problem: Realistic manikins are expensive, each VR tool covers only one slice of training, and diagnostic AI on real patients counts as a regulated medical device, so most tools either overreach or stay narrow.
   how:

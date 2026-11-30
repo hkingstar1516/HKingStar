@@ -69,15 +69,15 @@ const charts: (Chart & ResultChart)[] = [
     ],
   },
   {
-    title: 'Detection quality, air-gapped',
+    title: 'Attacks blocked through the live edge',
     project: 'ARGUS',
     slug: 'argus-agentic-cyber-defence',
-    note: '3,551 blind attacks · live edge · one 16 GB GPU',
+    note: '3,551 known attacks · 1 Jul 2026 · earlier test estate · one 16 GB GPU',
     headline: '91.0%',
     max: 100,
     rows: [
-      { label: 'Attacks caught', value: 91, text: '91.0%', after: true },
-      { label: 'Benign test set blocked by signatures', value: 0, text: '0%' },
+      { label: 'Known attacks blocked', value: 91, text: '91.0%', after: true },
+      { label: 'Genuine requests blocked (12 sent)', value: 0, text: '0 of 12' },
     ],
   },
   {

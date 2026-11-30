@@ -47,7 +47,7 @@ const nodes = [
   { id: 'graphdb', label: 'Graph DB', type: 'data', x: 910, y: 300, level: 1, tech: 'Neo4j', what: 'Relationships: attack paths, genes ↔ variants ↔ drugs, people ↔ roles.', projects: [P('argus-agentic-cyber-defence'), P('bioai-multi-agent-bioinformatics')] },
   { id: 'sql', label: 'PostgreSQL', type: 'data', x: 380, y: 470, level: 1, tech: 'runs · checkpoints · records', what: 'Transactional records and LangGraph checkpoints.', projects: [P('bioai-multi-agent-bioinformatics'), P('agentic-sales-outreach-platform'), P('agentic-hrms')] },
   { id: 'cache', label: 'Cache', type: 'data', x: 210, y: 450, level: 1, tech: 'Redis · Valkey', what: 'Counters, sessions and response caches.', projects: [P('argus-agentic-cyber-defence'), P('bioai-multi-agent-bioinformatics'), P('gsa-sip-climate-geo-intelligence'), P('medical-device-log-rca')] },
-  { id: 'events', label: 'Event stream', type: 'service', x: 210, y: 110, level: 1, tech: 'Kafka', what: 'Durable events between services and the live execution view.', projects: [P('argus-agentic-cyber-defence'), P('gsa-sip-climate-geo-intelligence')] },
+  { id: 'events', label: 'Event stream', type: 'service', x: 210, y: 110, level: 1, tech: 'Kafka', what: 'Durable events between services and the live execution view.', projects: [P('argus-agentic-cyber-defence')] },
   { id: 'obs', label: 'Eval & tracing', type: 'eval', x: 900, y: 80, level: 1, tech: 'Promptfoo · Langfuse · LangSmith', what: 'Regression tests in CI and traces of every call in production.', projects: [P('mop-agent-llm-evaluation'), P('genai-unit-test-generation')] },
   { id: 'tok', label: 'Tokenizer', type: 'model', x: 450, y: 40, level: 2, tech: 'BPE / SentencePiece', what: 'Text ↔ token ids.', projects: [] },
   { id: 'kv', label: 'KV cache', type: 'model', x: 680, y: 40, level: 2, tech: 'paged attention', what: 'Keeps past keys and values so decode steps only compute the new token.', projects: [] },
@@ -319,7 +319,7 @@ Write the compliance report for the device fault</textarea></label>
   <section class="xs container" id="rag" aria-labelledby="rag-h" data-rag-root>
     <div class="sh"><XHead index={n('rag')} eyebrow={`RAG pipeline`} title={`Searching this site, live`} titleId="rag-h" note={`A real retrieval pipeline over my case studies. It uses simple hashed word vectors and BM25 in place of a neural embedding model, and no LLM is connected.`} /></div>
     <div class="ctrl">
-      <label class="grow">Question <input class="rag-q" type="text" value="zero false positives on one GPU" /></label>
+      <label class="grow">Question <input class="rag-q" type="text" value="false positives on one GPU" /></label>
       <XButton label={`Run query`} variant="primary" data-rag="query" />
       <XButton label={`Re-ingest`} data-rag="ingest" />
       <label class="chk"><input type="checkbox" class="rag-fail" /> Inject an embed failure (shows retry)</label>

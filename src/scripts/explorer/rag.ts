@@ -173,7 +173,7 @@ export function initRAG(root: HTMLElement, docs: Doc[]) {
   async function query() {
     if (!chunks.length) await ingest();
     for (let i = 4; i < stages.length; i++) { stages[i].status = 'idle'; stages[i].ms = undefined; }
-    const q = qInput.value.trim() || 'zero false positives on one GPU';
+    const q = qInput.value.trim() || 'false positives on one GPU';
     const qt = tokenize(q);
     await run(4, () => { qvec = hashVec(qt, 256, idf); return `query: "${q}"\nterms: [${qt.join(', ')}]`; });
     await run(5, () => {
@@ -238,7 +238,7 @@ export function initRAG(root: HTMLElement, docs: Doc[]) {
   onTheme(() => { drawGraph(); drawSpace(); });
   drawGraph();
   new IntersectionObserver((es, io) => es.forEach((x) => { if (x.isIntersecting) { io.disconnect(); void query(); } }), { threshold: 0.25 }).observe(root);
-  const questions = ['flood simulation in minutes on GPUs', 'LLM regression tests in GitLab CI', 'agentic memory for the driver', 'root cause of surgical device failures', 'zero false positives on one GPU'];
+  const questions = ['flood simulation in minutes on GPUs', 'LLM regression tests in GitLab CI', 'agentic memory for the driver', 'root cause of surgical device failures', 'false positives on one GPU'];
   let qi = 0;
   autoplay(root, 9000, async () => { qInput.value = questions[qi++ % questions.length]; await query(); });
 }

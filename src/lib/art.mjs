@@ -179,7 +179,7 @@ function layers(bands, accent) {
 
 export const art = {
   'argus-agentic-cyber-defence': {
-    title: 'ARGUS request path: clients, edge proxy, triage gate with a zero-false-positive veto, origin; a behaviour analyst, a deep LangGraph swarm over MCP security tools, response and a SOC console; a closed loop that learns new signatures and hot-loads them into the triage gate',
+    title: 'ARGUS request path: clients, edge proxy, an agent panel whose threat votes must quote the attack, origin; a behaviour analyst, a deep LangGraph swarm over MCP security tools, response and a SOC console; a closed loop that learns new signatures and hot-loads them into the triage gate',
     edges: [
       { d: 'M116 52 H132', flow: true },
       { d: 'M236 52 H252', flow: true },
@@ -196,20 +196,20 @@ export const art = {
     nodes: [
       { x: 16, y: 30, w: 100, h: 44, t: 'Clients', s: 'HTTP / API' },
       { x: 132, y: 30, w: 104, h: 44, t: 'Edge proxy', s: 'reflex · rate' },
-      { x: 252, y: 30, w: 104, h: 44, t: 'Triage gate', s: '0-FP veto', tone: 'accent' },
+      { x: 252, y: 30, w: 104, h: 44, t: 'Agent panel', s: '4–8 of 27 vote', tone: 'accent' },
       { x: 372, y: 30, w: 92, h: 44, t: 'Origin', s: 'no public port' },
       { x: 16, y: 108, w: 100, h: 44, t: 'Behaviour', s: 'session patterns' },
       { x: 132, y: 108, w: 104, h: 44, t: 'Deep swarm', s: 'LangGraph' },
-      { x: 252, y: 108, w: 104, h: 44, t: 'MCP tools', s: '265 tools' },
+      { x: 252, y: 108, w: 104, h: 44, t: 'MCP tools', s: '280 · 19 servers' },
       { x: 16, y: 186, w: 100, h: 44, t: 'SOC console', s: 'MITRE-tagged' },
       { x: 132, y: 186, w: 104, h: 44, t: 'Response', s: 'contain · playbooks' },
-      { x: 252, y: 186, w: 104, h: 44, t: 'Closed loop', s: 'learn · 0-FP gate', tone: 'accent' },
+      { x: 252, y: 186, w: 104, h: 44, t: 'Closed loop', s: '154 learned', tone: 'accent' },
     ],
     stats: [
-      { x: 464, y: 132, v: '26', l: 'agents live', anchor: 'end' },
-      { x: 464, y: 210, v: '91.0%', l: 'attacks caught', anchor: 'end' },
+      { x: 464, y: 132, v: '5 / 29,251', l: 'false positives', anchor: 'end', size: 15 },
+      { x: 464, y: 210, v: '91.0%', l: 'known attacks', anchor: 'end' },
     ],
-    over: (k) => k.text(16, 258, 'on-prem · 1× NVIDIA A2 · Qwen3-8B-AWQ on vLLM · nothing leaves the box', { size: 8.5, mono: true, upper: true, role: 'text-3' }),
+    over: (k) => k.text(16, 258, 'on-prem or air-gapped · 1× NVIDIA A2 · local model on vLLM', { size: 8.5, mono: true, upper: true, role: 'text-3' }),
   },
 
   'mop-agent-llm-evaluation': {
@@ -300,32 +300,33 @@ export const art = {
   },
 
   'gsa-sip-climate-geo-intelligence': {
-    title: 'GSA-SIP flood pipeline: weather and climate feeds, HydroMT model domain, Argo Workflows and KEDA, SFINCS or Delft3D FM solvers, P10 P50 P90 results, loss and confidence, agents that explain, and an analyst who approves; satellite imagery feeds the agents',
+    title: 'GSA-SIP: a pin, box or question is planned into capabilities, run on live data from about forty open sources, validated (a refusal is a result), answered with evidence and limits, recorded and reviewed by a person; standing regions are watched against nineteen rules',
     edges: [
       { d: 'M116 52 H132', flow: true },
       { d: 'M236 52 H252', flow: true },
       { d: 'M356 52 H372', flow: true },
-      { d: 'M418 74 V108', flow: true, label: { t: 'depth', at: [424, 95] } },
+      { d: 'M418 74 V108', flow: true },
       { d: 'M372 130 H356', flow: true },
       { d: 'M252 130 H236', flow: true },
-      { d: 'M132 130 H116', flow: true },
-      { d: 'M66 186 V170 H184 V152', dash: true, label: { t: 'change · damage', at: [74, 166] } },
+      { d: 'M66 108 V92 H170 V74', dash: true, label: { t: '6 · 24 · 72 h', at: [74, 86] } },
+      { d: 'M356 208 H364 V64 H358', dash: true },
     ],
     nodes: [
-      { x: 16, y: 30, w: 100, h: 44, t: 'Data feeds', s: 'HRRR · CMIP6' },
-      { x: 132, y: 30, w: 104, h: 44, t: 'HydroMT', s: 'model domain' },
-      { x: 252, y: 30, w: 104, h: 44, t: 'Argo + KEDA', s: 'queue · scale' },
-      { x: 372, y: 30, w: 92, h: 44, t: 'Solvers', s: 'SFINCS · D3D FM', tone: 'accent' },
-      { x: 372, y: 108, w: 92, h: 44, t: 'Results', s: 'P10 · P50 · P90' },
-      { x: 252, y: 108, w: 104, h: 44, t: 'Loss', s: 'confidence / site' },
-      { x: 132, y: 108, w: 104, h: 44, t: 'Agents', s: 'explain · draft' },
-      { x: 16, y: 108, w: 100, h: 44, t: 'Analyst', s: 'approves', tone: 'accent' },
-      { x: 16, y: 186, w: 100, h: 44, t: 'Satellite', s: 'STAC · on CPU' },
+      { x: 16, y: 30, w: 100, h: 44, t: 'Ask', s: 'pin or question' },
+      { x: 132, y: 30, w: 104, h: 44, t: 'Planner', s: '27 capabilities' },
+      { x: 252, y: 30, w: 104, h: 44, t: 'Run', s: 'on live data' },
+      { x: 372, y: 30, w: 92, h: 44, t: 'Validate', s: 'can it see?', tone: 'accent' },
+      { x: 372, y: 108, w: 92, h: 44, t: 'Answer', s: 'evidence · limits' },
+      { x: 252, y: 108, w: 104, h: 44, t: 'Record', s: 'hash-chained' },
+      { x: 132, y: 108, w: 104, h: 44, t: 'Review', s: 'confirm / reject', tone: 'accent' },
+      { x: 16, y: 108, w: 100, h: 44, t: 'Watch', s: '247 regions' },
+      { x: 252, y: 186, w: 104, h: 44, t: 'Sources', s: '~40 open' },
     ],
+    stats: [{ x: 464, y: 210, v: '~30', l: 'questions / pin', anchor: 'end' }],
     over: (k) => {
-      let o = `<rect x="132" y="192" width="332" height="32" rx="6" ${k.both('accent-subtle', 'accent')}/>`;
-      o += k.text(298, 212, 'My part: architecture, phase plans, 15 UI screens', { size: 10, weight: 500, anchor: 'middle' });
-      o += k.text(16, 258, 'built by a 15+ team · STAC / COG / Zarr · Cesium + MapLibre · vLLM', { size: 8.5, mono: true, upper: true, role: 'text-3' });
+      let o = `<rect x="16" y="192" width="220" height="32" rx="6" ${k.both('accent-subtle', 'accent')}/>`;
+      o += k.text(126, 212, 'My part: architecture, plans, UI', { size: 10, weight: 500, anchor: 'middle' });
+      o += k.text(16, 258, 'one server · on-prem or air-gapped · a refusal is a result', { size: 8.5, mono: true, upper: true, role: 'text-3' });
       return o;
     },
   },

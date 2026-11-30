@@ -23,7 +23,7 @@ export const nav = [
 export const proof = [
   { value: '4+ yrs', label: 'shipping GenAI at Capgemini Engineering' },
   { value: 'RASSE 2025', label: 'peer-reviewed paper on agentic reasoning for surgical robotics' },
-  { value: '91.0%', label: 'of 3,551 unseen attacks caught by an air-gapped agentic WAF on one GPU' },
+  { value: '91.0%', label: 'of 3,551 known attacks blocked live by an air-gappable agentic WAF on one GPU' },
   { value: '45 → 6 min', label: '672-test LLM regression suite in CI, 83% less memory' },
   { value: '4× GEM', label: '+ 2× WOW awards; rank 56 of 10,000+ in a global DS challenge' },
 ] as const;

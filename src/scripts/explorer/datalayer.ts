@@ -261,7 +261,7 @@ export function initDataLayer(root: HTMLElement, docs: Doc[], graph: { nodes: GN
   onTheme(drawArch);
   drawArch();
   void sleep(0).then(query);
-  const qs = ['graph database for attack paths', 'zero false positives on one GPU', 'graph database for attack paths', 'root cause from device logs', 'memory for agents in the car'];
+  const qs = ['graph database for attack paths', 'false positives on one GPU', 'graph database for attack paths', 'root cause from device logs', 'memory for agents in the car'];
   let k = 0;
   autoplay(root, 7000, async () => { qIn.value = qs[k % qs.length]; hopSel.value = String(k % 3); k++; await query(); });
 }
