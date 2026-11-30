@@ -39,6 +39,8 @@ const person = {
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
+    <!-- Cascade order: Astryx reset < site element defaults < Astryx components and theme. -->
+    <style is:inline>@layer reset, site-base, astryx-base, astryx-theme;</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

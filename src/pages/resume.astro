@@ -2,7 +2,7 @@
 // The résumé is Keyur's own PDF (public/resume.pdf), shown here as-is with a
 // download link. There is no second, generated version.
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
+import { ResumeHead, ResumeFallback } from '../components/astryx/SiteParts';
 import { site } from '../data/profile';
 import { withBase } from '../lib/url';
 
@@ -11,23 +11,11 @@ const pdf = withBase('/resume.pdf');
 
 <Base title="Résumé" description={`Résumé of ${site.name}, ${site.title}.`}>
   <section class="container page">
-    <div class="head">
-      <div class="ttl">
-        <p class="eyebrow">Résumé · PDF · 3 pages</p>
-        <h1>{site.name}</h1>
-        <p class="muted">{site.title} · {site.location}</p>
-      </div>
-      <div class="ctas">
-        <a href={pdf} class="btn btn-primary" download="Keyur_Hirpara_Resume.pdf"><Icon name="download" size={16} /> Download PDF</a>
-        <a href={pdf} class="btn" target="_blank" rel="noopener">Open in new tab</a>
-      </div>
-    </div>
+    <ResumeHead name={site.name} title={site.title} location={site.location} pdf={pdf} />
     <div class="viewer panel">
       <iframe src={`${pdf}#view=FitH`} title={`Résumé of ${site.name} (PDF)`} loading="lazy"></iframe>
     </div>
-    <p class="fallback muted">
-      If the PDF does not display here, <a href={pdf} download="Keyur_Hirpara_Resume.pdf">download it</a>.
-    </p>
+    <ResumeFallback pdf={pdf} />
   </section>
 </Base>
 
@@ -37,26 +25,7 @@ const pdf = withBase('/resume.pdf');
     gap: 24px;
     padding-block: 48px 96px;
   }
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-  }
-  .ttl {
-    display: grid;
-    gap: 8px;
-  }
-  h1 {
-    font-size: clamp(32px, 5vw, 48px);
-    letter-spacing: -0.03em;
-  }
-  .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
+  /* The PDF itself: a native viewer frame, not a design-system part. */
   .viewer {
     overflow: hidden;
     height: min(85vh, 1200px);
@@ -67,9 +36,6 @@ const pdf = withBase('/resume.pdf');
     width: 100%;
     height: 100%;
     border: 0;
-    background: #fff;
-  }
-  .fallback {
-    font-size: 14px;
+    background: white;
   }
 </style>

@@ -1,8 +1,9 @@
 ---
-// Measured results as small multiples (Figma "Results"): one chart per
-// measure, each on its own scale. Neutral bar = before, ember bar = with the
-// system. Every value comes from the case studies; the source is named on
+// Measured results as small multiples: one Astryx card per measure, each on
+// its own scale. Neutral bar = before, accent bar = with the system. Every value comes from the case studies; the source is named on
 // each chart and opens that case study.
+import { ResultsGrid, type ResultChart } from './astryx/HomeSections';
+
 interface Row {
   label: string;
   value: number;
@@ -18,7 +19,7 @@ interface Chart {
   max: number;
   rows: Row[];
 }
-const charts: Chart[] = [
+const charts: (Chart & ResultChart)[] = [
   {
     title: 'Peak CI memory per pod',
     project: 'MOP Agent',
@@ -94,135 +95,4 @@ const charts: Chart[] = [
 ];
 ---
 
-<div class="charts" data-bars>
-  {
-    charts.map((c) => (
-      <figure class="chart">
-        <figcaption class="top">
-          <span class="ttl">
-            <span class="t">{c.title}</span>
-            <button type="button" class="src label" data-open-cs={c.slug} aria-haspopup="dialog">
-              {c.project} · {c.note}
-            </button>
-          </span>
-          <span class="hl">{c.headline}</span>
-        </figcaption>
-        <ul class="rows">
-          {c.rows.map((r) => (
-            <li class="row">
-              <span class="rl">{r.label}</span>
-              <span class="track" aria-hidden="true">
-                <span class={`bar${r.after ? ' after' : ''}`} style={`--w:${Math.max(r.value / c.max, r.value > 0 ? 0.008 : 0)}`} />
-              </span>
-              <span class={`rv mono${r.after ? ' strong' : ''}`}>{r.text}</span>
-            </li>
-          ))}
-        </ul>
-      </figure>
-    ))
-  }
-</div>
-
-<style>
-  .charts {
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-  }
-  .chart {
-    display: grid;
-    gap: 20px;
-    align-content: start;
-    padding: 24px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-  .top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-  }
-  .ttl {
-    display: grid;
-    gap: 6px;
-  }
-  .t {
-    font-weight: 500;
-    font-size: 16px;
-    letter-spacing: -0.01em;
-  }
-  .src {
-    padding: 0;
-    border: 0;
-    background: none;
-    text-align: left;
-    cursor: pointer;
-  }
-  .src:hover {
-    color: var(--text);
-  }
-  .hl {
-    font-weight: 600;
-    font-size: 22px;
-    letter-spacing: -0.02em;
-    color: var(--accent);
-    white-space: nowrap;
-  }
-  .rows {
-    display: grid;
-    gap: 12px;
-    list-style: none;
-  }
-  .row {
-    display: grid;
-    grid-template-columns: 112px 1fr 72px;
-    align-items: center;
-    gap: 12px;
-    font-size: 13.5px;
-  }
-  .rl {
-    color: var(--text-2);
-  }
-  .track {
-    height: 10px;
-    border-radius: 3px;
-    background: var(--raised);
-    overflow: hidden;
-  }
-  .bar {
-    display: block;
-    height: 100%;
-    width: calc(var(--w) * 100%);
-    border-radius: 3px;
-    background: var(--data-muted);
-  }
-  .bar.after {
-    background: var(--accent);
-  }
-  .rv {
-    font-size: 12.5px;
-    color: var(--text-2);
-    text-align: right;
-  }
-  .rv.strong {
-    color: var(--text);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.js) [data-bars] .bar {
-      transform: scaleX(0);
-      transform-origin: 0 50%;
-      transition: transform 1s var(--ease);
-    }
-    :global(.js) [data-bars].in .bar {
-      transform: none;
-    }
-    :global(.js) [data-bars].in .row:nth-child(2) .bar {
-      transition-delay: 0.15s;
-    }
-    :global(.js) [data-bars].in .row:nth-child(3) .bar {
-      transition-delay: 0.3s;
-    }
-  }
-</style>
+<ResultsGrid charts={charts} />

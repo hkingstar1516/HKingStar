@@ -1,51 +1,16 @@
 ---
-import Icon from './Icon.astro';
+// Site header: an Astryx TopNav (src/components/astryx/SiteParts.tsx), static.
+// This file keeps the frame (sticky bar, reading progress) and the small script
+// for the theme toggle, the phone menu and scroll-spy.
+import { SiteHeader } from './astryx/SiteParts';
 import { nav, site } from '../data/profile';
 import { withBase } from '../lib/url';
+const links = nav.map((n) => ({ ...n, href: withBase(n.href) }));
 ---
 
 <header class="site-header no-print">
   <div class="container bar">
-    <a href={`${withBase('/')}#top`} class="brand">
-      <span class="mark mono" aria-hidden="true">KH</span>
-      <span class="brand-name">{site.name}</span><span class="brand-role">Senior GenAI Engineer</span><span class="visually-hidden"> — top of page</span>
-    </a>
-
-    <nav aria-label="Sections" class="nav" id="primary-nav">
-      <ul>
-        {
-          nav.map((item) => (
-            <li>
-              <a href={withBase(item.href)} data-section={item.id}>
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-        <li class="nav-resume">
-          <a href={withBase('/resume.pdf')} download>Resume (PDF)</a>
-        </li>
-      </ul>
-    </nav>
-
-    <div class="actions">
-      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch colour theme">
-        <Icon name="sun" class="i-sun" />
-        <Icon name="moon" class="i-moon" />
-      </button>
-      <a href={withBase('/resume.pdf')} class="btn btn-resume" download>Résumé</a>
-      <button
-        type="button"
-        class="icon-btn menu-btn"
-        id="menu-toggle"
-        aria-expanded="false"
-        aria-controls="primary-nav"
-        aria-label="Open menu"
-      >
-        <Icon name="menu" class="i-menu" />
-        <Icon name="x" class="i-close" />
-      </button>
-    </div>
+    <SiteHeader homeHref={`${withBase('/')}#top`} name={site.name} role="Senior GenAI Engineer" nav={links} resumeHref={withBase('/resume/')} />
   </div>
   <div class="progress" aria-hidden="true"></div>
 </header>
@@ -126,92 +91,20 @@ import { withBase } from '../lib/url';
     border-bottom: 1px solid var(--border);
   }
   .bar {
+    min-height: 64px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    height: 64px;
   }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    font-size: 14px;
-    white-space: nowrap;
+  /* TopNav brings its own inline padding; pull it out so the brand lines up with the page. */
+  .bar :global(.astryx-top-nav) {
+    flex: 1;
+    margin-inline: calc(-1 * var(--spacing-4));
   }
-  .mark {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background: var(--text);
-    color: var(--inverse);
-    font-size: 10.5px;
-    font-weight: 600;
+  /* Scroll-spy: the section in view (aria-current is set by the script below). */
+  .site-header :global(#primary-nav a[aria-current='true']) {
+    color: var(--color-text-accent);
   }
-  .brand-name {
-    font-weight: 600;
-  }
-  .brand-role {
-    color: var(--text-3);
-  }
-  .nav ul {
-    display: flex;
-    gap: 28px;
-    list-style: none;
-  }
-  .nav a {
-    color: var(--text-2);
-    font-size: 14px;
-    text-decoration: none;
-    transition: color 0.15s var(--ease);
-  }
-  .nav a:hover,
-  .nav a[aria-current='true'] {
-    color: var(--text);
-  }
-  .nav-resume {
-    display: none;
-  }
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .icon-btn {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-2);
-    cursor: pointer;
-  }
-  .icon-btn:hover {
-    color: var(--text);
-    background: var(--raised);
-  }
-  .btn-resume {
-    min-height: 36px;
-  }
-  :global(:root[data-theme='light']) :global(.i-sun),
-  :global(:root:not([data-theme='light'])) :global(.i-moon) {
-    display: none;
-  }
-  .menu-btn {
-    display: none;
-  }
-  :global(.i-close) {
-    display: none;
-  }
-  .menu-open :global(.i-close) {
-    display: block;
-  }
-  .menu-open :global(.i-menu) {
+  .site-header :global(#menu-toggle) {
     display: none;
   }
   .progress {
@@ -224,48 +117,28 @@ import { withBase } from '../lib/url';
     transform: scaleX(0);
     transform-origin: 0 50%;
   }
-  @media (max-width: 1040px) {
-    .brand-role {
+  /* Phone and narrow tablet: the sections move into a menu under the bar. */
+  @media (max-width: 1100px) {
+    .site-header :global(#menu-toggle) {
+      display: inline-flex;
+    }
+    .site-header :global(#header-resume) {
       display: none;
     }
-    .nav ul {
-      gap: 20px;
-    }
-  }
-  @media (max-width: 860px) {
-    .menu-btn {
-      display: grid;
-    }
-    .btn-resume {
-      display: none;
-    }
-    .nav {
+    .site-header :global(#primary-nav) {
       position: absolute;
-      top: 64px;
+      top: 100%;
       left: 0;
       right: 0;
       display: none;
+      flex-direction: column;
+      align-items: stretch;
+      padding: var(--spacing-2) max(var(--gutter), calc((100vw - var(--container)) / 2)) var(--spacing-4);
       background: var(--bg);
       border-bottom: 1px solid var(--border);
     }
-    .menu-open .nav {
-      display: block;
-    }
-    .nav ul {
-      flex-direction: column;
-      gap: 0;
-      width: min(100% - 2 * var(--gutter), var(--container));
-      margin: 0 auto;
-      padding: 8px 0 16px;
-    }
-    .nav li a {
-      display: block;
-      padding: 12px 0;
-      font-size: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-resume {
-      display: list-item;
+    .menu-open :global(#primary-nav) {
+      display: flex;
     }
   }
 </style>

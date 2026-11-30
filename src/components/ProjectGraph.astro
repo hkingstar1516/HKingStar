@@ -11,6 +11,7 @@ interface Props {
 }
 const { graph, id, tour = false, height = 460 } = Astro.props;
 const legend: [string, string][] = [['Project', '--accent'], ['Stack', '--viz-blue'], ['Agent', '--viz-violet'], ['Database', '--viz-cyan'], ['Tool', '--viz-amber'], ['Model', '--viz-green']];
+import { XButton } from './astryx/ExplorerParts';
 ---
 
 <div class="pg" data-pg data-focus={id ? `p:${id}` : ''} data-tour={tour ? '1' : ''} style={`--pg-h:${height}px`}>
@@ -18,7 +19,7 @@ const legend: [string, string][] = [['Project', '--accent'], ['Stack', '--viz-bl
     <ul class="pg-legend">{legend.map(([l, v]) => <li><span class="sw" style={`background:var(${v})`}></span>{l}</li>)}</ul>
     <div class="pg-ctrl">
       <label><span class="visually-hidden">Search this graph</span><input class="kg-search" type="text" placeholder="Search" /></label>
-      <button type="button" class="btn" data-kgc="in" aria-label="Zoom in">+</button><button type="button" class="btn" data-kgc="out" aria-label="Zoom out">−</button><button type="button" class="btn" data-kgc="fit">Fit</button>
+      <XButton label="Zoom in" data-kgc="in" text=`+` /><XButton label="Zoom out" data-kgc="out" text=`−` /><XButton label={`Fit`} data-kgc="fit" />
     </div>
   </div>
   <div class="pg-grid">

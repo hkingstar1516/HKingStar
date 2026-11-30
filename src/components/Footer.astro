@@ -1,51 +1,20 @@
 ---
+// Site footer: Astryx links and text (src/components/astryx/SiteParts.tsx).
+import { SiteFooter } from './astryx/SiteParts';
 import { nav, site } from '../data/profile';
 import { withBase } from '../lib/url';
 const year = new Date().getFullYear();
+const links = nav.map((n) => ({ ...n, href: withBase(n.href) }));
 ---
 
 <footer class="site-footer no-print">
-  <div class="container inner">
-    <p class="label">© {year} {site.name}</p>
-    <nav aria-label="Footer">
-      <ul class="links">
-        {
-          nav.map((item) => (
-            <li>
-              <a href={withBase(item.href)}>{item.label}</a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-    <p class="label">Designed in Figma · built with Astro</p>
+  <div class="container">
+    <SiteFooter year={year} name={site.name} nav={links} />
   </div>
 </footer>
 
 <style>
   .site-footer {
     border-top: 1px solid var(--border);
-  }
-  .inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px 32px;
-    padding-block: 24px 32px;
-  }
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    list-style: none;
-  }
-  .links a {
-    color: var(--text-2);
-    font-size: 13px;
-    text-decoration: none;
-  }
-  .links a:hover {
-    color: var(--text);
   }
 </style>

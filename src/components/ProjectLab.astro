@@ -66,6 +66,7 @@ const cfg = {
   tasks,
 };
 const kinds = [...new Set(stores.map((s) => s.tech))];
+import { XButton } from './astryx/ExplorerParts';
 ---
 
 <div class="pl" data-pl-root>
@@ -77,7 +78,7 @@ const kinds = [...new Set(stores.map((s) => s.tech))];
     <div class="pl-ctrl">
       <label class="grow">Question <input class="pl-q" type="text" value={cfg.questions[0]} /></label>
       <label>Section <select class="pl-sec"><option value="">Any</option></select></label>
-      <button type="button" class="btn btn-primary" data-pl="run">Run</button>
+      <XButton label={`Run`} variant="primary" data-pl="run" />
     </div>
     <div class="pl-stage" tabindex="0" role="region" aria-label={`${title} data path, scrolls sideways on small screens`}>
       <svg class="pl-arch" viewBox="0 0 840 240" role="img" aria-label={`A question moving through ${title}'s stores to an answer`}></svg>
@@ -96,9 +97,9 @@ const kinds = [...new Set(stores.map((s) => s.tech))];
     <div class="pl-ctrl">
       <label>Protocol <select class="mcp-mode"><option value="handshake">2025-11-25 · handshake</option><option value="stateless">2026-07-28 · stateless</option></select></label>
       <label class="grow">Task <input class="mcp-task" type="text" value={tasks[0]} /></label>
-      <button type="button" class="btn btn-primary" data-mcp="task">Run task</button>
-      <button type="button" class="btn" data-mcp="connect">Connect</button>
-      <button type="button" class="btn btn-ghost" data-mcp="reset">New session</button>
+      <XButton label={`Run task`} variant="primary" data-mcp="task" />
+      <XButton label={`Connect`} data-mcp="connect" />
+      <XButton label={`New session`} variant="ghost" data-mcp="reset" />
     </div>
     <p class="label mcp-status" aria-live="polite"></p>
     <div class="pl-mgrid">
@@ -109,7 +110,7 @@ const kinds = [...new Set(stores.map((s) => s.tech))];
           <p class="label">Call a tool yourself</p>
           <label class="pl-l">Tool <select class="mcp-tool"></select></label>
           <label class="pl-l">Arguments (JSON) <textarea class="mcp-args mono" rows="2"></textarea></label>
-          <button type="button" class="btn" data-mcp="call">Send tools/call</button>
+          <XButton label={`Send tools/call`} data-mcp="call" />
         </div>
       </div>
     </div>

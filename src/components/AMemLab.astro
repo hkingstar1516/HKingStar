@@ -2,12 +2,13 @@
 // The A-MEM demo (agiresearch/A-mem, executed call by call). Used on the AI
 // Explorer page and inside the A-MEM case study. Starts when it's on screen,
 // or when its case-study dialog opens.
+import { XButton } from './astryx/ExplorerParts';
 ---
 
 <div class="aml" data-am-root>
     <div class="ctrl">
-    <label class="grow">New memory <input class="am-in" type="text" placeholder="e.g. Open the sunroof a little when it is sunny" /></label><button type="button" class="btn btn-primary" data-am="add">add_note()</button>
-    <label class="grow">Query <input class="am-q" type="text" value="driver feels cold and it is raining" /></label><button type="button" class="btn" data-am="search">search_agentic()</button>
+    <label class="grow">New memory <input class="am-in" type="text" placeholder="e.g. Open the sunroof a little when it is sunny" /></label><XButton label={`add_note()`} variant="primary" data-am="add" />
+    <label class="grow">Query <input class="am-q" type="text" value="driver feels cold and it is raining" /></label><XButton label={`search_agentic()`} data-am="search" />
   </div>
   <div class="ctrl small">
     <label>evo_threshold <select class="am-thr"><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="100">100 (default)</option></select></label>

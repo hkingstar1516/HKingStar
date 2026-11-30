@@ -4,7 +4,7 @@
 // → how a request flows (with its failure path) → data architecture → agents,
 // pipelines, tools and models → key decisions.
 import type { CollectionEntry } from 'astro:content';
-import { CsHeader, CsMetrics, CsStory, CsProblemSolution, CsDecisions, CsBoundary } from './astryx/CaseStudyParts';
+import { CsHeader, CsMetrics, CsStory, CsProblemSolution, CsDecisions, CsBoundary, CsCallout } from './astryx/CaseStudyParts';
 import Diagram from './Diagram.astro';
 import ProjectArt from './ProjectArt.astro';
 import SystemDesign from './SystemDesign.astro';
@@ -14,6 +14,7 @@ import Pipeline from './Pipeline.astro';
 import { design, failure } from '../data/design';
 import ProjectGraph from './ProjectGraph.astro';
 import ProjectLab from './ProjectLab.astro';
+import { XHead } from './astryx/ExplorerParts';
 import AMemLab from './AMemLab.astro';
 import type { GNode, GLink } from '../lib/kgraph-data';
 
@@ -61,47 +62,35 @@ const idx = () => String(++n).padStart(2, '0');
   {
     p.story && (
       <section class="block story">
-        <div class="sh">
-          <p class="eyebrow"><span class="idx">{idx()}</span>In plain words</p>
-          <h3 class="h">Who it helps, what was going wrong, and how it works</h3>
-        </div>
+        <div class="sh"><XHead level={3} index={idx()} eyebrow={`In plain words`} title={`Who it helps, what was going wrong, and how it works`} /></div>
         <CsStory story={p.story} />
       </section>
     )
   }
 
   <section class="block">
-    <div class="sh"><p class="eyebrow"><span class="idx">{idx()}</span>Problem → solution</p></div>
+    <div class="sh"><XHead level={3} index={idx()} eyebrow={`Problem → solution`} /></div>
     <CsProblemSolution problem={p.problem} constraints={p.constraints} built={p.built} isDesign={isDesign} />
   </section>
 
   {
     (d?.walkthrough || p.flow || p.layers) && (
       <section class="block">
-        <div class="sh">
-          <p class="eyebrow"><span class="idx">{idx()}</span>{d?.walkthrough ? 'How a request flows' : 'How it works'}</p>
-          <h3 class="h">{d?.walkthrough ? d.walkthrough.title : (p.flow?.caption ?? p.layers?.caption)}</h3>
-        </div>
+        <div class="sh"><XHead level={3} index={idx()} eyebrow={d?.walkthrough ? 'How a request flows' : 'How it works'} title={d?.walkthrough ? d.walkthrough.title : (p.flow?.caption ?? p.layers?.caption)} /></div>
         {d?.walkthrough ? (
           <Lifecycle w={d.walkthrough} uid={`lc-${project.id}`} failure={failure[project.id]} />
         ) : p.flow ? (
           <>
             <Pipeline title="Step by step" steps={p.flow.steps} />
             {failure[project.id] && (
-              <div class="fail">
-                <span class="label">If it fails</span>
-                <p>{failure[project.id]}</p>
-              </div>
+              <CsCallout label="If it fails" text={failure[project.id]} />
             )}
           </>
         ) : (
           <>
             <Diagram layers={p.layers} />
             {failure[project.id] && (
-              <div class="fail">
-                <span class="label">Safety path</span>
-                <p>{failure[project.id]}</p>
-              </div>
+              <CsCallout label="Safety path" text={failure[project.id]} />
             )}
           </>
         )}
@@ -112,10 +101,7 @@ const idx = () => String(++n).padStart(2, '0');
   {
     d?.data && (
       <section class="block">
-        <div class="sh">
-          <p class="eyebrow"><span class="idx">{idx()}</span>Data architecture</p>
-          <h3 class="h">Where the data lives, and why</h3>
-        </div>
+        <div class="sh"><XHead level={3} index={idx()} eyebrow={`Data architecture`} title={`Where the data lives, and why`} /></div>
         <DataMap data={d.data} hub={hub} uid={`dm-${project.id}`} />
       </section>
     )
@@ -124,10 +110,7 @@ const idx = () => String(++n).padStart(2, '0');
   {
     project.id === 'a-mem-vehicle-climate-agents' && (
       <section class="block" id={`amem-live-${project.id}`}>
-        <div class="sh">
-          <p class="eyebrow"><span class="idx">{idx()}</span>Memory, running live</p>
-          <h3 class="h">The A-MEM memory engine, step by step, in your browser</h3>
-        </div>
+        <div class="sh"><XHead level={3} index={idx()} eyebrow={`Memory, running live`} title={`The A-MEM memory engine, step by step, in your browser`} /></div>
         <p class="lab-note">This follows the open-source code (<a href="https://github.com/agiresearch/A-mem" rel="noopener" target="_blank">agiresearch/A-mem</a>, NeurIPS 2025) call by call: each new memory becomes a note, finds its five closest notes, and the evolution step decides whether to link them and update the older ones. The note store, links and vector search are real. The two LLM calls are replaced by simple rules that return the JSON the real code expects.</p>
         <AMemLab />
       </section>
@@ -135,20 +118,14 @@ const idx = () => String(++n).padStart(2, '0');
   }
 
   <section class="block">
-    <div class="sh">
-      <p class="eyebrow"><span class="idx">{idx()}</span>Run it</p>
-      <h3 class="h">Ask this project a question, and watch it move through its own stores and tools</h3>
-    </div>
+    <div class="sh"><XHead level={3} index={idx()} eyebrow={`Run it`} title={`Ask this project a question, and watch it move through its own stores and tools`} /></div>
     <ProjectLab project={project} graph={graph} />
   </section>
 
   {
     graph && graph.nodes.length > 1 && (
       <section class="block">
-        <div class="sh">
-          <p class="eyebrow"><span class="idx">{idx()}</span>Connections</p>
-          <h3 class="h">What it’s built from, and what it shares with other projects</h3>
-        </div>
+        <div class="sh"><XHead level={3} index={idx()} eyebrow={`Connections`} title={`What it’s built from, and what it shares with other projects`} /></div>
         <ProjectGraph graph={graph} id={project.id} />
       </section>
     )
@@ -159,7 +136,7 @@ const idx = () => String(++n).padStart(2, '0');
   {
     p.decisions.length > 0 && (
       <section class="block">
-        <div class="sh"><p class="eyebrow">Key decisions</p></div>
+        <div class="sh"><XHead level={3} eyebrow={`Key decisions`} /></div>
         <CsDecisions decisions={p.decisions} />
       </section>
     )
@@ -204,30 +181,7 @@ const idx = () => String(++n).padStart(2, '0');
     gap: 20px;
   }
   .sh {
-    display: grid;
-    gap: 10px;
     padding-top: 20px;
     border-top: 1px solid var(--border);
-  }
-  .h {
-    font-size: clamp(20px, 2.6vw, 28px);
-    letter-spacing: -0.02em;
-    max-width: 36ch;
-  }
-  /* Failure / safety path under the flow diagrams (not yet an Astryx part). */
-  .fail {
-    display: grid;
-    gap: 6px;
-    padding: 16px 20px;
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--ok);
-    border-radius: var(--radius);
-    background: var(--surface);
-  }
-  .fail .label {
-    color: var(--ok);
-  }
-  .fail p {
-    font-size: 14.5px;
   }
 </style>

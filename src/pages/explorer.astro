@@ -72,32 +72,32 @@ const sections = [
   ['nn', 'Neural network'], ['architectures', 'Architectures'], ['transformer', 'Transformer'], ['attention', 'Attention lab'], ['models', 'Model configs'], ['inference', 'Inference'], ['training', 'Training'], ['embeddings', 'Embeddings'], ['rag', 'RAG pipeline'], ['data', 'Data layer'], ['memory', 'Agent memory'], ['mcp', 'MCP'], ['graph', 'Knowledge graph'], ['agents', 'Agent orchestration'], ['system', 'System map'],
 ];
 const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padStart(2, '0');
+import { XButton, XHead, XPageHead } from '../components/astryx/ExplorerParts';
 ---
 
 <Base title="AI Explorer" description="Interactive neural networks, transformer internals, verified LLM configs, training, live RAG and agent-memory pipelines.">
   <section class="xhead container">
-    <p class="eyebrow"><span class="idx">AI</span>Explorer</p>
-    <h1>See how it all works, running live in your browser</h1>
-    <p class="lead">Everything here actually runs. The neural network really learns, the transformer really computes attention, and the search pipeline and agent memory really execute and time themselves. I kept the models and data small on purpose, and each section says plainly what is real and what is simplified. The model numbers come straight from each model’s published config.</p>
-    <nav class="jump" aria-label="Explorer sections">
-      {sections.map(([id, l], i) => <a href={`#${id}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{l}</a>)}
-    </nav>
+    <XPageHead
+      title="See how it all works, running live in your browser"
+      lead="Everything here actually runs. The neural network really learns, the transformer really computes attention, and the search pipeline and agent memory really execute and time themselves. I kept the models and data small on purpose, and each section says plainly what is real and what is simplified. The model numbers come straight from each model’s published config."
+      sections={sections as [string, string][]}
+    />
   </section>
 
   <!-- 01 NEURAL NETWORK -->
   <section class="xs container" id="nn" aria-labelledby="nn-h" data-nn-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('nn')}</span>Neural network</p><h2 id="nn-h">Train a network and watch it learn</h2><p class="badge-sim">A small teaching network. It really learns, using gradient descent, right here in your browser.</p></div>
+    <div class="sh"><XHead index={n('nn')} eyebrow={`Neural network`} title={`Train a network and watch it learn`} titleId="nn-h" note={`A small teaching network. It really learns, using gradient descent, right here in your browser.`} /></div>
     <div class="ctrl">
       <label>Data <select data-nn="data"><option value="circle">Circle</option><option value="xor">XOR</option><option value="spiral">Spiral</option></select></label>
       <label>Activation <select data-nn="act"><option value="tanh">tanh</option><option value="relu">ReLU</option><option value="sigmoid">sigmoid</option></select></label>
       <label>Learning rate <select data-nn="lr"><option>0.03</option><option>0.1</option><option selected>0.3</option><option>1</option></select></label>
-      <button type="button" class="btn" data-nn="remove">− Layer</button><button type="button" class="btn" data-nn="add">+ Layer</button>
+      <XButton label={`− Layer`} data-nn="remove" /><XButton label={`+ Layer`} data-nn="add" />
       <div class="nn-layers"></div>
     </div>
     <div class="nn-grid">
       <div class="panel pad"><svg class="nn-net" viewBox="0 0 520 300" role="img" aria-label="Network graph: neurons coloured by activation, connections by weight sign and size"></svg>
         <p class="nn-phase muted" aria-live="polite"></p>
-        <div class="row"><button type="button" class="btn btn-primary" data-nn="train" aria-pressed="false">Train</button><button type="button" class="btn" data-nn="epoch">1 epoch</button><button type="button" class="btn" data-nn="fwd">Forward step</button><button type="button" class="btn" data-nn="bwd">Backprop step</button><button type="button" class="btn btn-ghost" data-nn="reset">Reset weights</button></div>
+        <div class="row"><XButton label={`Train`} variant="primary" data-nn="train" aria-pressed="false" /><XButton label={`1 epoch`} data-nn="epoch" /><XButton label={`Forward step`} data-nn="fwd" /><XButton label={`Backprop step`} data-nn="bwd" /><XButton label={`Reset weights`} variant="ghost" data-nn="reset" /></div>
         <div class="nn-edit" hidden><span class="ed-name label"></span><input type="range" min="-4" max="4" step="0.01" aria-label="Edit selected weight or bias" /><span class="ed-val mono"></span></div>
         <p class="hint label">Click a connection to edit its weight, or a neuron to edit its bias.</p>
       </div>
@@ -112,7 +112,7 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
 
   <!-- 02 ARCHITECTURES -->
   <section class="xs container" id="architectures" aria-labelledby="ar-h" data-arch-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('architectures')}</span>Architectures</p><h2 id="ar-h">Fourteen network families, side by side</h2></div>
+    <div class="sh"><XHead index={n('architectures')} eyebrow={`Architectures`} title={`Fourteen network families, side by side`} titleId="ar-h" /></div>
     <div class="ar-tabs" role="group" aria-label="Choose an architecture"></div>
     <div class="panel pad"><svg class="ar-svg" viewBox="0 0 880 250" role="img"></svg></div>
     <div class="ar-body"></div>
@@ -120,16 +120,16 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
 
   <!-- 03 TRANSFORMER -->
   <section class="xs container" id="transformer" aria-labelledby="tf-h" data-tf-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('transformer')}</span>Transformer</p><h2 id="tf-h">Inside a decoder-only transformer</h2><p class="badge-sim">The attention maths is real, run on a tiny 2-layer, 4-head model with untrained attention weights. Its next-word guesses come from word statistics it learns here from my case studies. It holds up to 16 tokens.</p></div>
+    <div class="sh"><XHead index={n('transformer')} eyebrow={`Transformer`} title={`Inside a decoder-only transformer`} titleId="tf-h" note={`The attention maths is real, run on a tiny 2-layer, 4-head model with untrained attention weights. Its next-word guesses come from word statistics it learns here from my case studies. It holds up to 16 tokens.`} /></div>
     <div class="ctrl">
       <label class="grow">Prompt <input class="tf-in" type="text" value="agents verify every request before the answer" /></label>
-      <button type="button" class="btn btn-primary" data-tf="run">Run prefill</button>
-      <button type="button" class="btn" data-tf="gen">Generate next token</button>
+      <XButton label={`Run prefill`} variant="primary" data-tf="run" />
+      <XButton label={`Generate next token`} data-tf="gen" />
     </div>
     <div class="tf-grid">
       <div class="panel pad tf-stepper">
         <div class="tf-step" aria-live="polite"></div>
-        <div class="row"><button type="button" class="btn" data-tf="prev">← Previous</button><button type="button" class="btn" data-tf="next">Next stage →</button></div>
+        <div class="row"><XButton label={`← Previous`} data-tf="prev" /><XButton label={`Next stage →`} data-tf="next" /></div>
         <ol class="tf-steps"></ol>
       </div>
       <div class="tf-main">
@@ -164,7 +164,7 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
 
   <!-- ATTENTION LAB -->
   <section class="xs container" id="attention" aria-labelledby="at-h" data-at-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('attention')}</span>Attention lab</p><h2 id="at-h">Attention, one number at a time</h2><p class="badge-sim">Real attention maths on small 4-number vectors. The weights are random, so the patterns don’t mean anything yet, but every number here is computed live. Head counts come from each model’s config.</p></div>
+    <div class="sh"><XHead index={n('attention')} eyebrow={`Attention lab`} title={`Attention, one number at a time`} titleId="at-h" note={`Real attention maths on small 4-number vectors. The weights are random, so the patterns don’t mean anything yet, but every number here is computed live. Head counts come from each model’s config.`} /></div>
     <div class="ctrl">
       <label>Type <select class="at-mode"><option value="self">Self-attention</option><option value="causal" selected>Causal (masked) self-attention</option><option value="cross">Cross-attention</option></select></label>
       <label class="grow">Decoder text (the queries) <input class="at-dec" type="text" value="the agent checks every request" /></label>
@@ -185,7 +185,7 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
       <div class="panel pad">
         <p class="label">FlashAttention: the same answer, one tile at a time</p>
         <div class="ctrl small"><label>Sequence <select class="fa-t"><option value="32">32 tokens</option><option value="64" selected>64 tokens</option></select></label><label>Tile <select class="fa-b"><option value="8">8 × 8</option><option value="16" selected>16 × 16</option></select></label><label class="chk"><input type="checkbox" class="fa-causal" checked /> Causal</label></div>
-        <div class="row"><button type="button" class="btn btn-primary" data-fa="run">Run all tiles</button><button type="button" class="btn" data-fa="step">One tile</button></div>
+        <div class="row"><XButton label={`Run all tiles`} variant="primary" data-fa="run" /><XButton label={`One tile`} data-fa="step" /></div>
         <div class="fa-wrap"><svg class="fa-grid" viewBox="0 0 220 220" role="img" aria-label="Tiles of the attention matrix: done, current, and skipped by the causal mask"></svg><div class="fa-out" aria-live="polite"></div></div>
       </div>
     </div>
@@ -193,7 +193,7 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
 
   <!-- 04 MODELS -->
   <section class="xs container" id="models" aria-labelledby="md-h">
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('models')}</span>Model configs</p><h2 id="md-h">Ten real models, straight from their configs</h2><p class="muted">Values copied verbatim from each model’s <code>config.json</code> on Hugging Face (fetched {cfg.fetched}). Parameters and KV-cache sizes are computed from those dimensions; “context” is the config’s <code>max_position_embeddings</code>.</p></div>
+    <div class="sh"><XHead index={n('models')} eyebrow={`Model configs`} title={`Ten real models, straight from their configs`} titleId="md-h"><p class="muted">Values copied verbatim from each model’s <code>config.json</code> on Hugging Face (fetched {cfg.fetched}). Parameters and KV-cache sizes are computed from those dimensions; “context” is the config’s <code>max_position_embeddings</code>.</p></XHead></div>
     <div class="tbl panel" tabindex="0" role="region" aria-label="Model configuration table — scrolls sideways">
       <table class="models">
         <thead><tr><th scope="col">Model</th><th scope="col">Family</th><th scope="col">Layers</th><th scope="col">Hidden</th><th scope="col">Heads (Q / KV)</th><th scope="col">Attention</th><th scope="col">FFN</th><th scope="col">Context</th><th scope="col">Vocab</th><th scope="col">Params ≈</th><th scope="col">KV / token</th></tr></thead>
@@ -221,12 +221,12 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
 
   <!-- INFERENCE -->
   <section class="xs container" id="inference" aria-labelledby="inf-h" data-inf-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('inference')}</span>Inference</p><h2 id="inf-h">From prompt to answer, one token at a time</h2><p class="badge-sim">A real decoding loop over a tiny word-level language model that learns word pairs from my case studies when the page loads. Decoding, beam search, the cache and batching all really run. GPU numbers are worked out from published configs.</p></div>
+    <div class="sh"><XHead index={n('inference')} eyebrow={`Inference`} title={`From prompt to answer, one token at a time`} titleId="inf-h" note={`A real decoding loop over a tiny word-level language model that learns word pairs from my case studies when the page loads. Decoding, beam search, the cache and batching all really run. GPU numbers are worked out from published configs.`} /></div>
     <div class="ctrl">
       <label class="grow">Prompt <input class="inf-in" type="text" value="the agent" /></label>
       <label>Decoding <select class="inf-strat"><option value="greedy">Greedy</option><option value="sample" selected>Sampling</option><option value="beam">Beam search</option></select></label>
       <label>Max new tokens <select class="inf-max"><option>6</option><option selected>10</option><option>16</option></select></label>
-      <button type="button" class="btn btn-primary" data-inf="run">Generate</button>
+      <XButton label={`Generate`} variant="primary" data-inf="run" />
     </div>
     <div class="ctrl small inf-sample"><label>Temperature <input class="inf-temp" type="range" min="0.2" max="2" step="0.1" value="0.8" /><span class="mono" data-k="itemp"></span></label><label>Top-k <input class="inf-topk" type="range" min="0" max="10" step="1" value="5" /><span class="mono" data-k="itopk"></span></label><label>Top-p <input class="inf-topp" type="range" min="0.1" max="1" step="0.05" value="0.9" /><span class="mono" data-k="itopp"></span></label></div>
     <div class="ctrl small inf-beamopt" hidden><label>Beam width <select class="inf-beam"><option>2</option><option selected>3</option><option>4</option></select></label></div>
@@ -237,7 +237,7 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
     </div>
     <div class="inf-grid">
       <div class="panel pad">
-        <div class="rt-head"><p class="label">Serving many requests: static vs continuous batching</p><button type="button" class="btn" data-inf="batch">Replay</button></div>
+        <div class="rt-head"><p class="label">Serving many requests: static vs continuous batching</p><XButton label={`Replay`} data-inf="batch" /></div>
         <div class="scroll-x" tabindex="0" role="region" aria-label="Batching schedule, scrolls sideways when wide"><svg class="inf-batch" role="img" aria-label="GPU slots over decode steps for static and continuous batching"></svg></div>
         <div class="inf-batch-out"></div>
       </div>
@@ -253,7 +253,7 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
 
   <!-- 05 TRAINING -->
   <section class="xs container" id="training" aria-labelledby="tr-h" data-tr-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('training')}</span>Training & fine-tuning</p><h2 id="tr-h">From a batch to a better model</h2></div>
+    <div class="sh"><XHead index={n('training')} eyebrow={`Training & fine-tuning`} title={`From a batch to a better model`} titleId="tr-h" /></div>
     <ol class="tl-loop">
       {['Dataset', 'Preprocess', 'Tokenize', 'Batch', 'Forward pass', 'Loss', 'Backprop', 'Optimizer step', 'LR schedule', 'Validate', 'Checkpoint', 'Evaluate'].map((s, i) => <li class="tl-stage"><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
     </ol>
@@ -276,7 +276,7 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
     </div>
     <div class="panel pad trun">
       <div class="rt-head"><p class="label">A real training run · a small 2-layer network, 140 training and 60 validation points, the same starting weights for each optimiser, learning rate following the schedule above</p></div>
-      <div class="ctrl small"><button type="button" class="btn btn-primary" data-tr="run">Train all three</button><label>Epochs <select data-tr="epochs"><option>60</option><option selected>120</option><option>240</option></select></label><label>Noise in the data <select data-tr="noise"><option value="0.1">Low</option><option value="0.25" selected>Medium</option><option value="0.4">High</option></select></label></div>
+      <div class="ctrl small"><XButton label={`Train all three`} variant="primary" data-tr="run" /><label>Epochs <select data-tr="epochs"><option>60</option><option selected>120</option><option>240</option></select></label><label>Noise in the data <select data-tr="noise"><option value="0.1">Low</option><option value="0.25" selected>Medium</option><option value="0.4">High</option></select></label></div>
       <svg class="trun-chart" viewBox="0 0 900 230" role="img" aria-label="Training and validation loss per epoch for SGD, momentum and Adam"></svg>
       <div class="trun-out"></div>
     </div>
@@ -288,7 +288,7 @@ const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padS
 
   <!-- EMBEDDINGS -->
   <section class="xs container" id="embeddings" aria-labelledby="em-h" data-em-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('embeddings')}</span>Embeddings</p><h2 id="em-h">Text turns into numbers, and close numbers mean similar text</h2><p class="badge-sim">Real vector maths. The quick mode uses hashed word vectors. Switch to all-MiniLM-L6-v2 to run a real sentence-embedding model in your browser (about 23 MB).</p></div>
+    <div class="sh"><XHead index={n('embeddings')} eyebrow={`Embeddings`} title={`Text turns into numbers, and close numbers mean similar text`} titleId="em-h" note={`Real vector maths. The quick mode uses hashed word vectors. Switch to all-MiniLM-L6-v2 to run a real sentence-embedding model in your browser (about 23 MB).`} /></div>
     <div class="em-grid">
       <label class="em-docs-wrap">Sentences, one per line <textarea class="em-docs" rows="9">Keep the cabin warm when the driver feels cold
 Close the windows when it starts to rain
@@ -303,7 +303,7 @@ Write the compliance report for the device fault</textarea></label>
         <label>Query <input class="em-q" type="text" value="the driver is cold" /></label>
         <label>Embeddings <select class="em-emb"><option value="hash">Hashed word vectors (instant)</option><option value="mini">all-MiniLM-L6-v2 (real model)</option></select></label>
         <div class="ctrl small"><label>Compare by <select class="em-metric"><option value="cos">Cosine similarity</option><option value="eu">Euclidean distance</option></select></label><label>Clusters <select class="em-k"><option>2</option><option selected>3</option><option>4</option></select></label></div>
-        <button type="button" class="btn btn-primary" data-em="run">Embed and compare</button>
+        <XButton label={`Embed and compare`} variant="primary" data-em="run" />
         <p class="label em-status">Hashed word vectors: two sentences only look alike when they share words. Switch to MiniLM to compare meaning.</p>
       </div>
     </div>
@@ -317,11 +317,11 @@ Write the compliance report for the device fault</textarea></label>
 
   <!-- 06 RAG -->
   <section class="xs container" id="rag" aria-labelledby="rag-h" data-rag-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('rag')}</span>RAG pipeline</p><h2 id="rag-h">Searching this site, live</h2><p class="badge-sim">A real retrieval pipeline over my case studies. It uses simple hashed word vectors and BM25 in place of a neural embedding model, and no LLM is connected.</p></div>
+    <div class="sh"><XHead index={n('rag')} eyebrow={`RAG pipeline`} title={`Searching this site, live`} titleId="rag-h" note={`A real retrieval pipeline over my case studies. It uses simple hashed word vectors and BM25 in place of a neural embedding model, and no LLM is connected.`} /></div>
     <div class="ctrl">
       <label class="grow">Question <input class="rag-q" type="text" value="zero false positives on one GPU" /></label>
-      <button type="button" class="btn btn-primary" data-rag="query">Run query</button>
-      <button type="button" class="btn" data-rag="ingest">Re-ingest</button>
+      <XButton label={`Run query`} variant="primary" data-rag="query" />
+      <XButton label={`Re-ingest`} data-rag="ingest" />
       <label class="chk"><input type="checkbox" class="rag-fail" /> Inject an embed failure (shows retry)</label>
     </div>
     <div class="panel scroll-x rag-stage"><svg class="rag-graph" viewBox="0 0 910 262" role="group" aria-label="RAG pipeline stages"></svg></div>
@@ -334,18 +334,18 @@ Write the compliance report for the device fault</textarea></label>
 
   <!-- DATA LAYER -->
   <section class="xs container" id="data" aria-labelledby="dl-h" data-dl-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('data')}</span>Data layer</p><h2 id="dl-h">Where the data lives, and how a query moves through it</h2><p class="badge-sim">Five small stores built in your browser from my case studies: a semantic cache, a SQL table, a vector index, a keyword index and a graph. They stand in for Redis, PostgreSQL, Qdrant, OpenSearch and Neo4j. Every lookup really runs and is timed.</p><p class="muted xlink">Each case study has its own version of this, built from that project’s real stores. For example, <a href={withBase('/#project-argus-agentic-cyber-defence')}>ARGUS</a> runs through Valkey, OpenSearch, Qdrant, Neo4j, Kafka and SeaweedFS.</p></div>
+    <div class="sh"><XHead index={n('data')} eyebrow={`Data layer`} title={`Where the data lives, and how a query moves through it`} titleId="dl-h" note={`Five small stores built in your browser from my case studies: a semantic cache, a SQL table, a vector index, a keyword index and a graph. They stand in for Redis, PostgreSQL, Qdrant, OpenSearch and Neo4j. Every lookup really runs and is timed.`}><p class="muted xlink">Each case study has its own version of this, built from that project’s real stores. For example, <a href={withBase('/#project-argus-agentic-cyber-defence')}>ARGUS</a> runs through Valkey, OpenSearch, Qdrant, Neo4j, Kafka and SeaweedFS.</p></XHead></div>
     <div class="ctrl">
       <label class="grow">Query <input class="dl-q" type="text" value="graph database for attack paths" /></label>
       <label>Search <select class="dl-mode"><option value="hybrid">Hybrid (both + RRF)</option><option value="keyword">Keyword only (BM25)</option><option value="vector">Vector only</option></select></label>
-      <button type="button" class="btn btn-primary" data-dl="run">Run query</button>
+      <XButton label={`Run query`} variant="primary" data-dl="run" />
     </div>
     <div class="ctrl small">
       <label>Category <select class="dl-cat"><option value="">Any</option></select></label>
       <label>Status <select class="dl-status"><option value="">Any</option></select></label>
       <label>Graph hops <select class="dl-hops"><option value="0">Off</option><option value="1">1 · linked entities</option><option value="2" selected>2 · related projects</option></select></label>
       <label class="chk"><input type="checkbox" class="dl-cache" checked /> Semantic cache</label>
-      <button type="button" class="btn btn-ghost" data-dl="clear">Clear cache</button>
+      <XButton label={`Clear cache`} variant="ghost" data-dl="clear" />
     </div>
     <div class="panel scroll-x dl-stage" tabindex="0" role="region" aria-label="Data flow diagram, scrolls sideways on small screens"><svg class="dl-arch" viewBox="0 0 1000 330" role="img" aria-label="Query router, semantic cache, SQL table, vector index, keyword index, fusion, graph and results, with the path the current query takes"></svg></div>
     <div class="dl-grid">
@@ -361,21 +361,19 @@ Write the compliance report for the device fault</textarea></label>
 
   <!-- 07 MEMORY -->
   <section class="xs container" id="memory" aria-labelledby="mem-h">
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('memory')}</span>Agent memory</p><h2 id="mem-h">A-MEM, step by step, running for real</h2>
-      <p class="muted">This follows the open-source code line by line (<a href="https://github.com/agiresearch/A-mem" rel="noopener" target="_blank">agiresearch/A-mem</a>, from the NeurIPS 2025 paper <a href="https://arxiv.org/abs/2502.12110" rel="noopener" target="_blank">A-MEM: Agentic Memory for LLM Agents</a>). Each memory becomes a note, like a card in a Zettelkasten. When a new note arrives, the system finds its five closest notes in ChromaDB and asks the LLM whether to link them and update the older ones. Searching returns the best matches plus anything linked to them.</p>
-      <p class="badge-sim">Real: the note store, the links, the evolution bookkeeping and the vector search. You can also switch on the real all-MiniLM-L6-v2 embedding model. The two LLM calls are replaced by simple rules that return the same JSON the real code expects.</p></div>
+    <div class="sh"><XHead index={n('memory')} eyebrow={`Agent memory`} title={`A-MEM, step by step, running for real`} titleId="mem-h" note={`Real: the note store, the links, the evolution bookkeeping and the vector search. You can also switch on the real all-MiniLM-L6-v2 embedding model. The two LLM calls are replaced by simple rules that return the same JSON the real code expects.`}><p class="muted">This follows the open-source code line by line (<a href="https://github.com/agiresearch/A-mem" rel="noopener" target="_blank">agiresearch/A-mem</a>, from the NeurIPS 2025 paper <a href="https://arxiv.org/abs/2502.12110" rel="noopener" target="_blank">A-MEM: Agentic Memory for LLM Agents</a>). Each memory becomes a note, like a card in a Zettelkasten. When a new note arrives, the system finds its five closest notes in ChromaDB and asks the LLM whether to link them and update the older ones. Searching returns the best matches plus anything linked to them.</p></XHead></div>
     <AMemLab />
   </section>
 
   <!-- MCP -->
   <section class="xs container" id="mcp" aria-labelledby="mcp-h" data-mcp-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('mcp')}</span>Model Context Protocol</p><h2 id="mcp-h">An agent calling tools over MCP, message by message</h2><p class="badge-sim">A real MCP server runs in a Web Worker on this page and answers JSON-RPC 2.0 requests with tools over my case studies. Every arrow is a message that was actually sent. The agent picks tools with simple rules, not an LLM.</p><p class="muted xlink">Every case study also has its own MCP server with tools for that project alone, such as <a href={withBase('/#project-medical-device-log-rca')}>the medical log analysis</a> or <a href={withBase('/#project-bioai-multi-agent-bioinformatics')}>BioAI</a>.</p></div>
+    <div class="sh"><XHead index={n('mcp')} eyebrow={`Model Context Protocol`} title={`An agent calling tools over MCP, message by message`} titleId="mcp-h" note={`A real MCP server runs in a Web Worker on this page and answers JSON-RPC 2.0 requests with tools over my case studies. Every arrow is a message that was actually sent. The agent picks tools with simple rules, not an LLM.`}><p class="muted xlink">Every case study also has its own MCP server with tools for that project alone, such as <a href={withBase('/#project-medical-device-log-rca')}>the medical log analysis</a> or <a href={withBase('/#project-bioai-multi-agent-bioinformatics')}>BioAI</a>.</p></XHead></div>
     <div class="ctrl">
       <label>Protocol <select class="mcp-mode"><option value="handshake">2025-11-25 · initialize handshake</option><option value="stateless">2026-07-28 · stateless, _meta on each request</option></select></label>
       <label class="grow">Task for the agent <input class="mcp-task" type="text" value="Which projects use Neo4j, and what did they achieve?" /></label>
-      <button type="button" class="btn btn-primary" data-mcp="task">Run task</button>
-      <button type="button" class="btn" data-mcp="connect">Connect only</button>
-      <button type="button" class="btn btn-ghost" data-mcp="reset">New session</button>
+      <XButton label={`Run task`} variant="primary" data-mcp="task" />
+      <XButton label={`Connect only`} data-mcp="connect" />
+      <XButton label={`New session`} variant="ghost" data-mcp="reset" />
     </div>
     <p class="label mcp-status" aria-live="polite"></p>
     <div class="mcp-grid">
@@ -386,7 +384,7 @@ Write the compliance report for the device fault</textarea></label>
           <p class="label">Call a tool yourself</p>
           <label class="mcp-l">Tool <select class="mcp-tool"></select></label>
           <label class="mcp-l">Arguments (JSON) <textarea class="mcp-args mono" rows="2"></textarea></label>
-          <button type="button" class="btn" data-mcp="call">Send tools/call</button>
+          <XButton label={`Send tools/call`} data-mcp="call" />
         </div>
       </div>
     </div>
@@ -399,10 +397,10 @@ Write the compliance report for the device fault</textarea></label>
 
   <!-- 08 KNOWLEDGE GRAPH -->
   <section class="xs container" id="graph" aria-labelledby="kg-h" data-kg-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('graph')}</span>Knowledge graph</p><h2 id="kg-h">How every project, agent, database and tool connects</h2><p class="badge-sim">Built from the case studies and design documents · {graph.nodes.length} entities · {graph.links.length} links</p></div>
+    <div class="sh"><XHead index={n('graph')} eyebrow={`Knowledge graph`} title={`How every project, agent, database and tool connects`} titleId="kg-h" note={`Built from the case studies and design documents · ${graph.nodes.length} entities · ${graph.links.length} links`} /></div>
     <div class="kg-bar">
       <div class="ctrl small" role="group" aria-label="Show entity types">{[['project', 'Projects', '--accent'], ['tech', 'Stack', '--viz-blue'], ['agent', 'Agents', '--viz-violet'], ['database', 'Databases', '--viz-cyan'], ['tool', 'Tools', '--viz-amber'], ['model', 'Models', '--viz-green']].map(([t, l, v]) => <button type="button" class="filter-chip" data-kgt={t} aria-pressed="true"><span class="sw" style={`background:var(${v})`}></span>{l}</button>)}</div>
-      <div class="ctrl small"><label class="grow"><span class="visually-hidden">Search entities</span><input class="kg-search" type="text" placeholder="Search, e.g. Neo4j, LangGraph, Verdict" /></label><button type="button" class="btn" data-kgc="in" aria-label="Zoom in">+</button><button type="button" class="btn" data-kgc="out" aria-label="Zoom out">−</button><button type="button" class="btn" data-kgc="fit">Fit</button></div>
+      <div class="ctrl small"><label class="grow"><span class="visually-hidden">Search entities</span><input class="kg-search" type="text" placeholder="Search, e.g. Neo4j, LangGraph, Verdict" /></label><XButton label="Zoom in" data-kgc="in" text=`+` /><XButton label="Zoom out" data-kgc="out" text=`−` /><XButton label={`Fit`} data-kgc="fit" /></div>
     </div>
     <div class="kg-grid">
       <div class="kg-stage panel"><canvas class="kg-canvas" role="img" aria-label="Knowledge graph of projects and their agents, databases, tools, models and stack. Drag to pan, Ctrl + scroll to zoom, click a node to inspect it."></canvas><canvas class="kg-mini" aria-label="Minimap — click to move the view"></canvas></div>
@@ -412,14 +410,14 @@ Write the compliance report for the device fault</textarea></label>
 
   <!-- 09 AGENTS -->
   <section class="xs container" id="agents" aria-labelledby="ag-h" data-ag-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('agents')}</span>Agent orchestration</p><h2 id="ag-h">Agents handing work to each other</h2><p class="badge-sim">These agents follow simple rules instead of an LLM, but they really run here, call real tools over this site’s data and time every step.</p></div>
+    <div class="sh"><XHead index={n('agents')} eyebrow={`Agent orchestration`} title={`Agents handing work to each other`} titleId="ag-h" note={`These agents follow simple rules instead of an LLM, but they really run here, call real tools over this site’s data and time every step.`} /></div>
     <div class="panel pad rtm" data-rt-root>
-      <div class="rt-head"><p class="label">Where a batch of real questions ended up</p><button type="button" class="btn" data-rt="run">Re-run batch</button></div>
+      <div class="rt-head"><p class="label">Where a batch of real questions ended up</p><XButton label={`Re-run batch`} data-rt="run" /></div>
       <div class="scroll-x" tabindex="0" role="region" aria-label="Routing map — scrolls sideways on small screens"><svg class="rt-svg" viewBox="0 0 960 320" role="img" aria-label="Sankey diagram of routing paths: intake, classify, retrieve, verify, deliver"></svg></div>
       <div class="rt-legend"></div>
       <div class="rt-samples"></div>
     </div>
-    <div class="ctrl"><label class="grow">Task <input class="ag-q" type="text" value="Which project cut diagnosis time, and by how much?" /></label><button type="button" class="btn btn-primary" data-ag="run">Run agents</button></div>
+    <div class="ctrl"><label class="grow">Task <input class="ag-q" type="text" value="Which project cut diagnosis time, and by how much?" /></label><XButton label={`Run agents`} variant="primary" data-ag="run" /></div>
     <div class="ag-grid">
       <div class="panel pad scroll-x" tabindex="0" role="region" aria-label="Agent graph — scrolls sideways on small screens"><svg class="ag-graph" viewBox="0 -10 1000 360" role="img" aria-label="Agent graph: planner, parallel retrievers, analyst, grounding critic with a retry path, writer, tool registry and session memory"></svg></div>
       <div class="ag-side"><pre class="panel pad ag-answer mono" aria-live="polite"></pre><ol class="ag-log" aria-label="Agent execution log" tabindex="0"></ol></div>
@@ -428,11 +426,11 @@ Write the compliance report for the device fault</textarea></label>
 
   <!-- 09 SYSTEM -->
   <section class="xs container" id="system" aria-labelledby="sm-h" data-sm-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">{n('system')}</span>System map</p><h2 id="sm-h">How neural nets, RAG, memory and agents fit together</h2><p class="badge-sim">A reference design drawn from my projects. The trace is a guided walkthrough, not live monitoring.</p></div>
+    <div class="sh"><XHead index={n('system')} eyebrow={`System map`} title={`How neural nets, RAG, memory and agents fit together`} titleId="sm-h" note={`A reference design drawn from my projects. The trace is a guided walkthrough, not live monitoring.`} /></div>
     <div class="ctrl">
-      <button type="button" class="btn btn-primary" data-sm="trace">Trace a request</button>
-      <button type="button" class="btn" data-sm="detail" aria-pressed="false">Detailed view</button>
-      <button type="button" class="btn" data-sm="in" aria-label="Zoom in">+</button><button type="button" class="btn" data-sm="out" aria-label="Zoom out">−</button><button type="button" class="btn btn-ghost" data-sm="reset">Reset view</button>
+      <XButton label={`Trace a request`} variant="primary" data-sm="trace" />
+      <XButton label={`Detailed view`} data-sm="detail" aria-pressed="false" />
+      <XButton label="Zoom in" data-sm="in" text=`+` /><XButton label="Zoom out" data-sm="out" text=`−` /><XButton label={`Reset view`} variant="ghost" data-sm="reset" />
     </div>
     <div class="ctrl small" role="group" aria-label="Show component types">{types.map((t) => <button type="button" class="filter-chip" data-sm-type={t} aria-pressed="true">{t}</button>)}</div>
     <div class="sm-grid">

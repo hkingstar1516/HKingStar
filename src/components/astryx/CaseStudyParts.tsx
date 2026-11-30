@@ -8,7 +8,10 @@ import { Grid } from '@astryxdesign/core/Grid';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Button } from '@astryxdesign/core/Button';
+import { Icon } from '@astryxdesign/core/Icon';
+import { Cpu, Database, Layers } from 'lucide-react';
 import { AstryxScope } from './AstryxScope';
+import { MetricGrid, type MetricItem } from './parts';
 import { statusToken, type StatusKey } from './status';
 
 const n2 = (i: number) => String(i + 1).padStart(2, '0');
@@ -101,28 +104,10 @@ export function CsHeader(props: {
   );
 }
 
-export function CsMetrics({ metrics }: { metrics: { value: string; label: string; note?: string }[] }) {
+export function CsMetrics({ metrics }: { metrics: MetricItem[] }) {
   return (
     <AstryxScope>
-      <Grid columns={{ minWidth: 200, max: 4 }} gap={3}>
-        {metrics.map((m) => (
-          <Card key={m.label} padding={5}>
-            <VStack gap={2}>
-              <Text type="display-3" color="accent" hasTabularNumbers>
-                {m.value}
-              </Text>
-              <Text type="body" weight="medium">
-                {m.label}
-              </Text>
-              {m.note && (
-                <Text type="supporting" color="secondary">
-                  {m.note}
-                </Text>
-              )}
-            </VStack>
-          </Card>
-        ))}
-      </Grid>
+      <MetricGrid metrics={metrics} />
     </AstryxScope>
   );
 }
@@ -244,6 +229,53 @@ export function CsBoundary({ boundary, next, isDesign }: { boundary?: string; ne
           </Card>
         )}
       </Grid>
+    </AstryxScope>
+  );
+}
+
+/** A short labelled note under a flow diagram, e.g. what happens if a step fails. */
+export function CsCallout({ label, text }: { label: string; text: string }) {
+  return (
+    <AstryxScope>
+      <Card padding={5} variant="muted">
+        <Labelled label={label} isAccent>
+          {text}
+        </Labelled>
+      </Card>
+    </AstryxScope>
+  );
+}
+
+/** Data stores, tool families or models of one project, as a grid of small cards. */
+export function InfoGrid({ caption, items, kind }: { caption: string; items: { name: string; tech: string; note: string }[]; kind: 'data' | 'tools' | 'models' }) {
+  const glyph = kind === 'data' ? Database : kind === 'tools' ? Layers : Cpu;
+  return (
+    <AstryxScope>
+      <VStack gap={3}>
+        <Grid columns={{ minWidth: 250, max: 4 }} gap={3}>
+          {items.map((it) => (
+            <Card key={it.name} padding={4}>
+              <HStack gap={3} vAlign="start">
+                <Icon icon={glyph} color="accent" size="lg" />
+                <VStack gap={1}>
+                  <Text type="body" weight="semibold">
+                    {it.name}
+                  </Text>
+                  <Text type="code" size="sm" color="secondary">
+                    {it.tech}
+                  </Text>
+                  <Text type="supporting" color="secondary" textWrap="pretty">
+                    {it.note}
+                  </Text>
+                </VStack>
+              </HStack>
+            </Card>
+          ))}
+        </Grid>
+        <Text type="supporting" color="secondary">
+          {caption}
+        </Text>
+      </VStack>
     </AstryxScope>
   );
 }

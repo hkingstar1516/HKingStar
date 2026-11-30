@@ -6,8 +6,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProjectLibrary, { type LibraryProject } from '../components/astryx/ProjectLibrary';
 import CaseStudy from '../components/CaseStudy.astro';
-import Metric from '../components/Metric.astro';
-import Icon from '../components/Icon.astro';
+import { HeroIntro, Head, ProofTiles, ExperienceSection, SkillsSection, ResearchSection, ContactSection, DialogBar, NextCaseStudy } from '../components/astryx/HomeSections';
 import ResultsCharts from '../components/ResultsCharts.astro';
 import NeuralField from '../components/NeuralField.astro';
 import ProjectGraph from '../components/ProjectGraph.astro';
@@ -58,20 +57,14 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
     <NeuralField />
     <div class="container hero-grid">
       <div class="intro">
-        <p class="eyebrow" data-intro><span class="live" aria-hidden="true"></span>{site.title} · Capgemini · Bengaluru</p>
-        <h1 id="hero-h" data-intro>I design and build agentic AI systems.</h1>
-        <p class="lead" data-intro>
-          I build AI agents that work together, remember what matters and get tested before they ship. Most of it runs on
-          the client’s own hardware, for teams in automotive, healthcare and telecom.
-        </p>
-        <div class="ctas" data-intro>
-          <a href="#projects" class="btn btn-primary">View work</a>
-          <a href={resumePdf} class="btn" download>Résumé (PDF)</a>
-          <a href={withBase('/explorer/')} class="btn btn-ghost">AI Explorer <Icon name="arrow-right" size={16} /></a>
-        </div>
-        <p class="facts label" data-intro>
-          <span>{projects.length} systems</span><span>{measured} measured or published</span><span>RASSE 2025 paper</span>
-        </p>
+        <HeroIntro
+          eyebrow={`${site.title} · Capgemini · Bengaluru`}
+          title="I design and build agentic AI systems."
+          lead="I build AI agents that work together, remember what matters and get tested before they ship. Most of it runs on the client’s own hardware, for teams in automotive, healthcare and telecom."
+          resumeHref={resumePdf}
+          explorerHref={withBase('/explorer/')}
+          facts={[`${projects.length} systems`, `${measured} measured or published`, 'RASSE 2025 paper']}
+        />
       </div>
       <figure class="sysview panel" data-intro>
         <figcaption class="sv-head">
@@ -86,17 +79,21 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
   <section class="map" aria-labelledby="map-h">
     <div class="container">
       <div class="map-head">
-        <p class="eyebrow"><span class="live" aria-hidden="true"></span>Live map</p>
-        <h2 id="map-h">All {projects.length} projects on one map</h2>
-        <p class="muted">Each project is linked to its agents, databases, tools and models. When two projects use the same technology, they share a node. The map walks through one project at a time. Click anything to look closer, and open the case study from the side panel.</p>
+        <Head
+          isLive
+          eyebrow="Live map"
+          title={`All ${projects.length} projects on one map`}
+          titleId="map-h"
+          lead="Each project is linked to its agents, databases, tools and models. When two projects use the same technology, they share a node. The map walks through one project at a time. Click anything to look closer, and open the case study from the side panel."
+        />
       </div>
       <ProjectGraph graph={mapGraph} tour height={560} />
     </div>
   </section>
 
   <section class="proof" aria-label="Highlights">
-    <div class="container proof-grid">
-      {proofTiles.map((t) => <Metric value={t.value} label={t.label} note={t.note} size="l" />)}
+    <div class="container">
+      <ProofTiles tiles={proofTiles} />
     </div>
   </section>
 
@@ -104,9 +101,13 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
   <section class="section" id="projects" aria-labelledby="proj-h">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow"><span class="idx">01</span>Selected work</p>
-        <h2 id="proj-h">What I’ve built, and how well it works</h2>
-        <p>Each card shows how the system is actually wired. Open one to see how a request moves through it, where the data lives and which agents do the work.</p>
+        <Head
+          index="01"
+          eyebrow="Selected work"
+          title="What I’ve built, and how well it works"
+          titleId="proj-h"
+          lead="Each card shows how the system is actually wired. Open one to see how a request moves through it, where the data lives and which agents do the work."
+        />
       </div>
       <ProjectLibrary client:visible={{ rootMargin: "600px" }} projects={libProjects} filters={filters} />
     </div>
@@ -116,8 +117,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
   <section class="section" id="results" aria-labelledby="results-h">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow"><span class="idx">02</span>Results</p>
-        <h2 id="results-h">Before and after, measured on real hardware</h2>
+        <Head index="02" eyebrow="Results" title="Before and after, measured on real hardware" titleId="results-h" />
       </div>
       <ResultsCharts />
     </div>
@@ -126,136 +126,28 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
   <!-- ============ EXPERIENCE ============ -->
   <section class="section" id="experience" aria-labelledby="exp-h">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow"><span class="idx">03</span>Experience</p>
-        <h2 id="exp-h">{job.company}, since {job.start}</h2>
-      </div>
-      <div class="exp">
-        <div class="role">
-          <h3>{job.role}</h3>
-          <p class="label">{job.location} · {job.start} – {job.end}</p>
-          <p class="muted">{job.summary}</p>
-        </div>
-        <ol class="hl">
-          {
-            job.highlights.map((h) => (
-              <li>
-                <span class="hl-name">{h.name}</span>
-                <span class="hl-text">{h.text}</span>
-                <button type="button" class="link-btn" data-open-cs={h.slug} aria-haspopup="dialog">
-                  Case study<span class="visually-hidden">: {h.name}</span> <Icon name="arrow-right" size={14} />
-                </button>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
-      <ul class="awards">
-        {
-          awards.map((a) => (
-            <li class="tile">
-              <h3>{a.title}</h3>
-              <p>{a.detail}</p>
-            </li>
-          ))
-        }
-      </ul>
-      <dl class="edu">
-        <div>
-          <dt class="label">Education</dt>
-          <dd>{education.degree}, {education.school}, {education.period} · {education.grade}</dd>
-        </div>
-        <div>
-          <dt class="label">Certifications</dt>
-          <dd>{certifications.join(' · ')}</dd>
-        </div>
-      </dl>
+      <ExperienceSection job={job} awards={awards} education={education} certifications={certifications} />
     </div>
   </section>
 
   <!-- ============ CAPABILITIES ============ -->
   <section class="section" id="skills" aria-labelledby="skills-h">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow"><span class="idx">04</span>Capabilities & stack</p>
-        <h2 id="skills-h">What I build, and what I build it with</h2>
-      </div>
-      <ul class="caps">
-        {
-          capabilities.map((c) => (
-            <li class="tile">
-              <span class="ic" aria-hidden="true"><Icon name={c.icon} size={22} /></span>
-              <h3>{c.title}</h3>
-              <p>{c.body}</p>
-            </li>
-          ))
-        }
-      </ul>
-      <dl class="matrix">
-        {
-          skillRows.map((g) => (
-            <div class="mrow">
-              <dt class="label">{g.group}</dt>
-              <dd>
-                <ul class="chips">
-                  {g.items.map((s) => (
-                    <li class="chip">{s}</li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
+      <SkillsSection capabilities={capabilities} skills={skillRows} />
     </div>
   </section>
 
   <!-- ============ RESEARCH ============ -->
   <section class="section" id="research" aria-labelledby="res-h">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow"><span class="idx">05</span>Research</p>
-        <h2 id="res-h">Papers and R&D</h2>
-      </div>
-      <ul class="rlist">
-        {
-          research.map((r) => (
-            <li class="ritem">
-              <span class={`kind label${r.data.kind === 'Paper' ? ' paper' : ''}`}>{r.data.kind}</span>
-              <div class="rbody">
-                <h3>{r.data.title}</h3>
-                <p class="muted">{r.data.venue}{r.data.year ? ` · ${r.data.year}` : ''}</p>
-                <p class="rsum">{r.data.summary}</p>
-              </div>
-              {r.data.related && (
-                <button type="button" class="link-btn" data-open-cs={r.data.related} aria-haspopup="dialog">
-                  Related case study <Icon name="arrow-right" size={14} />
-                </button>
-              )}
-            </li>
-          ))
-        }
-      </ul>
+      <ResearchSection items={research.map((r) => r.data)} />
     </div>
   </section>
 
   <!-- ============ CONTACT ============ -->
   <section class="contact" id="contact" aria-labelledby="contact-h">
-    <div class="container contact-grid">
-      <div class="cl">
-        <p class="eyebrow"><span class="idx">06</span>Contact</p>
-        <h2 id="contact-h">Working on something with AI agents? I’d like to hear about it.</h2>
-        <a href={`mailto:${site.email}`} class="email">{site.email}</a>
-        <div class="ctas">
-          <button type="button" class="btn" id="copy-email" data-email={site.email}><Icon name="copy" size={16} /> Copy address</button>
-          <p class="copy-status label" role="status" aria-live="polite"></p>
-        </div>
-      </div>
-      <ul class="links">
-        <li><a href={site.linkedin} rel="me noopener" target="_blank">LinkedIn <span aria-hidden="true">↗</span></a></li>
-        <li><a href={site.github} rel="me noopener" target="_blank">GitHub <span aria-hidden="true">↗</span></a></li>
-        <li><a href={resumePdf} download>Résumé (PDF) <span aria-hidden="true">↓</span></a></li>
-      </ul>
+    <div class="container">
+      <ContactSection email={site.email} linkedin={site.linkedin} github={site.github} resumeHref={resumePdf} />
     </div>
   </section>
 
@@ -264,24 +156,15 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
     projects.map((p, i) => (
       <dialog class="cs-dialog" id={`cs-${p.id}`} aria-labelledby={`cs-${p.id}-title`}>
         <div class="cs-bar">
-          <button type="button" class="bar-btn" data-close>
-            <Icon name="arrow-right" size={16} class="back" /> All work
-          </button>
-          <span class="label">
-            Case study {String(i + 1).padStart(2, '0')} / {projects.length}
-          </span>
-          <button type="button" class="icon-close" data-close aria-label="Close case study">
-            <Icon name="x" size={18} />
-          </button>
+          <DialogBar position={i + 1} total={projects.length} />
         </div>
         <div class="cs-body" tabindex="0" role="region" autofocus data-lenis-prevent aria-label={`${p.data.title} — case study`}>
           <div class="cs-inner">
             <CaseStudy project={p} graph={subgraph(fullGraph, p.id)} />
             {projects[i + 1] && (
-              <button type="button" class="next" data-open-cs={projects[i + 1].id}>
-                <span class="label">Next case study</span>
-                <span class="nx">{projects[i + 1].data.codename ?? projects[i + 1].data.title} →</span>
-              </button>
+              <div class="next">
+                <NextCaseStudy id={projects[i + 1].id} name={projects[i + 1].data.codename ?? projects[i + 1].data.title} />
+              </div>
             )}
           </div>
         </div>
@@ -356,7 +239,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
 
   /* ---- Copy email ---- */
   const copyBtn = document.getElementById('copy-email');
-  const copyStatus = document.querySelector<HTMLElement>('.copy-status');
+  const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
   copyBtn?.addEventListener('click', async () => {
     const email = copyBtn.dataset.email ?? '';
     try {
@@ -369,6 +252,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
 </script>
 
 <style>
+  /* Page frame only: every section's content is an Astryx part (src/components/astryx/). */
   /* ---------- Hero ---------- */
   .hero {
     position: relative;
@@ -378,8 +262,6 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
   .hero-grid {
     position: relative;
     z-index: 1;
-  }
-  .hero-grid {
     display: grid;
     gap: 48px;
     align-items: center;
@@ -390,42 +272,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
       gap: 64px;
     }
   }
-  .intro {
-    display: grid;
-    gap: 28px;
-    justify-items: start;
-  }
-  .live {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--ok);
-  }
-  .eyebrow {
-    color: var(--text-2);
-  }
-  h1 {
-    font-size: clamp(40px, 6.4vw, 80px);
-    line-height: 1.04;
-    letter-spacing: -0.04em;
-  }
-  .lead {
-    font-size: clamp(16px, 1.6vw, 18px);
-    line-height: 1.65;
-    color: var(--text-2);
-    max-width: 56ch;
-  }
-  .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-  }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 24px;
-  }
+  /* The system diagram beside the intro (src/lib/art.mjs) */
   .sysview {
     overflow: hidden;
   }
@@ -448,252 +295,21 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
     margin-inline: auto;
   }
 
-  /* ---------- Live map ---------- */
-  .map {
-    padding-bottom: 96px;
-  }
-  .map-head {
-    display: grid;
-    gap: 10px;
-    margin-bottom: 20px;
-    padding-top: 24px;
-    border-top: 1px solid var(--border);
-  }
-  .map-head h2 {
-    font-size: clamp(26px, 3.6vw, 40px);
-    letter-spacing: -0.025em;
-  }
-  .map-head p {
-    max-width: 72ch;
-  }
-
-  /* ---------- Proof ---------- */
+  /* ---------- Live map, proof ---------- */
+  .map,
   .proof {
     padding-bottom: 96px;
   }
-  .proof-grid {
-    display: grid;
-    gap: 24px 32px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  }
-
-  /* ---------- Experience ---------- */
-  .exp {
-    display: grid;
-    gap: 32px;
-  }
-  @media (min-width: 960px) {
-    .exp {
-      grid-template-columns: 360px 1fr;
-      gap: 64px;
-    }
-  }
-  .role {
-    display: grid;
-    gap: 12px;
-    align-content: start;
-  }
-  .role h3 {
-    font-size: 24px;
-    letter-spacing: -0.02em;
-  }
-  .hl {
-    list-style: none;
-  }
-  .hl li {
-    display: grid;
-    gap: 6px 24px;
-    padding-block: 18px;
+  .map-head {
+    margin-bottom: 20px;
+    padding-top: 24px;
     border-top: 1px solid var(--border);
-  }
-  @media (min-width: 760px) {
-    .hl li {
-      grid-template-columns: 200px 1fr auto;
-      align-items: baseline;
-    }
-  }
-  .hl-name {
-    font-weight: 500;
-  }
-  .hl-text {
-    font-size: 14.5px;
-    color: var(--text-2);
-  }
-  .link-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    justify-self: start;
-    padding: 4px 0;
-    border: 0;
-    background: none;
-    color: var(--text-3);
-    font-size: 14px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .link-btn:hover {
-    color: var(--text);
-  }
-  .awards,
-  .caps {
-    list-style: none;
-    display: grid;
-    gap: 16px;
-    margin-top: 40px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  }
-  .caps {
-    margin-top: 0;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  }
-  .tile {
-    display: grid;
-    align-content: start;
-    gap: 8px;
-    padding: 20px 24px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-  .tile h3 {
-    font-size: 17px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-  .tile p {
-    font-size: 14.5px;
-    color: var(--text-2);
-  }
-  .ic {
-    color: var(--accent);
-    margin-bottom: 4px;
-  }
-  .edu {
-    display: grid;
-    gap: 16px 48px;
-    margin-top: 32px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  }
-  .edu div {
-    display: grid;
-    gap: 6px;
-  }
-  .edu dd {
-    margin: 0;
-    font-size: 14.5px;
-    color: var(--text-2);
-  }
-
-  /* ---------- Skills matrix ---------- */
-  .matrix {
-    margin-top: 40px;
-  }
-  .mrow {
-    display: grid;
-    gap: 10px 24px;
-    padding-block: 14px;
-    border-top: 1px solid var(--border);
-  }
-  @media (min-width: 760px) {
-    .mrow {
-      grid-template-columns: 200px 1fr;
-      align-items: center;
-    }
-  }
-  .mrow dd {
-    margin: 0;
-  }
-
-  /* ---------- Research ---------- */
-  .rlist {
-    list-style: none;
-  }
-  .ritem {
-    display: grid;
-    gap: 12px 24px;
-    padding-block: 20px;
-    border-top: 1px solid var(--border);
-  }
-  @media (min-width: 760px) {
-    .ritem {
-      grid-template-columns: 72px 1fr auto;
-      align-items: start;
-    }
-  }
-  .kind {
-    justify-self: start;
-    padding: 3px 8px;
-    border: 1px solid var(--border-strong);
-    border-radius: 4px;
-  }
-  .kind.paper {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .rbody {
-    display: grid;
-    gap: 4px;
-  }
-  .rbody h3 {
-    font-size: 17px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    max-width: 70ch;
-  }
-  .rsum {
-    font-size: 14.5px;
-    color: var(--text-2);
-    max-width: 75ch;
   }
 
   /* ---------- Contact ---------- */
   .contact {
     border-top: 1px solid var(--border);
     padding-block: 64px 96px;
-  }
-  .contact-grid {
-    display: grid;
-    gap: 40px;
-    align-items: end;
-  }
-  @media (min-width: 960px) {
-    .contact-grid {
-      grid-template-columns: 1fr 360px;
-      gap: 64px;
-    }
-  }
-  .cl {
-    display: grid;
-    gap: 20px;
-    justify-items: start;
-  }
-  .cl h2 {
-    font-size: clamp(32px, 5vw, 56px);
-    letter-spacing: -0.035em;
-    max-width: 18ch;
-  }
-  .email {
-    font-size: clamp(18px, 2.4vw, 24px);
-    font-weight: 500;
-    text-decoration: none;
-    border-bottom: 1px solid var(--border-strong);
-  }
-  .email:hover {
-    border-color: var(--text);
-  }
-  .links {
-    list-style: none;
-  }
-  .links a {
-    display: flex;
-    justify-content: space-between;
-    padding-block: 16px;
-    border-top: 1px solid var(--border);
-    text-decoration: none;
-  }
-  .links a span {
-    color: var(--text-3);
   }
 
   /* ---------- Case-study dialog ---------- */
@@ -727,44 +343,8 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
     }
   }
   .cs-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px max(var(--gutter), calc((100vw - var(--container)) / 2));
+    padding: 8px max(var(--gutter), calc((100vw - var(--container)) / 2));
     border-bottom: 1px solid var(--border);
-  }
-  .bar-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 36px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--text-2);
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .bar-btn:hover {
-    color: var(--text);
-  }
-  .bar-btn :global(.back) {
-    transform: rotate(180deg);
-  }
-  .icon-close {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-2);
-    cursor: pointer;
-  }
-  .icon-close:hover {
-    color: var(--text);
   }
   .cs-body {
     flex: 1;
@@ -779,22 +359,7 @@ const skillRows = skills.filter((g) => g.group !== 'Core strengths');
     gap: 64px;
   }
   .next {
-    display: grid;
-    gap: 6px;
-    justify-items: start;
-    padding: 24px 0 0;
-    border: 0;
+    padding-top: 24px;
     border-top: 1px solid var(--border);
-    background: none;
-    text-align: left;
-    cursor: pointer;
-  }
-  .nx {
-    font-size: clamp(22px, 3vw, 32px);
-    font-weight: 600;
-    letter-spacing: -0.025em;
-  }
-  .next:hover .nx {
-    color: var(--accent);
   }
 </style>
