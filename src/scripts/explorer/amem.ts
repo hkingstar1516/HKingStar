@@ -269,10 +269,24 @@ export function initAMem(root: HTMLElement) {
     insp.textContent = view[tab] || '—';
   }
   tabs.forEach((b) => b.addEventListener('click', () => { tab = b.dataset.amTab!; drawInspector(); }));
-  root.querySelector('[data-am="add"]')!.addEventListener('click', async () => { const v = inEl.value.trim(); if (!v) return; inEl.value = ''; tab = 'llm'; await add_note(v); drawInspector(); });
+  root.querySelector('[data-am="add"]')!.addEventListener('click', async () => { const v = inEl.value.trim(); if (!v) return; inEl.value = ''; tab = 'llm'; await addNote(v); drawInspector(); });
   inEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); root.querySelector<HTMLButtonElement>('[data-am="add"]')!.click(); } });
-  root.querySelector('[data-am="search"]')!.addEventListener('click', () => void search_agentic(qEl.value.trim() || 'driver feels cold'));
-  qEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void search_agentic(qEl.value.trim() || 'driver feels cold'); } });
+  root.querySelector('[data-am="search"]')!.addEventListener('click', () => void searchAgentic(qEl.value.trim() || 'driver feels cold'));
+  qEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void searchAgentic(qEl.value.trim() || 'driver feels cold'); } });
+  // One operation at a time: each add_note / search_agentic redraws the trace
+  // from scratch, so a click during the automatic seeding must wait its turn
+  // instead of having its trace wiped by the seed's own search.
+  let chain: Promise<unknown> = Promise.resolve();
+  const serial =
+    <A extends unknown[], R>(fn: (...a: A) => Promise<R>) =>
+    (...a: A): Promise<R> => {
+      const p = chain.then(() => fn(...a));
+      chain = p.catch(() => undefined);
+      return p;
+    };
+  const addNote = serial(add_note);
+  const searchAgentic = serial(search_agentic);
+
   embEl.addEventListener('change', () => { if (embEl.value === 'mini') void loadMini(); else { useMini = false; embStatus.textContent = 'Quick hashed vectors with a few concept words (384-dim). Pick all-MiniLM-L6-v2 for real meaning-based search.'; } });
   onTheme(draw);
   draw();
@@ -285,14 +299,16 @@ export function initAMem(root: HTMLElement) {
     'Turn the blower down, the fan noise is too loud at night',
   ];
   let seeded = false;
-  new IntersectionObserver((es, io) => es.forEach(async (x) => { if (!x.isIntersecting) return; io.disconnect(); for (const s of seed) await add_note(s); await search_agentic('driver feels cold and it is raining'); seeded = true; }), { threshold: 0.2 }).observe(root);
+  // The whole seeding is one queued operation, so a click during it runs after it.
+  const seedAll = serial(async () => { for (const s of seed) await add_note(s); await search_agentic('driver feels cold and it is raining'); seeded = true; });
+  new IntersectionObserver((es, io) => es.forEach(async (x) => { if (!x.isIntersecting) return; io.disconnect(); await seedAll(); }), { threshold: 0.2 }).observe(root);
   const more = ['It is sunny and too warm, start the fan and open the window slightly', 'Pollen count is high this afternoon, keep air on recirculation', 'I like a cooler cabin on the evening drive home', 'The windscreen is fogging up again in the rain', 'Set the blower to low when the baby is sleeping'];
   const asks = ['what should happen when it rains', 'driver health and outside air', 'evening temperature preference'];
   let mi = 0;
   autoplay(root, 8000, async () => {
     if (!seeded) return;
-    if (mi < more.length) { tab = 'llm'; await add_note(more[mi]); drawInspector(); }
-    else await search_agentic(asks[mi % asks.length]);
+    if (mi < more.length) { tab = 'llm'; await addNote(more[mi]); drawInspector(); }
+    else await searchAgentic(asks[mi % asks.length]);
     mi++;
   });
 }
