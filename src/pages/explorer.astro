@@ -515,12 +515,12 @@ Write the compliance report for the device fault</textarea></label>
   .badge-sim { justify-self: start; padding: 4px 10px; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); font: 400 12px/1.5 var(--font-mono); color: var(--text-2); }
   .pad { padding: 16px; }
   .ctrl { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
-  .ctrl label { display: grid; gap: 4px; font-size: 12.5px; color: var(--text-2); }
-  .ctrl.small label { grid-auto-flow: column; align-items: center; gap: 8px; }
+  .ctrl label { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; gap: 4px; font-size: 12.5px; color: var(--text-2); }
+  .ctrl.small label { grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: column; align-items: center; gap: 8px; }
   .ctrl .grow { flex: 1 1 260px; }
   .ctrl .chk input { width: 24px; height: 24px; margin: 0; }
   .ctrl .chk { display: inline-flex; grid-auto-flow: column; align-items: center; gap: 6px; }
-  input[type='text'], select { min-height: 38px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+  input[type='text'], select { min-height: 38px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; max-width: 100%; }
   input[type='range'] { accent-color: var(--accent); min-height: 24px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   svg { width: 100%; height: auto; display: block; }
@@ -575,8 +575,9 @@ Write the compliance report for the device fault</textarea></label>
   .tf-gen { font-size: 13px; color: var(--text-2); }
   :global(.tf-gen mark) { background: var(--accent-subtle); color: var(--text); padding: 0 3px; border-radius: 3px; }
   .tf-cell { font-size: 13px; margin-top: 6px; }
-  :global(.kvt) { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  :global(.kvt) { position: relative; width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
   :global(.kvt th), :global(.kvt td) { text-align: left; padding: 6px 8px; border-top: 1px solid var(--border); }
+  @media (max-width: 359px) { :global(.kvt th), :global(.kvt td) { padding: 6px 4px; } :global(.kvt) { font-size: 12.5px; } }
   .variants { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
   .var { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
   .var h3 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
@@ -709,7 +710,7 @@ Write the compliance report for the device fault</textarea></label>
   .at-calc :global(.at-f) { font-size: 12.5px; color: var(--text-2); margin-top: 6px; word-break: break-word; }
   .at-calc :global(.at-note), :global(.at-kv .at-note) { font-size: 13.5px; margin-top: 8px; }
   :global(.at-bar) { display: block; height: 6px; width: calc(var(--w) * 80px); min-width: 1px; border-radius: 3px; background: var(--accent); }
-  :global(.at-kvrow) { display: grid; grid-template-columns: 170px 1fr 84px; align-items: center; gap: 10px; margin-top: 6px; font-size: 13.5px; color: var(--text-2); }
+  :global(.at-kvrow) { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 6px; font-size: 13.5px; color: var(--text-2); }
   :global(.at-kvrow.on) { color: var(--text); font-weight: 500; }
   :global(.at-kvbar) { height: 8px; border-radius: 4px; background: var(--raised); overflow: hidden; }
   :global(.at-kvbar i) { display: block; height: 100%; width: calc(var(--w) * 100%); background: var(--viz-cyan); }
