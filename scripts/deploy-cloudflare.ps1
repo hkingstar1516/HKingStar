@@ -1,4 +1,4 @@
-# Publishes the portfolio to Cloudflare Pages at https://keyur-hirpara.pages.dev,
+# Publishes the portfolio to Cloudflare Pages at https://keyur-hirpara-portfolio.pages.dev,
 # the same way as the wedding sites: Wrangler uploads a folder, Cloudflare hosts it
 # for free on a .pages.dev address. It stays online when this computer is off.
 #
@@ -10,7 +10,7 @@
 # Publish a folder that is already built (for example an unzipped site):
 #   powershell -ExecutionPolicy Bypass -File scripts\deploy-cloudflare.ps1 -Folder "C:\path\to\site"
 param(
-  [string]$Project = 'keyur-hirpara',
+  [string]$Project = 'keyur-hirpara-portfolio',
   [string]$Folder = ''
 )
 $ErrorActionPreference = 'Stop'
