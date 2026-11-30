@@ -49,6 +49,17 @@ The résumé is Keyur's own PDF at `public/resume.pdf`; replace that file to upd
 
 Optional: add a repository secret `CONTENT_DENYLIST` (Settings → Secrets and variables → Actions) so deploys fail if a listed term appears on the site.
 
+### Cloudflare Pages (main address)
+
+The public address is https://keyur-hirpara.pages.dev, hosted free on Cloudflare Pages, the same way as the wedding sites. Publish from a Windows computer where Wrangler is logged in (`npx wrangler@4 login --scopes account:read user:read pages:write`, once):
+
+```powershell
+git pull
+powershell -ExecutionPolicy Bypass -File scripts\deploy-cloudflare.ps1
+```
+
+The script builds the site for the root of that address (`SITE_URL=https://keyur-hirpara.pages.dev`, `BASE_PATH=/`), creates the Cloudflare project the first time, and uploads `dist/` as the live version. Rollbacks and custom domains are under Workers & Pages → `keyur-hirpara` on dash.cloudflare.com.
+
 ### Custom domain (later)
 
 1. Add the domain under Settings → Pages.
