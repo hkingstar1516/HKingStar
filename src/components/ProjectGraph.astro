@@ -32,6 +32,7 @@ import { XButton } from './astryx/ExplorerParts';
 <style>
   .pg {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .pg-bar {
@@ -63,10 +64,15 @@ import { XButton } from './astryx/ExplorerParts';
   .pg-ctrl {
     display: flex;
     gap: 8px;
+    min-width: 0;
+  }
+  .pg-ctrl label {
+    min-width: 0;
   }
   .pg-ctrl input {
     min-height: 36px;
     width: 180px;
+    max-width: 100%;
     padding: 0 10px;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
@@ -109,6 +115,11 @@ import { XButton } from './astryx/ExplorerParts';
     height: 90px;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
+  }
+  @media (max-width: 600px) {
+    .pg-stage canvas.kg-mini {
+      display: none;
+    }
   }
   .pg-panel {
     padding: 14px;
