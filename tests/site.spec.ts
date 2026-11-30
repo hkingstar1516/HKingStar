@@ -165,7 +165,7 @@ test('explorer demos execute for real', async ({ page }) => {
   // RAG: the query runs through every stage and returns cited results.
   await page.locator('#rag').scrollIntoViewIfNeeded();
   await page.locator('.rag-q').fill('false positives on one GPU');
-  await page.getByRole('button', { name: 'Run query' }).click();
+  await page.locator('#rag').getByRole('button', { name: 'Run query' }).click();
   await expect(page.locator('.rag-results li').first()).toContainText('ARGUS', { timeout: 15000 });
   await expect(page.locator('.rag-node.st-done')).toHaveCount(8);
   // Agents: grounded answer from the right project.
@@ -177,10 +177,72 @@ test('explorer demos execute for real', async ({ page }) => {
   await page.locator('#memory').scrollIntoViewIfNeeded();
   await page.locator('.am-in').fill('I prefer the windows closed when it rains');
   await page.locator('[data-am="add"]').click();
-  await expect(page.locator('.am-trace .fn', { hasText: 'retriever.add_document' })).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('.am-trace .fn', { hasText: 'retriever.add_document' }).last()).toBeVisible({ timeout: 30000 });
   await page.locator('[data-am="search"]').click();
-  await expect(page.locator('.am-trace .fn', { hasText: 'search_agentic' })).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.am-trace .fn', { hasText: 'search_agentic' }).last()).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.am-insp')).toContainText('is_neighbor');
   // Live events monitor received real events.
   expect(Number(await page.locator('[data-k="events"]').first().innerText())).toBeGreaterThan(5);
+});
+
+test('new explorer labs compute real results', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('explorer/');
+  // Attention: softmax rows sum to 1; FlashAttention tiles match plain attention.
+  const at = page.locator('#attention');
+  await at.scrollIntoViewIfNeeded();
+  await expect(at.locator('.at-calc')).toContainText('Σ weights = 1.000');
+  await at.getByRole('button', { name: 'Run all tiles' }).click();
+  const diff = Number(await at.locator('[data-fa-diff]').innerText());
+  expect(diff).toBeLessThan(1e-9);
+  // Inference: beam search produces detokenized text.
+  const inf = page.locator('#inference');
+  await inf.scrollIntoViewIfNeeded();
+  await inf.locator('select.inf-strat').selectOption('beam');
+  await inf.getByRole('button', { name: 'Generate' }).click();
+  await expect(inf.locator('[data-inf-text]')).not.toBeEmpty({ timeout: 10000 });
+  await expect(inf.locator('[data-gpu-fit]')).toContainText('Fits on');
+  // Embeddings: distance² = 2 − 2·cos holds for the top hit.
+  const em = page.locator('#embeddings');
+  await em.scrollIntoViewIfNeeded();
+  const check = await em.locator('[data-em-check]').innerText();
+  const [, a, b] = check.match(/= (\d+\.\d+), and 2 − 2 × \d+\.\d+ = (\d+\.\d+)/)!;
+  expect(Math.abs(Number(a) - Number(b))).toBeLessThan(0.002);
+  // Data layer: second identical query is a cache hit.
+  const dl = page.locator('#data');
+  await dl.scrollIntoViewIfNeeded();
+  await dl.getByRole('button', { name: 'Run query' }).click();
+  await expect(dl.locator('.dl-fused li').first()).toBeVisible({ timeout: 15000 });
+  await dl.getByRole('button', { name: 'Run query' }).click();
+  await expect(dl.locator('.dl-cachelog')).toContainText('Cache hit', { timeout: 15000 });
+  // MCP: handshake, tools/list, tools/call; unknown tool gives a protocol error.
+  const mcp = page.locator('#mcp');
+  await mcp.scrollIntoViewIfNeeded();
+  await mcp.getByRole('button', { name: 'Run task' }).click();
+  await expect(mcp.locator('.mcp-answer')).toContainText('Neo4j is used by', { timeout: 30000 });
+  await expect(mcp.locator('.mcp-msg', { hasText: 'notifications/initialized' })).toBeVisible();
+  await mcp.locator('select.mcp-tool').selectOption('not_a_real_tool');
+  await mcp.getByRole('button', { name: 'Send tools/call' }).click();
+  await expect(mcp.locator('.mcp-answer')).toContainText('-32602', { timeout: 10000 });
+  // Training: three optimisers finish with a best checkpoint each.
+  const tr = page.locator('#training');
+  await tr.scrollIntoViewIfNeeded();
+  await tr.getByRole('button', { name: 'Train all three' }).click();
+  await expect(tr.locator('.trun-out tbody tr')).toHaveCount(3, { timeout: 30000 });
+});
+
+test('each case study runs its own data path and MCP server', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('#project-argus-agentic-cyber-defence');
+  const dlg = page.locator('dialog[open]');
+  const lab = dlg.locator('[data-pl-root]');
+  await lab.scrollIntoViewIfNeeded();
+  await expect(lab.locator('.pl-arch')).toContainText('Neo4j');
+  await expect(lab.locator('.pl-ans li').first()).toBeVisible({ timeout: 20000 });
+  await expect(lab.locator('.pl-ops')).toContainText('rate-limit counter');
+  await lab.locator('.mcp-task').fill('What databases does ARGUS use?');
+  await lab.getByRole('button', { name: 'Run task' }).click();
+  await expect(lab.locator('.mcp-answer')).toContainText('Threat graph (Neo4j)', { timeout: 30000 });
+  const results = await new AxeBuilder({ page }).include('dialog[open] [data-pl-root]').withTags(TAGS).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });

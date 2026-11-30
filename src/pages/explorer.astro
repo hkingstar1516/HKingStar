@@ -8,6 +8,7 @@ import Base from '../layouts/Base.astro';
 import cfg from '../data/model-configs.json';
 import { withBase } from '../lib/url';
 import { buildGraph } from '../lib/kgraph-data';
+import AMemLab from '../components/AMemLab.astro';
 
 type M = (typeof cfg.models)[number];
 const dense = new Set(['llama', 'qwen3', 'mistral', 'phi3', 'gemma2']);
@@ -23,11 +24,11 @@ const attnType = (m: M) => (m.kv_lora_rank ? 'MLA' : m.kv_heads == null || m.kv_
 const rows = cfg.models.map((m) => ({ ...m, hd: hd(m), attn: attnType(m), params: params(m), kv: m.kv_heads ?? m.heads, kvTok: m.layers && hd(m) && !m.kv_lora_rank && m.family.startsWith('Decoder') ? 2 * m.layers * (m.kv_heads ?? m.heads ?? 0) * hd(m)! * 2 : null }));
 const maxLayers = Math.max(...rows.map((r) => r.layers ?? 0));
 const maxHidden = Math.max(...rows.map((r) => r.hidden ?? 0));
-const llmDims = rows.filter((r) => r.params).map((r) => ({ name: r.name, hidden: r.hidden!, layers: r.layers!, heads: r.heads!, kv: r.kv!, hd: r.hd!, inter: r.intermediate!, params: r.params! }));
+const llmDims = rows.filter((r) => r.params).map((r) => ({ name: r.name, hidden: r.hidden!, layers: r.layers!, heads: r.heads!, kv: r.kv!, hd: r.hd!, inter: r.intermediate!, params: r.params!, ctx: r.context ?? undefined }));
 const kvCfg = rows.filter((r) => r.kvTok && r.params).map((r) => ({ name: r.name, layers: r.layers!, kv: r.kv!, hd: r.hd! }));
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const docs = projects.map((p) => ({ id: p.id, title: p.data.codename ?? p.data.title, text: [p.data.summary, p.data.problem, ...p.data.built].join(' ') }));
+const docs = projects.map((p) => ({ id: p.id, title: p.data.codename ?? p.data.title, text: [p.data.summary, p.data.problem, ...p.data.built].join(' '), category: p.data.category, status: p.data.status }));
 const graph = buildGraph(projects, withBase('/'));
 const metrics = projects.flatMap((p) => p.data.metrics.map((m) => ({ project: p.data.codename ?? p.data.title, value: m.value, label: m.label })));
 const P = (id: string) => [id, projects.find((p) => p.id === id)?.data.codename ?? projects.find((p) => p.id === id)?.data.title ?? id] as [string, string];
@@ -68,8 +69,9 @@ const fineTune = [
   ['Quantization (PTQ / QAT)', 'Numeric precision of weights', 'Calibration set (PTQ) or training (QAT)', 'Cuts weight memory 2–8×', 'Serve on less memory; QAT keeps accuracy at INT4'],
 ];
 const sections = [
-  ['nn', 'Neural network'], ['architectures', 'Architectures'], ['transformer', 'Transformer'], ['models', 'Model configs'], ['training', 'Training'], ['rag', 'RAG pipeline'], ['memory', 'Agent memory'], ['graph', 'Knowledge graph'], ['agents', 'Agent orchestration'], ['system', 'System map'],
+  ['nn', 'Neural network'], ['architectures', 'Architectures'], ['transformer', 'Transformer'], ['attention', 'Attention lab'], ['models', 'Model configs'], ['inference', 'Inference'], ['training', 'Training'], ['embeddings', 'Embeddings'], ['rag', 'RAG pipeline'], ['data', 'Data layer'], ['memory', 'Agent memory'], ['mcp', 'MCP'], ['graph', 'Knowledge graph'], ['agents', 'Agent orchestration'], ['system', 'System map'],
 ];
+const n = (id: string) => String(sections.findIndex(([k]) => k === id) + 1).padStart(2, '0');
 ---
 
 <Base title="AI Explorer" description="Interactive neural networks, transformer internals, verified LLM configs, training, live RAG and agent-memory pipelines.">
@@ -84,7 +86,7 @@ const sections = [
 
   <!-- 01 NEURAL NETWORK -->
   <section class="xs container" id="nn" aria-labelledby="nn-h" data-nn-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">01</span>Neural network</p><h2 id="nn-h">Train a network and watch it learn</h2><p class="badge-sim">A small teaching network. It really learns, using gradient descent, right here in your browser.</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('nn')}</span>Neural network</p><h2 id="nn-h">Train a network and watch it learn</h2><p class="badge-sim">A small teaching network. It really learns, using gradient descent, right here in your browser.</p></div>
     <div class="ctrl">
       <label>Data <select data-nn="data"><option value="circle">Circle</option><option value="xor">XOR</option><option value="spiral">Spiral</option></select></label>
       <label>Activation <select data-nn="act"><option value="tanh">tanh</option><option value="relu">ReLU</option><option value="sigmoid">sigmoid</option></select></label>
@@ -110,7 +112,7 @@ const sections = [
 
   <!-- 02 ARCHITECTURES -->
   <section class="xs container" id="architectures" aria-labelledby="ar-h" data-arch-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">02</span>Architectures</p><h2 id="ar-h">Fourteen network families, side by side</h2></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('architectures')}</span>Architectures</p><h2 id="ar-h">Fourteen network families, side by side</h2></div>
     <div class="ar-tabs" role="group" aria-label="Choose an architecture"></div>
     <div class="panel pad"><svg class="ar-svg" viewBox="0 0 880 250" role="img"></svg></div>
     <div class="ar-body"></div>
@@ -118,7 +120,7 @@ const sections = [
 
   <!-- 03 TRANSFORMER -->
   <section class="xs container" id="transformer" aria-labelledby="tf-h" data-tf-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">03</span>Transformer & inference</p><h2 id="tf-h">Inside a decoder-only transformer</h2><p class="badge-sim">The attention maths is real, run on a tiny 2-layer, 4-head model with untrained attention weights. Its next-word guesses come from word statistics it learns here from my 12 case studies. It holds up to 16 tokens.</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('transformer')}</span>Transformer</p><h2 id="tf-h">Inside a decoder-only transformer</h2><p class="badge-sim">The attention maths is real, run on a tiny 2-layer, 4-head model with untrained attention weights. Its next-word guesses come from word statistics it learns here from my 12 case studies. It holds up to 16 tokens.</p></div>
     <div class="ctrl">
       <label class="grow">Prompt <input class="tf-in" type="text" value="agents verify every request before the answer" /></label>
       <button type="button" class="btn btn-primary" data-tf="run">Run prefill</button>
@@ -160,9 +162,38 @@ const sections = [
     </div>
   </section>
 
+  <!-- ATTENTION LAB -->
+  <section class="xs container" id="attention" aria-labelledby="at-h" data-at-root>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('attention')}</span>Attention lab</p><h2 id="at-h">Attention, one number at a time</h2><p class="badge-sim">Real attention maths on small 4-number vectors. The weights are random, so the patterns don’t mean anything yet, but every number here is computed live. Head counts come from each model’s config.</p></div>
+    <div class="ctrl">
+      <label>Type <select class="at-mode"><option value="self">Self-attention</option><option value="causal" selected>Causal (masked) self-attention</option><option value="cross">Cross-attention</option></select></label>
+      <label class="grow">Decoder text (the queries) <input class="at-dec" type="text" value="the agent checks every request" /></label>
+      <label class="grow at-enc-wrap" hidden>Encoder text (the keys and values) <input class="at-enc" type="text" value="verify each call before it runs" /></label>
+      <label>Query word <select class="at-q"></select></label>
+    </div>
+    <div class="at-grid">
+      <div class="panel pad"><p class="label">Attention weights · each row is a query word, each column a key · click a row</p><svg class="at-heat" role="img" aria-label="Attention weight matrix"></svg></div>
+      <div class="panel pad at-calc" aria-live="polite"></div>
+    </div>
+    <div class="at-grid">
+      <div class="panel pad">
+        <p class="label">How query heads share key/value heads, on a real model</p>
+        <div class="ctrl small"><label>Model <select class="at-model">{llmDims.map((m, i) => <option value={i} selected={m.name.startsWith('Llama')}>{m.name}</option>)}</select></label><label>Layout <select class="at-share"><option value="cfg">As configured</option><option value="mha">If it were MHA</option><option value="mqa">If it were MQA</option></select></label><label>Context <select class="at-ctx"><option value="4096">4K</option><option value="32768" selected>32K</option><option value="131072">128K</option></select></label></div>
+        <svg class="at-heads" viewBox="0 0 560 150" role="img" aria-label="Query heads connected to the key/value heads they share"></svg>
+        <div class="at-kv"></div>
+      </div>
+      <div class="panel pad">
+        <p class="label">FlashAttention: the same answer, one tile at a time</p>
+        <div class="ctrl small"><label>Sequence <select class="fa-t"><option value="32">32 tokens</option><option value="64" selected>64 tokens</option></select></label><label>Tile <select class="fa-b"><option value="8">8 × 8</option><option value="16" selected>16 × 16</option></select></label><label class="chk"><input type="checkbox" class="fa-causal" checked /> Causal</label></div>
+        <div class="row"><button type="button" class="btn btn-primary" data-fa="run">Run all tiles</button><button type="button" class="btn" data-fa="step">One tile</button></div>
+        <div class="fa-wrap"><svg class="fa-grid" viewBox="0 0 220 220" role="img" aria-label="Tiles of the attention matrix: done, current, and skipped by the causal mask"></svg><div class="fa-out" aria-live="polite"></div></div>
+      </div>
+    </div>
+  </section>
+
   <!-- 04 MODELS -->
   <section class="xs container" id="models" aria-labelledby="md-h">
-    <div class="sh"><p class="eyebrow"><span class="idx">04</span>Model configs</p><h2 id="md-h">Ten real models, straight from their configs</h2><p class="muted">Values copied verbatim from each model’s <code>config.json</code> on Hugging Face (fetched {cfg.fetched}). Parameters and KV-cache sizes are computed from those dimensions; “context” is the config’s <code>max_position_embeddings</code>.</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('models')}</span>Model configs</p><h2 id="md-h">Ten real models, straight from their configs</h2><p class="muted">Values copied verbatim from each model’s <code>config.json</code> on Hugging Face (fetched {cfg.fetched}). Parameters and KV-cache sizes are computed from those dimensions; “context” is the config’s <code>max_position_embeddings</code>.</p></div>
     <div class="tbl panel" tabindex="0" role="region" aria-label="Model configuration table — scrolls sideways">
       <table class="models">
         <thead><tr><th scope="col">Model</th><th scope="col">Family</th><th scope="col">Layers</th><th scope="col">Hidden</th><th scope="col">Heads (Q / KV)</th><th scope="col">Attention</th><th scope="col">FFN</th><th scope="col">Context</th><th scope="col">Vocab</th><th scope="col">Params ≈</th><th scope="col">KV / token</th></tr></thead>
@@ -188,9 +219,41 @@ const sections = [
     <p class="label note">Params ≈ computed only for dense Llama-style decoders (embeddings + attention + SwiGLU FFN + norms). KV / token = 2 × layers × KV heads × head dim × 2 bytes (BF16). DeepSeek-V3 uses Multi-head Latent Attention, caching a compressed latent (kv_lora_rank) instead of full K/V.</p>
   </section>
 
+  <!-- INFERENCE -->
+  <section class="xs container" id="inference" aria-labelledby="inf-h" data-inf-root>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('inference')}</span>Inference</p><h2 id="inf-h">From prompt to answer, one token at a time</h2><p class="badge-sim">A real decoding loop over a tiny word-level language model that learns word pairs from my case studies when the page loads. Decoding, beam search, the cache and batching all really run. GPU numbers are worked out from published configs.</p></div>
+    <div class="ctrl">
+      <label class="grow">Prompt <input class="inf-in" type="text" value="the agent" /></label>
+      <label>Decoding <select class="inf-strat"><option value="greedy">Greedy</option><option value="sample" selected>Sampling</option><option value="beam">Beam search</option></select></label>
+      <label>Max new tokens <select class="inf-max"><option>6</option><option selected>10</option><option>16</option></select></label>
+      <button type="button" class="btn btn-primary" data-inf="run">Generate</button>
+    </div>
+    <div class="ctrl small inf-sample"><label>Temperature <input class="inf-temp" type="range" min="0.2" max="2" step="0.1" value="0.8" /><span class="mono" data-k="itemp"></span></label><label>Top-k <input class="inf-topk" type="range" min="0" max="10" step="1" value="5" /><span class="mono" data-k="itopk"></span></label><label>Top-p <input class="inf-topp" type="range" min="0.1" max="1" step="0.05" value="0.9" /><span class="mono" data-k="itopp"></span></label></div>
+    <div class="ctrl small inf-beamopt" hidden><label>Beam width <select class="inf-beam"><option>2</option><option selected>3</option><option>4</option></select></label></div>
+    <ol class="inf-pipe" aria-label="Inference stages"></ol>
+    <div class="inf-grid">
+      <div class="panel pad"><p class="label">Tokens · grey is your prompt, orange is generated</p><div class="tf-tokens inf-toks"></div><div class="inf-kv"></div><div class="inf-out" aria-live="polite"></div></div>
+      <div class="panel pad scroll-x" tabindex="0" role="region" aria-label="Decoding view, scrolls sideways when wide"><p class="label inf-viz-label"></p><svg class="inf-viz" viewBox="0 0 560 196" role="img" aria-label="Next-word probabilities or the beam search tree"></svg></div>
+    </div>
+    <div class="inf-grid">
+      <div class="panel pad">
+        <div class="rt-head"><p class="label">Serving many requests: static vs continuous batching</p><button type="button" class="btn" data-inf="batch">Replay</button></div>
+        <div class="scroll-x" tabindex="0" role="region" aria-label="Batching schedule, scrolls sideways when wide"><svg class="inf-batch" role="img" aria-label="GPU slots over decode steps for static and continuous batching"></svg></div>
+        <div class="inf-batch-out"></div>
+      </div>
+      <div class="panel pad">
+        <p class="label">Will it fit? GPU memory for a real model</p>
+        <div class="ctrl small"><label>Model <select class="gpu-model">{llmDims.map((m, i) => <option value={i} selected={m.name.startsWith('Llama')}>{m.name}</option>)}</select></label><label>Weights <select class="gpu-w"><option value="2">BF16</option><option value="1">INT8</option><option value="0.5">INT4</option></select></label><label>KV cache <select class="gpu-kv"><option value="2">BF16</option><option value="1">FP8</option></select></label></div>
+        <div class="ctrl small"><label>Context <select class="gpu-ctx"><option value="4096">4K</option><option value="32768" selected>32K</option><option value="131072">128K</option></select></label><label>Sequences <select class="gpu-batch"><option>1</option><option selected>4</option><option>16</option></select></label></div>
+        <svg class="gpu-bar" viewBox="0 0 560 90" role="img" aria-label="Memory needed compared with 24, 48 and 80 GB GPUs"></svg>
+        <div class="gpu-out"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- 05 TRAINING -->
   <section class="xs container" id="training" aria-labelledby="tr-h" data-tr-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">05</span>Training & fine-tuning</p><h2 id="tr-h">From a batch to a better model</h2></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('training')}</span>Training & fine-tuning</p><h2 id="tr-h">From a batch to a better model</h2></div>
     <ol class="tl-loop">
       {['Dataset', 'Preprocess', 'Tokenize', 'Batch', 'Forward pass', 'Loss', 'Backprop', 'Optimizer step', 'LR schedule', 'Validate', 'Checkpoint', 'Evaluate'].map((s, i) => <li class="tl-stage"><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
     </ol>
@@ -211,15 +274,50 @@ const sections = [
       <svg class="q-chart" viewBox="0 0 480 140" role="img" aria-label="Original vs quantized weights"></svg>
       <div class="q-out"></div>
     </div>
-    <div class="tbl panel" tabindex="0" role="region" aria-label="Fine-tuning methods compared — scrolls sideways">
+    <div class="panel pad trun">
+      <div class="rt-head"><p class="label">A real training run · a small 2-layer network, 140 training and 60 validation points, the same starting weights for each optimiser, learning rate following the schedule above</p></div>
+      <div class="ctrl small"><button type="button" class="btn btn-primary" data-tr="run">Train all three</button><label>Epochs <select data-tr="epochs"><option>60</option><option selected>120</option><option>240</option></select></label><label>Noise in the data <select data-tr="noise"><option value="0.1">Low</option><option value="0.25" selected>Medium</option><option value="0.4">High</option></select></label></div>
+      <svg class="trun-chart" viewBox="0 0 900 230" role="img" aria-label="Training and validation loss per epoch for SGD, momentum and Adam"></svg>
+      <div class="trun-out"></div>
+    </div>
+    <div class="tbl panel" tabindex="0" role="region" aria-label="Fine-tuning methods compared, scrolls sideways">
       <table class="models"><thead><tr><th scope="col">Method</th><th scope="col">What changes</th><th scope="col">Data</th><th scope="col">GPU memory</th><th scope="col">Use when</th></tr></thead>
         <tbody>{fineTune.map(([a, b, c2, d, e]) => <tr><th scope="row">{a}</th><td>{b}</td><td>{c2}</td><td>{d}</td><td>{e}</td></tr>)}</tbody></table>
     </div>
   </section>
 
+  <!-- EMBEDDINGS -->
+  <section class="xs container" id="embeddings" aria-labelledby="em-h" data-em-root>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('embeddings')}</span>Embeddings</p><h2 id="em-h">Text turns into numbers, and close numbers mean similar text</h2><p class="badge-sim">Real vector maths. The quick mode uses hashed word vectors. Switch to all-MiniLM-L6-v2 to run a real sentence-embedding model in your browser (about 23 MB).</p></div>
+    <div class="em-grid">
+      <label class="em-docs-wrap">Sentences, one per line <textarea class="em-docs" rows="9">Keep the cabin warm when the driver feels cold
+Close the windows when it starts to rain
+The driver likes 22 degrees in the morning
+Block requests that try SQL injection
+Flag traffic from a known bad IP address
+The firewall checks every request before the server
+Find the root cause in the surgical device log
+The robot arm stopped because a sensor failed
+Write the compliance report for the device fault</textarea></label>
+      <div class="em-ctrl">
+        <label>Query <input class="em-q" type="text" value="the driver is cold" /></label>
+        <label>Embeddings <select class="em-emb"><option value="hash">Hashed word vectors (instant)</option><option value="mini">all-MiniLM-L6-v2 (real model)</option></select></label>
+        <div class="ctrl small"><label>Compare by <select class="em-metric"><option value="cos">Cosine similarity</option><option value="eu">Euclidean distance</option></select></label><label>Clusters <select class="em-k"><option>2</option><option selected>3</option><option>4</option></select></label></div>
+        <button type="button" class="btn btn-primary" data-em="run">Embed and compare</button>
+        <p class="label em-status">Hashed word vectors: two sentences only look alike when they share words. Switch to MiniLM to compare meaning.</p>
+      </div>
+    </div>
+    <div class="panel pad scroll-x" tabindex="0" role="region" aria-label="Vector values, scrolls sideways when wide"><p class="label">48 of the 384 numbers in each vector, the ones that vary most here · orange positive, blue negative, faint means zero</p><svg class="em-bars" role="img" aria-label="Embedding vector values for each sentence"></svg></div>
+    <div class="em-grid2">
+      <div class="panel pad"><p class="label">Similarity between every pair (numbers match the list above)</p><svg class="em-mat" role="img" aria-label="Similarity matrix"></svg></div>
+      <div class="panel pad"><p class="label">Squashed to 2D with PCA · colour = k-means cluster · ◆ = your query</p><svg class="em-map" viewBox="0 0 520 300" role="img" aria-label="Sentences and the query in a 2D map, coloured by cluster"></svg></div>
+      <div class="panel pad em-nn" aria-live="polite"></div>
+    </div>
+  </section>
+
   <!-- 06 RAG -->
   <section class="xs container" id="rag" aria-labelledby="rag-h" data-rag-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">06</span>RAG pipeline</p><h2 id="rag-h">Searching this site, live</h2><p class="badge-sim">A real retrieval pipeline over my 12 case studies. It uses simple hashed word vectors and BM25 in place of a neural embedding model, and no LLM is connected.</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('rag')}</span>RAG pipeline</p><h2 id="rag-h">Searching this site, live</h2><p class="badge-sim">A real retrieval pipeline over my 12 case studies. It uses simple hashed word vectors and BM25 in place of a neural embedding model, and no LLM is connected.</p></div>
     <div class="ctrl">
       <label class="grow">Question <input class="rag-q" type="text" value="zero false positives on one GPU" /></label>
       <button type="button" class="btn btn-primary" data-rag="query">Run query</button>
@@ -234,33 +332,74 @@ const sections = [
     <ol class="rag-results"></ol>
   </section>
 
-  <!-- 07 MEMORY -->
-  <section class="xs container" id="memory" aria-labelledby="mem-h" data-am-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">07</span>Agent memory</p><h2 id="mem-h">A-MEM, step by step, running for real</h2>
-      <p class="muted">This follows the open-source code line by line (<a href="https://github.com/agiresearch/A-mem" rel="noopener" target="_blank">agiresearch/A-mem</a>, from the NeurIPS 2025 paper <a href="https://arxiv.org/abs/2502.12110" rel="noopener" target="_blank">A-MEM: Agentic Memory for LLM Agents</a>). Each memory becomes a note, like a card in a Zettelkasten. When a new note arrives, the system finds its five closest notes in ChromaDB and asks the LLM whether to link them and update the older ones. Searching returns the best matches plus anything linked to them.</p>
-      <p class="badge-sim">Real: the note store, the links, the evolution bookkeeping and the vector search. You can also switch on the real all-MiniLM-L6-v2 embedding model. The two LLM calls are replaced by simple rules that return the same JSON the real code expects.</p></div>
+  <!-- DATA LAYER -->
+  <section class="xs container" id="data" aria-labelledby="dl-h" data-dl-root>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('data')}</span>Data layer</p><h2 id="dl-h">Where the data lives, and how a query moves through it</h2><p class="badge-sim">Five small stores built in your browser from my case studies: a semantic cache, a SQL table, a vector index, a keyword index and a graph. They stand in for Redis, PostgreSQL, Qdrant, OpenSearch and Neo4j. Every lookup really runs and is timed.</p><p class="muted xlink">Each case study has its own version of this, built from that project’s real stores. For example, <a href={withBase('/#project-argus-agentic-cyber-defence')}>ARGUS</a> runs through Valkey, OpenSearch, Qdrant, Neo4j, Kafka and SeaweedFS.</p></div>
     <div class="ctrl">
-      <label class="grow">New memory <input class="am-in" type="text" placeholder="e.g. Open the sunroof a little when it is sunny" /></label><button type="button" class="btn btn-primary" data-am="add">add_note()</button>
-      <label class="grow">Query <input class="am-q" type="text" value="driver feels cold and it is raining" /></label><button type="button" class="btn" data-am="search">search_agentic()</button>
+      <label class="grow">Query <input class="dl-q" type="text" value="graph database for attack paths" /></label>
+      <label>Search <select class="dl-mode"><option value="hybrid">Hybrid (both + RRF)</option><option value="keyword">Keyword only (BM25)</option><option value="vector">Vector only</option></select></label>
+      <button type="button" class="btn btn-primary" data-dl="run">Run query</button>
     </div>
     <div class="ctrl small">
-      <label>evo_threshold <select class="am-thr"><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="100">100 (default)</option></select></label>
-      <label>Embeddings <select class="am-emb"><option value="hash">Hashed TF + concepts (instant)</option><option value="mini">all-MiniLM-L6-v2 (real, ~23 MB)</option></select></label>
-      <span class="am-emb-status label">Quick hashed vectors with a few concept words (384-dim). Pick all-MiniLM-L6-v2 for real meaning-based search.</span>
+      <label>Category <select class="dl-cat"><option value="">Any</option></select></label>
+      <label>Status <select class="dl-status"><option value="">Any</option></select></label>
+      <label>Graph hops <select class="dl-hops"><option value="0">Off</option><option value="1">1 · linked entities</option><option value="2" selected>2 · related projects</option></select></label>
+      <label class="chk"><input type="checkbox" class="dl-cache" checked /> Semantic cache</label>
+      <button type="button" class="btn btn-ghost" data-dl="clear">Clear cache</button>
     </div>
-    <div class="am-grid">
-      <ol class="am-trace panel" aria-label="Call trace" tabindex="0"></ol>
-      <div class="panel am-stage"><svg class="am-graph" viewBox="0 0 520 340" role="img" aria-label="Memory notes and their links. Rings: orange new or retrieved, green rewritten by evolution, violet returned via links."></svg></div>
-      <div class="panel am-side">
-        <div class="am-tabs" role="group" aria-label="Inspector">{[['note', 'MemoryNote'], ['prompt', 'Evolution prompt'], ['llm', 'LLM JSON'], ['chroma', 'Chroma record'], ['collection', 'Collection'], ['search', 'search_agentic']].map(([k, l], i) => <button type="button" data-am-tab={k} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}</div>
-        <pre class="am-insp mono" tabindex="0" aria-live="polite"></pre>
+    <div class="panel scroll-x dl-stage" tabindex="0" role="region" aria-label="Data flow diagram, scrolls sideways on small screens"><svg class="dl-arch" viewBox="0 0 1000 330" role="img" aria-label="Query router, semantic cache, SQL table, vector index, keyword index, fusion, graph and results, with the path the current query takes"></svg></div>
+    <div class="dl-grid">
+      <div class="panel pad"><p class="label">Cache</p><div class="dl-cachelog" aria-live="polite"></div></div>
+      <div class="panel pad"><p class="label">SQL filter</p><div class="dl-sql"></div></div>
+      <div class="panel pad"><p class="label">Keyword index · BM25</p><div class="dl-kw dl-list"></div></div>
+      <div class="panel pad"><p class="label">Vector index · cosine</p><div class="dl-vec dl-list"></div></div>
+      <div class="panel pad"><p class="label">Fused ranking</p><div class="dl-fused dl-list"></div></div>
+      <div class="panel pad"><p class="label">Graph traversal</p><div class="dl-graph dl-list"></div></div>
+    </div>
+    <div class="panel pad dl-model"></div>
+  </section>
+
+  <!-- 07 MEMORY -->
+  <section class="xs container" id="memory" aria-labelledby="mem-h">
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('memory')}</span>Agent memory</p><h2 id="mem-h">A-MEM, step by step, running for real</h2>
+      <p class="muted">This follows the open-source code line by line (<a href="https://github.com/agiresearch/A-mem" rel="noopener" target="_blank">agiresearch/A-mem</a>, from the NeurIPS 2025 paper <a href="https://arxiv.org/abs/2502.12110" rel="noopener" target="_blank">A-MEM: Agentic Memory for LLM Agents</a>). Each memory becomes a note, like a card in a Zettelkasten. When a new note arrives, the system finds its five closest notes in ChromaDB and asks the LLM whether to link them and update the older ones. Searching returns the best matches plus anything linked to them.</p>
+      <p class="badge-sim">Real: the note store, the links, the evolution bookkeeping and the vector search. You can also switch on the real all-MiniLM-L6-v2 embedding model. The two LLM calls are replaced by simple rules that return the same JSON the real code expects.</p></div>
+    <AMemLab />
+  </section>
+
+  <!-- MCP -->
+  <section class="xs container" id="mcp" aria-labelledby="mcp-h" data-mcp-root>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('mcp')}</span>Model Context Protocol</p><h2 id="mcp-h">An agent calling tools over MCP, message by message</h2><p class="badge-sim">A real MCP server runs in a Web Worker on this page and answers JSON-RPC 2.0 requests with tools over my case studies. Every arrow is a message that was actually sent. The agent picks tools with simple rules, not an LLM.</p><p class="muted xlink">Every case study also has its own MCP server with tools for that project alone, such as <a href={withBase('/#project-medical-device-log-rca')}>the medical log analysis</a> or <a href={withBase('/#project-bioai-multi-agent-bioinformatics')}>BioAI</a>.</p></div>
+    <div class="ctrl">
+      <label>Protocol <select class="mcp-mode"><option value="handshake">2025-11-25 · initialize handshake</option><option value="stateless">2026-07-28 · stateless, _meta on each request</option></select></label>
+      <label class="grow">Task for the agent <input class="mcp-task" type="text" value="Which projects use Neo4j, and what did they achieve?" /></label>
+      <button type="button" class="btn btn-primary" data-mcp="task">Run task</button>
+      <button type="button" class="btn" data-mcp="connect">Connect only</button>
+      <button type="button" class="btn btn-ghost" data-mcp="reset">New session</button>
+    </div>
+    <p class="label mcp-status" aria-live="polite"></p>
+    <div class="mcp-grid">
+      <div class="panel mcp-seq-wrap" tabindex="0" role="region" aria-label="Sequence diagram of MCP messages"><svg class="mcp-seq" viewBox="0 0 900 80" role="img" aria-label="Messages between you, the agent, the MCP server and the data"></svg></div>
+      <div class="mcp-side">
+        <div class="panel pad"><p class="label">Answer</p><pre class="mcp-answer mono" aria-live="polite"></pre></div>
+        <div class="panel pad">
+          <p class="label">Call a tool yourself</p>
+          <label class="mcp-l">Tool <select class="mcp-tool"></select></label>
+          <label class="mcp-l">Arguments (JSON) <textarea class="mcp-args mono" rows="2"></textarea></label>
+          <button type="button" class="btn" data-mcp="call">Send tools/call</button>
+        </div>
       </div>
     </div>
+    <div class="mcp-grid2">
+      <div class="panel pad"><p class="label">Messages · click one to see its JSON</p><ol class="mcp-log" tabindex="0" aria-label="JSON-RPC messages"></ol></div>
+      <div class="panel pad"><p class="label">Raw JSON-RPC</p><pre class="mcp-json mono" tabindex="0" aria-live="polite"></pre></div>
+    </div>
+    <p class="muted mcp-foot">The spec’s transports are stdio and Streamable HTTP. Here the same JSON-RPC messages travel over postMessage to a Web Worker. In the 2026-07-28 revision the initialize handshake is gone and each request carries the client’s details in <code>_meta</code>.</p>
   </section>
 
   <!-- 08 KNOWLEDGE GRAPH -->
   <section class="xs container" id="graph" aria-labelledby="kg-h" data-kg-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">08</span>Knowledge graph</p><h2 id="kg-h">How every project, agent, database and tool connects</h2><p class="badge-sim">Built from the case studies and design documents · {graph.nodes.length} entities · {graph.links.length} links</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('graph')}</span>Knowledge graph</p><h2 id="kg-h">How every project, agent, database and tool connects</h2><p class="badge-sim">Built from the case studies and design documents · {graph.nodes.length} entities · {graph.links.length} links</p></div>
     <div class="kg-bar">
       <div class="ctrl small" role="group" aria-label="Show entity types">{[['project', 'Projects', '--accent'], ['tech', 'Stack', '--viz-blue'], ['agent', 'Agents', '--viz-violet'], ['database', 'Databases', '--viz-cyan'], ['tool', 'Tools', '--viz-amber'], ['model', 'Models', '--viz-green']].map(([t, l, v]) => <button type="button" class="filter-chip" data-kgt={t} aria-pressed="true"><span class="sw" style={`background:var(${v})`}></span>{l}</button>)}</div>
       <div class="ctrl small"><label class="grow"><span class="visually-hidden">Search entities</span><input class="kg-search" type="text" placeholder="Search, e.g. Neo4j, LangGraph, Verdict" /></label><button type="button" class="btn" data-kgc="in" aria-label="Zoom in">+</button><button type="button" class="btn" data-kgc="out" aria-label="Zoom out">−</button><button type="button" class="btn" data-kgc="fit">Fit</button></div>
@@ -273,7 +412,7 @@ const sections = [
 
   <!-- 09 AGENTS -->
   <section class="xs container" id="agents" aria-labelledby="ag-h" data-ag-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">09</span>Agent orchestration</p><h2 id="ag-h">Agents handing work to each other</h2><p class="badge-sim">These agents follow simple rules instead of an LLM, but they really run here, call real tools over this site’s data and time every step.</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('agents')}</span>Agent orchestration</p><h2 id="ag-h">Agents handing work to each other</h2><p class="badge-sim">These agents follow simple rules instead of an LLM, but they really run here, call real tools over this site’s data and time every step.</p></div>
     <div class="panel pad rtm" data-rt-root>
       <div class="rt-head"><p class="label">Where a batch of real questions ended up</p><button type="button" class="btn" data-rt="run">Re-run batch</button></div>
       <div class="scroll-x" tabindex="0" role="region" aria-label="Routing map — scrolls sideways on small screens"><svg class="rt-svg" viewBox="0 0 960 320" role="img" aria-label="Sankey diagram of routing paths: intake, classify, retrieve, verify, deliver"></svg></div>
@@ -289,7 +428,7 @@ const sections = [
 
   <!-- 09 SYSTEM -->
   <section class="xs container" id="system" aria-labelledby="sm-h" data-sm-root>
-    <div class="sh"><p class="eyebrow"><span class="idx">10</span>System map</p><h2 id="sm-h">How neural nets, RAG, memory and agents fit together</h2><p class="badge-sim">A reference design drawn from my projects. The trace is a guided walkthrough, not live monitoring.</p></div>
+    <div class="sh"><p class="eyebrow"><span class="idx">{n('system')}</span>System map</p><h2 id="sm-h">How neural nets, RAG, memory and agents fit together</h2><p class="badge-sim">A reference design drawn from my projects. The trace is a guided walkthrough, not live monitoring.</p></div>
     <div class="ctrl">
       <button type="button" class="btn btn-primary" data-sm="trace">Trace a request</button>
       <button type="button" class="btn" data-sm="detail" aria-pressed="false">Detailed view</button>
@@ -308,7 +447,11 @@ const sections = [
       <summary><span class="dot" aria-hidden="true"></span>Live events <span class="mono" data-k="events">0</span></summary>
       <div class="mon-body">
         <p class="label">Real events from the demos on this page. None of this comes from a live production system.</p>
-        <dl class="kv4"><div><dt class="label">Stages run</dt><dd class="mono" data-k="stages">0</dd></div><div><dt class="label">Errors</dt><dd class="mono" data-k="errors">0</dd></div><div><dt class="label">Avg duration</dt><dd class="mono" data-k="avg">—</dd></div><div><dt class="label">Updated</dt><dd class="mono" data-k="updated">—</dd></div></dl>
+        <dl class="kv4"><div><dt class="label">Runs started</dt><dd class="mono" data-k="stages">0</dd></div><div><dt class="label">Errors</dt><dd class="mono" data-k="errors">0</dd></div><div><dt class="label">Throughput</dt><dd class="mono" data-k="rate">0 / s</dd></div><div><dt class="label">Error rate</dt><dd class="mono" data-k="errrate">0%</dd></div><div><dt class="label">Avg duration</dt><dd class="mono" data-k="avg">—</dd></div><div><dt class="label">Updated</dt><dd class="mono" data-k="updated">—</dd></div></dl>
+        <p class="label">Events per demo, last 60 seconds</p>
+        <svg class="mon-lanes" viewBox="0 0 300 30" role="img" aria-label="Timeline of events per demo over the last minute"></svg>
+        <ul class="mon-src" aria-label="Event counts per demo"></ul>
+        <p class="label">Recent durations</p>
         <svg class="mon-spark" viewBox="0 0 300 40" role="img" aria-label="Recent stage durations"></svg>
         <ol class="mon-stream"></ol>
       </div>
@@ -325,12 +468,16 @@ const sections = [
   import { initTransformer } from '../scripts/explorer/transformer';
   import { initTraining } from '../scripts/explorer/training';
   import { initRAG } from '../scripts/explorer/rag';
-  import { initAMem } from '../scripts/explorer/amem';
   import { initSystemMap } from '../scripts/explorer/systemmap';
   import { initMonitor } from '../scripts/explorer/monitor';
   import { initAgents } from '../scripts/explorer/agents';
   import { initKGraph } from '../scripts/explorer/kgraph';
   import { initRouting } from '../scripts/explorer/routing';
+  import { initAttention } from '../scripts/explorer/attention';
+  import { initInference } from '../scripts/explorer/inference';
+  import { initEmbedLab } from '../scripts/explorer/embedlab';
+  import { initDataLayer } from '../scripts/explorer/datalayer';
+  import { initMCP } from '../scripts/explorer/mcp';
   const data = JSON.parse(document.getElementById('x-data')!.textContent!);
   const q = (s: string) => document.querySelector<HTMLElement>(s)!;
   initMonitor(q('[data-mon-root]'));
@@ -340,11 +487,15 @@ const sections = [
   initTransformer(q('[data-tf-root]'), data.kvCfg, data.docs.map((d: { text: string }) => d.text));
   initTraining(q('[data-tr-root]'), data.llmDims);
   initRAG(q('[data-rag-root]'), data.docs);
-  initAMem(q('[data-am-root]'));
   initKGraph(q('[data-kg-root]'), data.graph.nodes, data.graph.links);
   initRouting(q('[data-rt-root]'), data.docs, data.metrics);
   initAgents(q('[data-ag-root]'), data.docs, data.metrics);
   initSystemMap(q('[data-sm-root]'), data.nodes, data.edges, data.trace, data.base);
+  initAttention(q('[data-at-root]'), data.llmDims);
+  initInference(q('[data-inf-root]'), data.docs.map((d: { text: string }) => d.text), data.llmDims);
+  initEmbedLab(q('[data-em-root]'));
+  initDataLayer(q('[data-dl-root]'), data.docs, data.graph);
+  initMCP(q('[data-mcp-root]'), data.docs, data.metrics, data.graph);
 </script>
 
 <style>
@@ -358,6 +509,8 @@ const sections = [
   .xs { display: grid; gap: 16px; padding-block: 40px 72px; }
   .sh { display: grid; gap: 10px; padding-top: 20px; border-top: 1px solid var(--border); }
   .sh h2 { font-size: clamp(24px, 3.4vw, 36px); letter-spacing: -0.025em; }
+  .xlink { font-size: 14px; max-width: 80ch; }
+  .xlink a { color: var(--text); }
   .badge-sim { justify-self: start; padding: 4px 10px; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); font: 400 12px/1.5 var(--font-mono); color: var(--text-2); }
   .pad { padding: 16px; }
   .ctrl { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
@@ -546,4 +699,96 @@ const sections = [
   :global(.ev-error) { border-left-color: #e5484d; }
   :global(.ev-start) { border-left-color: var(--text-3); }
   :global(.ev .t) { color: var(--text-3); font-size: 11.5px; }
+  /* attention lab */
+  .at-grid { display: grid; gap: 16px; }
+  @media (min-width: 1000px) { .at-grid { grid-template-columns: 1fr 1fr; } }
+  .at-heat { margin-top: 8px; }
+  .at-calc :global(.at-f) { font-size: 12.5px; color: var(--text-2); margin-top: 6px; word-break: break-word; }
+  .at-calc :global(.at-note), :global(.at-kv .at-note) { font-size: 13.5px; margin-top: 8px; }
+  :global(.at-bar) { display: block; height: 6px; width: calc(var(--w) * 80px); min-width: 1px; border-radius: 3px; background: var(--accent); }
+  :global(.at-kvrow) { display: grid; grid-template-columns: 170px 1fr 84px; align-items: center; gap: 10px; margin-top: 6px; font-size: 13.5px; color: var(--text-2); }
+  :global(.at-kvrow.on) { color: var(--text); font-weight: 500; }
+  :global(.at-kvbar) { height: 8px; border-radius: 4px; background: var(--raised); overflow: hidden; }
+  :global(.at-kvbar i) { display: block; height: 100%; width: calc(var(--w) * 100%); background: var(--viz-cyan); }
+  :global(.at-kvrow.on .at-kvbar i) { background: var(--accent); }
+  .fa-wrap { display: grid; grid-template-columns: minmax(160px, 220px) 1fr; gap: 16px; align-items: start; margin-top: 12px; }
+  @media (max-width: 560px) { .fa-wrap { grid-template-columns: 1fr; } }
+  .fa-out { display: grid; gap: 6px; font-size: 13.5px; }
+  :global(.fa-ok) { color: var(--ok); }
+  /* inference */
+  .inf-pipe { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  :global(.inf-pipe li) { display: inline-flex; gap: 8px; align-items: center; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13.5px; color: var(--text-2); transition: border-color .25s, background-color .25s, color .25s; }
+  :global(.inf-pipe li .mono) { font-size: 11px; color: var(--text-3); }
+  :global(.inf-pipe li.done) { border-color: var(--border-strong); color: var(--text); }
+  :global(.inf-pipe li.on) { border-color: var(--accent); background: var(--accent-subtle); color: var(--text); }
+  .inf-grid { display: grid; gap: 16px; }
+  @media (min-width: 1000px) { .inf-grid { grid-template-columns: 1fr 1fr; } }
+  .inf-sample[hidden], .inf-beamopt[hidden], .at-enc-wrap[hidden] { display: none; }
+  :global(.kv-cells) { display: flex; flex-wrap: wrap; gap: 3px; margin: 10px 0 6px; }
+  :global(.kv-cells i) { width: 16px; height: 16px; border-radius: 3px; border: 1px dashed var(--border-strong); }
+  :global(.kv-cells i.pf) { background: var(--viz-blue); border: 0; }
+  :global(.kv-cells i.dc) { background: var(--accent); border: 0; }
+  :global(.inf-note) { font-size: 13.5px; margin-top: 6px; }
+  :global(.inf-ids) { font-size: 12px; color: var(--text-2); word-break: break-word; }
+  :global(.inf-text) { font-size: 17px; margin-top: 4px; }
+  .inf-out { margin-top: 12px; display: grid; gap: 4px; }
+  .inf-viz { min-width: 520px; }
+  .inf-batch { min-width: 480px; }
+  /* embeddings */
+  .em-grid { display: grid; gap: 16px; }
+  @media (min-width: 960px) { .em-grid { grid-template-columns: 1.3fr 1fr; } }
+  .em-docs-wrap { display: grid; gap: 6px; font-size: 12.5px; color: var(--text-2); }
+  .em-docs, .mcp-args { width: 100%; padding: 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 13.5px/1.55 var(--font-sans); resize: vertical; }
+  .em-ctrl { display: grid; gap: 12px; align-content: start; }
+  .em-ctrl > label { display: grid; gap: 4px; font-size: 12.5px; color: var(--text-2); }
+  .em-ctrl .ctrl label { font-size: 12.5px; color: var(--text-2); }
+  .em-bars { min-width: 520px; }
+  .em-grid2 { display: grid; gap: 16px; }
+  @media (min-width: 1100px) { .em-grid2 { grid-template-columns: 1fr 1.2fr 1fr; } }
+  .em-mat { max-width: 380px; margin: 8px auto 0; }
+  :global(.em-list) { list-style: none; display: grid; gap: 6px; margin-top: 8px; }
+  :global(.em-list li) { display: grid; grid-template-columns: 12px 1fr; gap: 2px 8px; align-items: center; font-size: 13.5px; }
+  :global(.em-list li .mono) { grid-column: 2; font-size: 11.5px; color: var(--text-3); }
+  :global(.em-note) { font-size: 13.5px; margin-top: 10px; }
+  /* data layer */
+  .dl-stage { background: var(--canvas); }
+  .dl-arch { min-width: 860px; }
+  .dl-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .dl-grid :global(pre) { white-space: pre-wrap; font-size: 12.5px; color: var(--text); margin: 8px 0; }
+  .dl-grid :global(p) { font-size: 13.5px; margin-top: 6px; }
+  :global(.dl-list ol) { list-style: none; display: grid; gap: 4px; margin-top: 8px; counter-reset: r; }
+  :global(.dl-list li) { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+  :global(.dl-list li .mono) { color: var(--text-3); font-size: 12px; white-space: nowrap; }
+  :global(.dl-chips) { display: flex; flex-wrap: wrap; gap: 4px; }
+  :global(.dl-er) { list-style: none; display: grid; gap: 6px; margin-top: 8px; }
+  :global(.dl-er li) { display: grid; grid-template-columns: 90px 160px 1fr; gap: 10px; font-size: 13.5px; align-items: baseline; }
+  @media (max-width: 640px) { :global(.dl-er li) { grid-template-columns: 1fr; gap: 0; } }
+  :global(.ok) { color: var(--ok); }
+  /* mcp */
+  .mcp-grid { display: grid; gap: 16px; }
+  @media (min-width: 1040px) { .mcp-grid { grid-template-columns: 1.7fr 1fr; } }
+  .mcp-seq-wrap { max-height: 520px; overflow: auto; background: var(--canvas); }
+  .mcp-seq { min-width: 760px; }
+  .mcp-side { display: grid; gap: 12px; align-content: start; }
+  .mcp-answer { white-space: pre-wrap; font-size: 12.5px; color: var(--text); margin: 6px 0 0; min-height: 60px; }
+  .mcp-l { display: grid; gap: 4px; font-size: 12.5px; color: var(--text-2); margin-top: 8px; }
+  .mcp-l select { width: 100%; }
+  .mcp-args { font: 12.5px/1.5 var(--font-mono); }
+  .mcp-side .btn { margin-top: 10px; }
+  .mcp-grid2 { display: grid; gap: 16px; }
+  @media (min-width: 960px) { .mcp-grid2 { grid-template-columns: 1fr 1.4fr; } }
+  .mcp-log { list-style: none; display: grid; gap: 4px; max-height: 300px; overflow: auto; margin-top: 8px; }
+  :global(.mcp-msg) { width: 100%; min-height: 28px; text-align: left; padding: 4px 8px; border: 0; border-left: 2px solid var(--border-strong); border-radius: 0 4px 4px 0; background: var(--raised); color: var(--text-2); font: 12px var(--font-mono); cursor: pointer; }
+  :global(.mcp-msg.in) { border-left-color: var(--ok); }
+  :global(.mcp-msg.bad) { border-left-color: #e5484d; }
+  .mcp-json { margin: 8px 0 0; max-height: 300px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 12px; color: var(--text-2); }
+  .mcp-foot { font-size: 13.5px; max-width: 90ch; }
+  /* training run + monitor */
+  .trun { display: grid; gap: 10px; }
+  :global(.trun-legend) { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; margin-bottom: 8px; }
+  :global(.trun-legend span) { display: inline-flex; align-items: center; gap: 6px; }
+  :global(.trun-legend i) { width: 18px; height: 4px; border-radius: 2px; }
+  .mon-src { list-style: none; display: grid; gap: 2px; font-size: 12.5px; }
+  :global(.mon-src li) { display: flex; justify-content: space-between; }
+  :global(.mon-src li .mono) { color: var(--text-3); }
 </style>

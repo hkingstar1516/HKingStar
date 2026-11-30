@@ -14,8 +14,9 @@ import Lifecycle from './Lifecycle.astro';
 import DataMap from './DataMap.astro';
 import Pipeline from './Pipeline.astro';
 import { design, failure } from '../data/design';
-import { withBase } from '../lib/url';
 import ProjectGraph from './ProjectGraph.astro';
+import ProjectLab from './ProjectLab.astro';
+import AMemLab from './AMemLab.astro';
 import type { GNode, GLink } from '../lib/kgraph-data';
 
 interface Props {
@@ -48,8 +49,8 @@ const idx = () => String(++n).padStart(2, '0');
     </ul>
     {
       project.id === 'a-mem-vehicle-climate-agents' && (
-        <a class="btn live" href={withBase('/explorer/#memory')}>
-          Watch A-MEM run live: notes, links, evolution and search <Icon name="arrow-right" size={16} />
+        <a class="btn live" href={`#amem-live-${project.id}`}>
+          Watch A-MEM run live below: notes, links, evolution and search <Icon name="arrow-right" size={16} />
         </a>
       )
     }
@@ -152,6 +153,27 @@ const idx = () => String(++n).padStart(2, '0');
   }
 
   {
+    project.id === 'a-mem-vehicle-climate-agents' && (
+      <section class="block" id={`amem-live-${project.id}`}>
+        <div class="sh">
+          <p class="eyebrow"><span class="idx">{idx()}</span>Memory, running live</p>
+          <h3 class="h">The A-MEM memory engine, step by step, in your browser</h3>
+        </div>
+        <p class="lab-note">This follows the open-source code (<a href="https://github.com/agiresearch/A-mem" rel="noopener" target="_blank">agiresearch/A-mem</a>, NeurIPS 2025) call by call: each new memory becomes a note, finds its five closest notes, and the evolution step decides whether to link them and update the older ones. The note store, links and vector search are real. The two LLM calls are replaced by simple rules that return the JSON the real code expects.</p>
+        <AMemLab />
+      </section>
+    )
+  }
+
+  <section class="block">
+    <div class="sh">
+      <p class="eyebrow"><span class="idx">{idx()}</span>Run it</p>
+      <h3 class="h">Ask this project a question, and watch it move through its own stores and tools</h3>
+    </div>
+    <ProjectLab project={project} graph={graph} />
+  </section>
+
+  {
     graph && graph.nodes.length > 1 && (
       <section class="block">
         <div class="sh">
@@ -248,6 +270,7 @@ const idx = () => String(++n).padStart(2, '0');
     max-width: 900px;
     margin-inline: auto;
   }
+  .lab-note { font-size: 14.5px; color: var(--text-2); max-width: 80ch; margin-bottom: 14px; }
   .metrics {
     display: grid;
     gap: 24px 32px;

@@ -10,7 +10,7 @@
 // Stand-ins: the two LLM calls (analyze_content, evolution decision) use a
 // deterministic policy that returns exactly the reference JSON schema.
 import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
-import { bus, tokenize, hashVec, svg, colors, onTheme, fmt, reduceMotion, autoplay } from './util';
+import { bus, tokenize, hashVec, svg, colors, onTheme, fmt, reduceMotion, autoplay, loadMiniLM, type Extractor } from './util';
 
 type Note = { id: string; content: string; keywords: string[]; links: string[]; retrieval_count: number; timestamp: string; last_accessed: string; context: string; evolution_history: unknown[]; category: string; tags: string[] };
 type GNode = SimulationNodeDatum & { id: string };
@@ -68,26 +68,21 @@ export function initAMem(root: HTMLElement) {
   let tab = 'note';
   let hi = { added: '', cand: new Set<string>(), linked: new Set<string>(), updated: new Set<string>(), found: new Set<string>(), neighbor: new Set<string>(), flash: false };
   // ---- embeddings: hashed (instant) or all-MiniLM-L6-v2 (real, in the browser) ----
-  type Extractor = (t: string, o: Record<string, unknown>) => Promise<{ data: Float32Array }>;
   let mini: Extractor | null = null;
   let useMini = false;
   async function loadMini() {
     embStatus.textContent = 'Downloading all-MiniLM-L6-v2 (~23 MB, quantised) …';
-    const urls = ['https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js', 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/+esm'];
-    for (const u of urls) {
-      try {
-        const t0 = performance.now();
-        const mod = await import(/* @vite-ignore */ u);
-        mini = (await mod.pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' })) as Extractor;
-        useMini = true;
-        embStatus.textContent = `all-MiniLM-L6-v2 loaded in ${fmt((performance.now() - t0) / 1000, 1)} s · 384-dim, mean-pooled and normalised. This is the model A-MEM itself uses.`;
-        bus.emit({ source: 'A-MEM', name: 'Embedding model loaded', status: 'done', ms: performance.now() - t0 });
-        // re-embed the collection with the real model
-        for (const [id, n] of memories) vectors.set(id, await embed(n.content));
-        draw();
-        return;
-      } catch { /* try next URL */ }
-    }
+    try {
+      const t0 = performance.now();
+      mini = await loadMiniLM();
+      useMini = true;
+      embStatus.textContent = `all-MiniLM-L6-v2 loaded in ${fmt((performance.now() - t0) / 1000, 1)} s · 384-dim, mean-pooled and normalised. This is the model A-MEM itself uses.`;
+      bus.emit({ source: 'A-MEM', name: 'Embedding model loaded', status: 'done', ms: performance.now() - t0 });
+      // re-embed the collection with the real model
+      for (const [id, n] of memories) vectors.set(id, await embed(n.content));
+      draw();
+      return;
+    } catch { /* fall back to hashed vectors */ }
     useMini = false;
     embEl.value = 'hash';
     embStatus.textContent = 'Couldn’t load the model in this browser, so it’s using hashed vectors.';

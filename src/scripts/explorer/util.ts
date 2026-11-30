@@ -37,7 +37,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<s
 export function colors() {
   const cs = getComputedStyle(document.documentElement);
   const v = (n: string) => cs.getPropertyValue(n).trim();
-  return { bg: v('--bg'), surface: v('--surface'), raised: v('--raised'), border: v('--border'), strong: v('--border-strong'), text: v('--text'), text2: v('--text-2'), text3: v('--text-3'), accent: v('--accent'), accentSub: v('--accent-subtle'), ok: v('--ok'), muted: v('--data-muted') };
+  return { bg: v('--bg'), surface: v('--surface'), raised: v('--raised'), border: v('--border'), strong: v('--border-strong'), text: v('--text'), text2: v('--text-2'), text3: v('--text-3'), accent: v('--accent'), accentSub: v('--accent-subtle'), ok: v('--ok'), muted: v('--data-muted'), canvas: v('--canvas'), viz: [v('--viz-blue'), v('--viz-violet'), v('--viz-cyan'), v('--viz-amber'), v('--viz-green'), v('--accent')] };
 }
 export function onTheme(fn: () => void) {
   new MutationObserver(fn).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -148,3 +148,43 @@ export function autoplay(root: HTMLElement, ms: number, tick: () => void | Promi
   root.addEventListener('pointerdown', takeOver, true);
   root.addEventListener('keydown', takeOver, true);
 }
+
+/* ---------- all-MiniLM-L6-v2 in the browser (loaded once, shared by every demo) ---------- */
+export type Extractor = (t: string, o: Record<string, unknown>) => Promise<{ data: Float32Array }>;
+let miniP: Promise<Extractor> | null = null;
+export function loadMiniLM(): Promise<Extractor> {
+  if (!miniP) {
+    miniP = (async () => {
+      const urls = ['https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js', 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/+esm'];
+      for (const u of urls) {
+        try {
+          const mod = await import(/* @vite-ignore */ u);
+          return (await mod.pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' })) as Extractor;
+        } catch { /* try the next URL */ }
+      }
+      throw new Error('all-MiniLM-L6-v2 could not be loaded');
+    })();
+    miniP.catch(() => { miniP = null; });
+  }
+  return miniP;
+}
+
+/** Animate a dot along an SVG path (used to show data moving between components). */
+export function packet(parent: SVGElement, path: SVGPathElement, color: string, ms = 420, reverse = false) {
+  if (reduceMotion()) return Promise.resolve();
+  const len = path.getTotalLength();
+  const dot = svg('circle', { r: 4, fill: color }, parent);
+  dot.style.filter = `drop-shadow(0 0 4px ${color})`;
+  const t0 = performance.now();
+  return new Promise<void>((res) => {
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      const p = path.getPointAtLength((reverse ? 1 - k : k) * len);
+      dot.setAttribute('cx', String(p.x));
+      dot.setAttribute('cy', String(p.y));
+      if (k < 1) requestAnimationFrame(step); else { dot.remove(); res(); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, reduceMotion() ? 0 : ms));

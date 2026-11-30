@@ -1,0 +1,78 @@
+---
+// The A-MEM demo (agiresearch/A-mem, executed call by call). Used on the AI
+// Explorer page and inside the A-MEM case study. Starts when it's on screen,
+// or when its case-study dialog opens.
+---
+
+<div class="aml" data-am-root>
+    <div class="ctrl">
+    <label class="grow">New memory <input class="am-in" type="text" placeholder="e.g. Open the sunroof a little when it is sunny" /></label><button type="button" class="btn btn-primary" data-am="add">add_note()</button>
+    <label class="grow">Query <input class="am-q" type="text" value="driver feels cold and it is raining" /></label><button type="button" class="btn" data-am="search">search_agentic()</button>
+  </div>
+  <div class="ctrl small">
+    <label>evo_threshold <select class="am-thr"><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="100">100 (default)</option></select></label>
+    <label>Embeddings <select class="am-emb"><option value="hash">Hashed TF + concepts (instant)</option><option value="mini">all-MiniLM-L6-v2 (real, ~23 MB)</option></select></label>
+    <span class="am-emb-status label">Quick hashed vectors with a few concept words (384-dim). Pick all-MiniLM-L6-v2 for real meaning-based search.</span>
+  </div>
+  <div class="am-grid">
+    <ol class="am-trace panel" aria-label="Call trace" tabindex="0"></ol>
+    <div class="panel am-stage"><svg class="am-graph" viewBox="0 0 520 340" role="img" aria-label="Memory notes and their links. Rings: orange new or retrieved, green rewritten by evolution, violet returned via links."></svg></div>
+    <div class="panel am-side">
+      <div class="am-tabs" role="group" aria-label="Inspector">{[['note', 'MemoryNote'], ['prompt', 'Evolution prompt'], ['llm', 'LLM JSON'], ['chroma', 'Chroma record'], ['collection', 'Collection'], ['search', 'search_agentic']].map(([k, l], i) => <button type="button" data-am-tab={k} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}</div>
+      <pre class="am-insp mono" tabindex="0" aria-live="polite"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initAMem } from '../scripts/explorer/amem';
+  document.querySelectorAll<HTMLElement>('[data-am-root]').forEach((root) => {
+    const dlg = root.closest('dialog');
+    let done = false;
+    const go = () => {
+      if (done || (dlg && !dlg.open)) return;
+      done = true;
+      initAMem(root);
+    };
+    if (dlg) new MutationObserver(go).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+    go();
+  });
+</script>
+
+<style>
+  .aml { display: grid; gap: 16px; }
+  .aml :global(.ctrl) { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
+  .aml :global(.ctrl label) { display: grid; gap: 4px; font-size: 12.5px; color: var(--text-2); }
+  .aml :global(.ctrl.small label) { grid-auto-flow: column; align-items: center; gap: 8px; }
+  .aml :global(.ctrl .grow) { flex: 1 1 260px; }
+  .aml :global(input[type='text']), .aml :global(select) { min-height: 38px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+  .aml :global(.panel) { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .aml :global(svg) { width: 100%; height: auto; display: block; }
+  .am-grid { display: grid; gap: 16px; }
+  @media (min-width: 1100px) { .am-grid { grid-template-columns: 300px 1fr 360px; } }
+  .am-trace { list-style: none; display: grid; align-content: start; gap: 4px; padding: 12px; max-height: 420px; overflow: auto; margin: 0; }
+  :global(.aml .tc) { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 8px 6px calc(8px + var(--d) * 12px); border-left: 2px solid var(--border-strong); border-radius: 0 4px 4px 0; background: var(--raised); font-size: 12px; }
+  :global(.aml .tc .fn) { font-size: 11.5px; color: var(--text); word-break: break-word; }
+  :global(.aml .tc .ms) { font-size: 11px; color: var(--text-3); }
+  :global(.aml .tc .nt) { grid-column: 1 / -1; font-size: 11.5px; color: var(--text-2); }
+  :global(.aml .tc .tag-llm), :global(.aml .tc .tag-db) { grid-column: 1 / -1; justify-self: start; padding: 0 6px; border-radius: 3px; font: 400 10px/1.7 var(--font-mono); text-transform: uppercase; }
+  :global(.aml .tc .tag-llm) { color: var(--viz-violet); border: 1px dashed var(--viz-violet); }
+  :global(.aml .tc .tag-db) { color: var(--viz-cyan); border: 1px solid var(--viz-cyan); }
+  :global(.aml .tc-run) { border-left-color: var(--accent); background: var(--accent-subtle); }
+  :global(.aml .tc-done.tc-llm) { border-left-color: var(--viz-violet); }
+  :global(.aml .tc-done.tc-db) { border-left-color: var(--viz-cyan); }
+  :global(.aml .tc-done.tc-mem) { border-left-color: var(--ok); }
+  .am-stage { overflow: hidden; background: var(--canvas); }
+  :global(.am-ring) { animation: am-ring 1.4s ease-out infinite; transform-origin: center; }
+  @keyframes am-ring { 0% { opacity: 1; } 100% { opacity: .25; } }
+  :global(.am-cand) { animation: am-dash 1s linear infinite; }
+  @keyframes am-dash { to { stroke-dashoffset: -16; } }
+  :global(.am-flash) { animation: am-fl 1.2s ease-out 1 forwards; }
+  @keyframes am-fl { to { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { :global(.am-ring), :global(.am-cand), :global(.am-flash) { animation: none; } }
+  .am-side { display: grid; grid-template-rows: auto 1fr; padding: 12px; gap: 10px; min-height: 420px; }
+  .am-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .am-tabs button { min-height: 28px; padding: 0 8px; border: 1px solid var(--border); border-radius: 4px; background: transparent; color: var(--text-3); font: 400 11.5px var(--font-mono); cursor: pointer; }
+  .am-tabs button[aria-pressed='true'] { color: var(--text); border-color: var(--border-strong); background: var(--raised); }
+  .am-insp { margin: 0; max-height: 380px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 11.5px; color: var(--text-2); }
+</style>

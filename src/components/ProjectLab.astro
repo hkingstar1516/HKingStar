@@ -1,0 +1,177 @@
+---
+// "Run it" panel inside a case study. Built only from this project's own case
+// study and design: its text becomes the searchable passages, its data items
+// become the stores a question travels through, and its agents, databases,
+// tools, models and walkthrough steps become the tools of a project-scoped
+// MCP server (running in a Web Worker). Initialised when the dialog opens.
+import type { CollectionEntry } from 'astro:content';
+import { design } from '../data/design';
+import { dbKind } from '../lib/art.mjs';
+import type { GNode, GLink } from '../lib/kgraph-data';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  graph?: { nodes: GNode[]; links: GLink[] };
+}
+const { project, graph } = Astro.props;
+const p = project.data;
+const d = design[project.id];
+const title = p.codename ?? p.title.split(' ').slice(0, 3).join(' ');
+
+const chunks = [
+  { section: 'summary', text: p.summary },
+  { section: 'problem', text: p.problem },
+  ...p.constraints.map((text) => ({ section: 'constraints', text })),
+  ...p.built.map((text) => ({ section: 'built', text })),
+  ...p.decisions.map((x) => ({ section: 'decisions', text: `${x.title}. ${x.body}` })),
+  ...(p.boundary ? [{ section: 'boundary', text: p.boundary }] : []),
+  ...(p.next ? [{ section: 'next', text: p.next }] : []),
+].filter((c) => c.text);
+
+// Stores: the design's data items; otherwise the databases named in the stack.
+const fromDesign = (d?.data?.items ?? []).map((it) => ({ name: it.name, tech: it.tech, kind: dbKind(it.tech)?.kind ?? 'Service', note: it.note }));
+const fromStack = p.stack.filter((s) => dbKind(s)).map((s) => ({ name: dbKind(s)!.kind, tech: s, kind: dbKind(s)!.kind, note: dbKind(s)!.why }));
+const stores = (fromDesign.length ? fromDesign : fromStack).slice(0, 7);
+
+const components = {
+  agents: d?.agents ? [{ name: d.agents.orchestrator.name, note: d.agents.orchestrator.role }, ...d.agents.groups.map((g) => ({ name: g.name, note: g.role }))] : [],
+  databases: stores.map((s) => ({ name: s.name, tech: s.tech, note: s.note })),
+  tools: (d?.tools?.items ?? []).map((t) => ({ name: t.name, tech: t.tech, note: t.note })),
+  models: (d?.models?.items ?? []).map((m) => ({ name: m.name, tech: m.tech, note: m.note })),
+};
+const steps = d?.walkthrough?.steps ?? (p.flow?.steps ?? []).map((s) => ({ actor: s.step, action: 'step', detail: s.detail }));
+const firstWords = (s: string, n = 7) => s.replace(/[“”"]/g, '').split(/\s+/).slice(0, n).join(' ').replace(/[,.;:]$/, '');
+const questions = [p.decisions[0]?.title, p.built[0] && firstWords(p.built[0]), firstWords(p.problem), p.constraints[0] && firstWords(p.constraints[0])].filter(Boolean) as string[];
+const lid = (x: unknown) => (typeof x === 'string' ? x : (x as { id: string }).id);
+const cfg = {
+  id: project.id,
+  title,
+  chunks,
+  metrics: p.metrics.map((m) => ({ value: m.value, label: m.label })),
+  stores,
+  components,
+  steps,
+  nodes: (graph?.nodes ?? []).map((n) => ({ id: n.id, label: n.label, type: n.type })),
+  links: (graph?.links ?? []).map((l) => ({ source: lid(l.source), target: lid(l.target) })),
+  questions: questions.length ? questions : [title],
+};
+const kinds = [...new Set(stores.map((s) => s.tech))];
+---
+
+<div class="pl" data-pl-root>
+  <div class="pl-data">
+    <div class="pl-head">
+      <h4>Ask {title} a question</h4>
+      <p class="muted">The question runs through small in-browser stand-ins for this project’s own stores{kinds.length ? ` (${kinds.join(', ')})` : ''} and searches only this case study. Each store does its real job here and times it.</p>
+    </div>
+    <div class="pl-ctrl">
+      <label class="grow">Question <input class="pl-q" type="text" value={cfg.questions[0]} /></label>
+      <label>Section <select class="pl-sec"><option value="">Any</option></select></label>
+      <button type="button" class="btn btn-primary" data-pl="run">Run</button>
+    </div>
+    <div class="pl-stage" tabindex="0" role="region" aria-label={`${title} data path, scrolls sideways on small screens`}>
+      <svg class="pl-arch" viewBox="0 0 840 240" role="img" aria-label={`A question moving through ${title}'s stores to an answer`}></svg>
+    </div>
+    <div class="pl-grid">
+      <div class="pl-box"><div class="pl-ans" aria-live="polite"></div></div>
+      <div class="pl-box"><p class="label">What each store did</p><ol class="pl-ops" tabindex="0" aria-label="What each store did"></ol></div>
+    </div>
+  </div>
+
+  <div class="pl-mcp">
+    <div class="pl-head">
+      <h4>Ask it over MCP</h4>
+      <p class="muted">A real MCP server for {title} runs in a Web Worker on this page. Its tools read this project’s results, agents, databases, tools and steps. Every arrow below is a JSON-RPC message that was actually sent. The agent picks tools with simple rules, not an LLM.</p>
+    </div>
+    <div class="pl-ctrl">
+      <label>Protocol <select class="mcp-mode"><option value="handshake">2025-11-25 · handshake</option><option value="stateless">2026-07-28 · stateless</option></select></label>
+      <label class="grow">Task <input class="mcp-task" type="text" value={`What databases does ${title} use?`} /></label>
+      <button type="button" class="btn btn-primary" data-mcp="task">Run task</button>
+      <button type="button" class="btn" data-mcp="connect">Connect</button>
+      <button type="button" class="btn btn-ghost" data-mcp="reset">New session</button>
+    </div>
+    <p class="label mcp-status" aria-live="polite"></p>
+    <div class="pl-mgrid">
+      <div class="mcp-seq-wrap" tabindex="0" role="region" aria-label="Sequence diagram of MCP messages"><svg class="mcp-seq" viewBox="0 0 900 80" role="img" aria-label={`Messages between you, the agent, the ${title} MCP server and its data`}></svg></div>
+      <div class="pl-side">
+        <div class="pl-box"><p class="label">Answer</p><pre class="mcp-answer mono" aria-live="polite"></pre></div>
+        <div class="pl-box">
+          <p class="label">Call a tool yourself</p>
+          <label class="pl-l">Tool <select class="mcp-tool"></select></label>
+          <label class="pl-l">Arguments (JSON) <textarea class="mcp-args mono" rows="2"></textarea></label>
+          <button type="button" class="btn" data-mcp="call">Send tools/call</button>
+        </div>
+      </div>
+    </div>
+    <details class="pl-raw">
+      <summary>Raw JSON-RPC messages</summary>
+      <div class="pl-mgrid2">
+        <ol class="mcp-log" tabindex="0" aria-label="JSON-RPC messages"></ol>
+        <pre class="mcp-json mono" tabindex="0"></pre>
+      </div>
+    </details>
+  </div>
+  <script type="application/json" class="pl-cfg" set:html={JSON.stringify(cfg)} />
+</div>
+
+<script>
+  import { initProjectLab } from '../scripts/explorer/projectlab';
+  document.querySelectorAll<HTMLElement>('[data-pl-root]').forEach((root) => {
+    const dlg = root.closest('dialog');
+    let done = false;
+    const go = () => {
+      if (done || (dlg && !dlg.open)) return;
+      done = true;
+      initProjectLab(root, JSON.parse(root.querySelector('.pl-cfg')!.textContent!));
+    };
+    if (dlg) new MutationObserver(go).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+    go();
+  });
+</script>
+
+<style>
+  .pl { display: grid; gap: 28px; }
+  .pl-data, .pl-mcp { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .pl-head h4 { font-size: 17px; font-weight: 500; }
+  .pl-head p { font-size: 14px; margin-top: 4px; max-width: 80ch; }
+  .pl-ctrl { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; }
+  .pl-ctrl label, .pl-l { display: grid; gap: 4px; font-size: 12.5px; color: var(--text-2); }
+  .pl-ctrl .grow { flex: 1 1 240px; }
+  .pl input[type='text'], .pl select, .pl textarea { min-height: 38px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; }
+  .pl textarea { width: 100%; padding: 8px 10px; font: 12.5px/1.5 var(--font-mono); resize: vertical; }
+  .pl-l select { width: 100%; }
+  .pl-stage { overflow-x: auto; border-radius: var(--radius); background: var(--canvas); }
+  .pl-arch { display: block; width: 100%; min-width: 680px; height: auto; }
+  .pl-grid { display: grid; gap: 12px; }
+  @media (min-width: 900px) { .pl-grid { grid-template-columns: 1fr 1fr; } }
+  .pl-box { padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+  .pl-ans :global(ol), .pl-ops { list-style: none; display: grid; gap: 8px; margin-top: 8px; padding: 0; }
+  .pl-ans :global(li) { font-size: 14px; color: var(--text); }
+  .pl-ans :global(.pl-sec) { display: inline-block; margin-right: 6px; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: 3px; font: 400 10.5px/1.7 var(--font-mono); text-transform: uppercase; color: var(--text-3); }
+  .pl-ans :global(p), .pl-ops :global(p) { font-size: 13.5px; margin-top: 6px; }
+  .pl-ops { max-height: 380px; overflow: auto; }
+  .pl-ops :global(li) { padding-left: 10px; border-left: 2px solid var(--accent); }
+  .pl-ops :global(.pl-op-t) { font-size: 13px; font-weight: 500; color: var(--text); margin: 0; }
+  .pl-ops :global(ol) { list-style: none; display: grid; gap: 4px; margin-top: 4px; padding: 0; }
+  .pl-ops :global(ol li) { display: flex; justify-content: space-between; gap: 10px; padding: 0; border: 0; font-size: 12.5px; color: var(--text-2); }
+  .pl-ops :global(ol li .mono) { color: var(--text-3); white-space: nowrap; }
+  .pl-ops :global(pre) { margin: 4px 0; white-space: pre-wrap; font-size: 12px; color: var(--text); }
+  .pl-ops :global(.pl-small) { font-size: 11.5px; color: var(--text-2); }
+  .pl-mgrid { display: grid; gap: 12px; }
+  @media (min-width: 1000px) { .pl-mgrid { grid-template-columns: 1.6fr 1fr; } }
+  .mcp-seq-wrap { max-height: 440px; overflow: auto; border-radius: var(--radius); background: var(--canvas); }
+  .mcp-seq { display: block; width: 100%; min-width: 720px; height: auto; }
+  .pl-side { display: grid; gap: 12px; align-content: start; }
+  .mcp-answer { margin: 6px 0 0; min-height: 60px; white-space: pre-wrap; font-size: 12.5px; color: var(--text); }
+  .pl-side .btn { margin-top: 10px; }
+  .pl-l { margin-top: 8px; }
+  .pl-raw summary { cursor: pointer; font-size: 13.5px; color: var(--text-2); min-height: 24px; }
+  .pl-mgrid2 { display: grid; gap: 12px; margin-top: 10px; }
+  @media (min-width: 900px) { .pl-mgrid2 { grid-template-columns: 1fr 1.4fr; } }
+  .mcp-log { list-style: none; display: grid; gap: 4px; max-height: 260px; overflow: auto; padding: 0; margin: 0; }
+  .mcp-log :global(.mcp-msg) { width: 100%; min-height: 28px; text-align: left; padding: 4px 8px; border: 0; border-left: 2px solid var(--border-strong); border-radius: 0 4px 4px 0; background: var(--raised); color: var(--text-2); font: 12px var(--font-mono); cursor: pointer; }
+  .mcp-log :global(.mcp-msg.in) { border-left-color: var(--ok); }
+  .mcp-log :global(.mcp-msg.bad) { border-left-color: #e5484d; }
+  .mcp-json { margin: 0; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 12px; color: var(--text-2); }
+  .mcp-status { min-height: 1em; }
+</style>
