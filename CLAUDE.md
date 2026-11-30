@@ -7,7 +7,16 @@
 Build any new or changed UI with Astryx components (https://github.com/meta/astryx). The `astryx@astryx` Claude Code plugin is enabled in `.claude/settings.json`. Hand-written markup and CSS are only for parts Astryx has no component for: the SVG system diagrams in `src/lib/art.mjs` and the interactive labs.
 
 - Look a component up before you use it: `npm run astryx -- search "<what you need>"`, then `npm run astryx -- component <Name>`.
-- Components live in `src/components/astryx/` as React (`.tsx`):
+- Components live in `src/components/astryx/` as React (`.tsx`). The files are:
+  - `parts.tsx`: shared pieces (`SectionHead`, `Eyebrow`, `MetricGrid`, and `ICONS`, which uses Lucide).
+  - `HomeSections.tsx`: hero, proof, results, experience, skills, research, contact and the dialog bar.
+  - `SiteParts.tsx`: TopNav header, footer, résumé and 404.
+  - `CaseStudyParts.tsx`: case-study sections and `InfoGrid`.
+  - `ExplorerParts.tsx`: explorer and case-study block heads (`XHead`), `XPageHead`, and `XButton`, the lab control that passes `data-*` to the `<button>`.
+  - `ProjectLibrary.tsx`: the only hydrated island.
+- Native controls stay native where the Astryx version would need React running in the browser: lab `<select>`, `<input type="range">`, the graph filter chips and the system-design tabs. Their scripts drive them directly.
+- Cascade order is declared in `Base.astro`: `@layer reset, site-base, astryx-base, astryx-theme`. The site's element defaults (`global.css`, `@layer site-base`) beat Astryx's reset, and Astryx components beat both. Never put element-level rules (`a`, `button`, `h1`…) outside that layer, or they override Astryx components.
+- How the components are used:
   - **Static parts**, such as the case-study sections in `CaseStudyParts.tsx`, are used from `.astro` files **without** a `client:` directive. They render to HTML and ship no JavaScript. Wrap them in `AstryxScope`.
   - **Interactive parts**, such as `ProjectLibrary.tsx`, are islands (`client:visible` or `client:idle`). Wrap them in `AstryxRoot`, which keeps Astryx's colour mode in step with the site's theme toggle (`<html data-theme>`). Its outer `VStack` is required, because the Theme wrapper is `display: contents` and `client:visible` cannot see it otherwise.
 - Style with component props, then tokens (`var(--color-*)`, `var(--spacing-*)`, `var(--radius-*)`). Do not use raw hex, px, `className` or `<div>` in Astryx components.
