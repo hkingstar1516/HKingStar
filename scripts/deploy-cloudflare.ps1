@@ -16,6 +16,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $env:WRANGLER_SEND_METRICS = 'false'
 
+# The wedding invitation sites (keyur-weds-vaibhavi, jensi-weds-rushikesh, ...) are
+# separate Cloudflare projects. Never upload the portfolio over one of them.
+if ($Project -match 'weds|kankotri') { throw "$Project is a wedding invitation site: the portfolio is never uploaded there." }
+
 if (-not $Folder) {
   Set-Location (Split-Path $PSScriptRoot -Parent)
   # The site sits at the root of its own address, so every link starts at "/".
